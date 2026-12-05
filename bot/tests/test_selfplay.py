@@ -69,6 +69,7 @@ def test_style_params_are_brains_ts():
     for name, o in sampling.STYLE_PARAMS.items():
         assert ts[name] == o, name
     assert set(ts) - set(sampling.STYLE_PARAMS) == {"partner-heldout"}
+    assert sampling.HELDOUT_STYLE_PARAMS == {"partner-heldout": ts["partner-heldout"]}  # eval only, same numbers
 
 
 # ---- FCP: scripted partners only where the scripted bot works ---------------

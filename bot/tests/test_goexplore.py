@@ -250,6 +250,26 @@ def test_selfplay_env_starts_from_the_demo(server):
         env.close()
 
 
+
+def test_eval_options_force_a_style_and_a_route_start(server):
+    """evalselfplay's resets: a named style (the held-out one too) on the chosen side, and a route start that keeps
+    those options; without route the same options start at the spawn."""
+    frames = goexplore.load_demo(str(DEMO))
+    bc = sampling.BackwardCurriculum({"adventure-1": frames}, start_frac=0.5, step_frac=0.0, threshold=2.0,
+                                     p_spawn=0.0, repeat=3)
+    env = sampling.SelfPlayEnv(level_set="adventure-1", p_unconstrained=1.0, delays=(0,), seed=0, backward=bc)
+    try:
+        opts = {"level": ("adventure", 1), "constrained": 1, "delay": 0, "style": "partner-heldout", "route": True}
+        env.reset(seed=0, options=opts)
+        assert env.k == 1 and env.constraints.style == "partner-heldout" and env.constraints.style_id == 4
+        assert env.bc == ("adventure-1", bc.t["adventure-1"] - (bc.t["adventure-1"] % 3))
+        env.reset(seed=0, options={**opts, "route": False, "style": None})
+        assert env.bc is None and env.constraints.style is None
+        with pytest.raises(ValueError):
+            env.reset(seed=0, options={**opts, "style": "no-such-style"})
+    finally:
+        env.close()
+
 def test_pipeline_explore_then_backward_stage0(tmp_path, server):
     """train.py: the explore stage writes its per-level results and done marker; stage 0 with
     --backward-curriculum reads the wins, logs the start of each episode and keeps the curriculum in resume.pt."""

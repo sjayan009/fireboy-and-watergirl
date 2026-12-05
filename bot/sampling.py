@@ -48,6 +48,12 @@ STYLE_PARAMS = {
                               "idleLength": [10, 20]},
 }
 assert tuple(STYLE_PARAMS) == TRAINING_STYLES
+# Evaluation only (evalselfplay.py): never sampled by training, which reads STYLE_PARAMS alone.
+HELDOUT_STYLE_PARAMS = {
+    "partner-heldout": {"reactionFrames": [7, 8], "hesitation": 0.12, "jumpJitter": 2, "idleSpell": 0.002,
+                        "idleLength": [30, 70]},
+}
+assert tuple(HELDOUT_STYLE_PARAMS) == HELDOUT_STYLES
 
 _HIST = np.array([F[f"hist{i}_{f}"] for i in range(HISTORY) for f in HISTORY_FIELDS])
 WHO = ("fire", "water")
@@ -124,10 +130,17 @@ class HumanConstraints:
     Like scripted.ts, idling and hesitation never start or tick in the air (not grounded, or |vy| > 1).
     """
 
-    def __init__(self, rng: np.random.Generator, repeat: int, p_none: float = 0.2, queue_reaction: bool = False):
+    def __init__(self, rng: np.random.Generator, repeat: int, p_none: float = 0.2, queue_reaction: bool = False,
+                 style: str | None = "sample"):
+        """style: "sample" (training: a training style, or none with p_none), None (unconstrained), or a style
+        name, held-out ones included (evaluation)."""
         self.rng, self.repeat = rng, repeat
-        self.style = None if rng.random() < p_none else TRAINING_STYLES[int(rng.integers(len(TRAINING_STYLES)))]
-        self.o = STYLE_PARAMS.get(self.style)
+        if style == "sample":
+            style = None if rng.random() < p_none else TRAINING_STYLES[int(rng.integers(len(TRAINING_STYLES)))]
+        self.style = style
+        self.o = STYLE_PARAMS.get(style) or HELDOUT_STYLE_PARAMS.get(style)
+        if style is not None and self.o is None:
+            raise ValueError(f"unknown style {style}")
         lo, hi = self.o["reactionFrames"] if self.o else (0, 0)
         self.reaction = int(rng.integers(lo, hi + 1))
         self.queue = deque([0] * round(self.reaction / repeat)) if queue_reaction else None
@@ -135,7 +148,7 @@ class HumanConstraints:
 
     @property
     def style_id(self) -> int:
-        return TRAINING_STYLES.index(self.style) if self.style else -1
+        return (TRAINING_STYLES + HELDOUT_STYLES).index(self.style) if self.style else -1
 
     def __call__(self, action: int, s: State, side: int) -> int:
         """The action that reaches the game for `side`, from the policy's `action` and the state it saw."""
@@ -515,17 +528,20 @@ class SelfPlayEnv(gymnasium.Env):
         return [a, b] if self.k == 0 else [b, a]
 
     def reset(self, *, seed: int | None = None, options: dict | None = None):
-        """options (eval): level (mode, num), constrained (0/1), p_unconstrained, delay."""
+        """options (eval): level (mode, num), constrained (0/1), p_unconstrained, delay, style (a name, held-out
+        ones included, or None: unconstrained; overrides p_unconstrained), route (True: start from the backward
+        curriculum as a reset without options does, with these options for the rest)."""
         super().reset(seed=seed)
         if seed is not None:
             self.rng = np.random.default_rng(seed)
         o = options or {}
         mode, num = o.get("level") or self.levels[self.rng.integers(len(self.levels))]
         self.k = int(o.get("constrained", self.rng.integers(2)))
-        self.constraints = HumanConstraints(self.rng, self.repeat, o.get("p_unconstrained", self.p_unconstrained))
+        self.constraints = HumanConstraints(self.rng, self.repeat, o.get("p_unconstrained", self.p_unconstrained),
+                                            style=o.get("style", "sample"))
         delay = int(o.get("delay", self.rng.choice(self.delays))) + self.constraints.reaction
         prefix, self.limit, self.bc = b"", self.time_limit, None
-        if self.backward is not None and options is None:
+        if self.backward is not None and (options is None or o.get("route")):
             prefix, frames, t = self.backward.sample(f"{mode}-{num}", self.rng)
             self.bc = (f"{mode}-{num}", t)
             if t is not None:
