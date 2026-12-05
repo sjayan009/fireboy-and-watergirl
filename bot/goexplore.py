@@ -27,7 +27,9 @@ max(--refine-min-minutes, --refine-frac x time to the first win), within the lev
 
 Outputs in <out>/<mode>-<num>/: archive.pkl (checkpoint every --ckpt-minutes; --resume continues it), demo.npz and
 demo.json (the shortest win as per-frame joint bits, verified by replaying it in a fresh server: it must reach
-`won`, twice, with the same level hash), stats.json (cells and speed over time), done.json. <out>/status.json in
+`won`, twice, with the same level hash), routes.npz (up to --routes verified wins that take different paths,
+the shortest first: every win found is kept as a candidate, and `diverse` picks them by the 4-tile areas each
+character passes through; Go-Explore's robustification learned from ~10 per level), stats.json (cells and speed over time), done.json. <out>/status.json in
 the keys bot/run_all.ps1's STATUS.md reads (global_step / total_steps are seconds of the time budget, sps is
 decisions per second, return_mean the current level's cells, completion the fraction of levels solved so far).
 """
@@ -123,6 +125,7 @@ class GoExplore:
         self.lock, self.stop = threading.Lock(), threading.Event()
         self.arch = Archive()
         self.win: bytes | None = None   # shortest winning decision prefix
+        self.wins: list[bytes] = []     # every win found (the MAX_WINS shortest), candidates for routes.npz
         self.first_win_s = self.best_win_s = None
         self.elapsed = 0.0
         self.counts = dict(decisions=0, resets=0, replay_frames=0, rollouts=0, deaths=0, wins=0)
@@ -136,6 +139,7 @@ class GoExplore:
                 d = pickle.load(f)
             self.arch.__dict__.update(d["arch"])  # plain lists: the pickle must not name this module
             self.win, self.elapsed = d["win"], d["elapsed"]
+            self.wins = d.get("wins", [self.win] if self.win else [])  # archives from before routes.npz
             self.first_win_s, self.best_win_s = d["first_win_s"], d["best_win_s"]
             self.counts, self.history, self.starts = d["counts"], d["history"], d["starts"] + 1
         self._picks: list[int] = []
@@ -206,6 +210,9 @@ class GoExplore:
                 for j, key, n, prog in found:
                     if key is None:
                         self.counts["wins"] += 1
+                        w = pre[j] + bytes(dec[j])
+                        if w not in self.wins:
+                            self.wins = sorted(self.wins + [w], key=len)[:MAX_WINS]
                         if self.win is None or n < len(self.win):
                             self.win = pre[j] + bytes(dec[j])
                             self.best_win_s = self.elapsed_now()
@@ -231,7 +238,8 @@ class GoExplore:
         return min(budget, self.first_win_s + max(60 * self.a.refine_min_minutes, self.a.refine_frac * self.first_win_s))
 
     def snapshot(self) -> dict:
-        return dict(arch=dict(self.arch.__dict__), win=self.win, elapsed=self.elapsed_now(), first_win_s=self.first_win_s,
+        return dict(arch=dict(self.arch.__dict__), win=self.win, wins=list(self.wins), elapsed=self.elapsed_now(),
+                    first_win_s=self.first_win_s,
                     best_win_s=self.best_win_s, counts=dict(self.counts), history=list(self.history),
                     starts=self.starts)
 
@@ -364,6 +372,59 @@ def shorten(mode: str, num: int, frames: bytes, repeat: int, max_chunk: int = 25
     return frames
 
 
+MAX_WINS = 60
+
+
+def footprint(mode: str, num: int, frames: bytes, tile: int = 4) -> set[tuple[int, int, int]]:
+    """The (character, x // tile, y // tile) areas a route passes through: what makes two routes different paths."""
+    c = EnvClient(1, cache=1)
+    try:
+        s = c.reset(0, mode, num)
+        out = set()
+        for b in frames:
+            (s,) = c.step([b], 1)
+            out.add((0, int(s["fire_x"] // tile), int(s["fire_y"] // tile)))
+            out.add((1, int(s["water_x"] // tile), int(s["water_y"] // tile)))
+    finally:
+        c.close()
+    return out
+
+
+def diverse(mode: str, num: int, candidates: list[bytes], repeat: int, keep: int, min_distance: float) -> list[dict]:
+    """Up to `keep` verified wins whose footprints are at least `min_distance` apart (Jaccard) from every one
+    already picked, shortest first. Each: {decisions, frames (trimmed at the win), hash, footprint}."""
+    picked: list[dict] = []
+    for w in sorted(candidates, key=len):
+        if len(picked) >= keep:
+            break
+        try:
+            v = verify(mode, num, w, repeat)
+        except RuntimeError as e:  # a candidate that does not replay is dropped, not trusted
+            print(f"{mode}-{num}: candidate dropped: {e}", flush=True)
+            continue
+        fp = footprint(mode, num, v["frames"])
+        if all(1 - len(fp & p["footprint"]) / len(fp | p["footprint"]) >= min_distance for p in picked):
+            picked.append({"decisions": w, "frames": v["frames"], "hash": v["hash"], "footprint": fp})
+    return picked
+
+
+def save_routes(d: str, mode: str, num: int, picked: list[dict], repeat: int, shorten_min_chunk: int,
+                best: bytes | None = None) -> list[int]:
+    """routes.npz: route i as r<i> (per-frame joint bits). The first is `best` (already fully shortened) when
+    given; the others get a coarser shorten (chunks of at least `shorten_min_chunk` decisions), which keeps most
+    of the gain for a fraction of the replays. Returns the routes' lengths."""
+    routes = []
+    for k, p in enumerate(picked):
+        if k == 0 and best is not None:
+            routes.append(best)
+        elif shorten_min_chunk > 0:
+            routes.append(shorten(mode, num, p["frames"], repeat, min_chunk=shorten_min_chunk))
+        else:
+            routes.append(p["frames"])
+    np.savez(os.path.join(d, "routes.npz"), **{f"r{i}": np.frombuffer(r, np.uint8) for i, r in enumerate(routes)})
+    return [len(r) for r in routes]
+
+
 def keep_awake() -> None:
     """ppo.keep_awake without importing torch: Windows stays awake while this process runs."""
     if sys.platform != "win32":
@@ -470,6 +531,12 @@ def explore_levels(args) -> dict:
             res.update(demo_frames=len(fr), raw_frames=len(raw), demo_seconds=round(len(fr) / 26, 1), raw_hash=v["hash"],
                        verified=True)
             write_json({**res, "frames": fr.tolist()}, os.path.join(d, "demo.json"))
+            if args.routes > 1:
+                picked = diverse(mode, num, [ge.win] + [w for w in ge.wins if w != ge.win], args.repeat, args.routes,
+                                 args.route_distance)
+                lens = save_routes(d, mode, num, picked, args.repeat, args.extra_shorten_min_chunk, fr.tobytes())
+                res.update(routes=len(lens), route_frames=lens, wins_kept=len(ge.wins))
+                print(f"{mode}-{num}: {len(lens)} diverse routes of {len(ge.wins)} wins kept: {lens}", flush=True)
         write_json(res, done_path)
         summary[f"{mode}-{num}"] = res
         print(json.dumps(res), flush=True)
@@ -496,6 +563,11 @@ def make_parser():
                    "presses a button keeps that character idle (holding it)")
     p.add_argument("--hold-bonus", type=float, default=0.1, help="selection progress added per character on a button")
     p.add_argument("--cell-size", type=int, default=2, help="tiles per cell side")
+    p.add_argument("--routes", type=int, default=10, help="routes.npz keeps up to this many wins with different paths")
+    p.add_argument("--route-distance", type=float, default=0.25,
+                   help="minimum Jaccard distance between kept routes' 4-tile footprints")
+    p.add_argument("--extra-shorten-min-chunk", type=int, default=8,
+                   help="routes after the first are shortened in chunks of at least this many decisions (0: not)")
     p.add_argument("--shorten", action=argparse.BooleanOptionalAction, default=True,
                    help="delete the parts of a found win it does not need (shorten) before saving it")
     p.add_argument("--beta", type=float, default=4.0, help="selection weight exp(beta * (progress - best))")

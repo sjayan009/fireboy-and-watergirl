@@ -130,6 +130,21 @@ def test_shorten_drops_what_the_win_does_not_need(server):
     finally:
         c.close()
 
+
+def test_diverse_routes_drop_copies_of_the_same_path(server, tmp_path):
+    """A win and the same win with idle decisions after it walk the same path: one route. With no distance
+    required both are kept; routes.npz holds them in order, the given best first."""
+    d = np.load(DEMO)
+    win = d["decisions"].tobytes()
+    copy = win + bytes(6)
+    picked = goexplore.diverse("adventure", 1, [copy, win], 3, keep=10, min_distance=0.25)
+    assert [p["decisions"] for p in picked] == [win]
+    both = goexplore.diverse("adventure", 1, [copy, win], 3, keep=10, min_distance=0.0)
+    assert len(both) == 2
+    lens = goexplore.save_routes(str(tmp_path), "adventure", 1, both, 3, 0, best=both[0]["frames"])
+    r = np.load(tmp_path / "routes.npz")
+    assert sorted(r.files) == ["r0", "r1"] and [len(r[f]) for f in ("r0", "r1")] == lens
+
 # ---- the backward curriculum --------------------------------------------------
 
 def test_backward_curriculum_starts_and_moves_back():
