@@ -5,3 +5,6 @@ export const networkFlags = {
   rollbackSmoothing: __ROLLBACK_SMOOTHING__,
   descendantInterpolation: __DESCENDANT_INTERPOLATION__,
 };
+
+/** Local Play -> Solo + AI, and the name of the brain its bot plays with. */
+export const soloAI = { enabled: __SOLO_AI__, policy: __SOLO_AI_POLICY__ };

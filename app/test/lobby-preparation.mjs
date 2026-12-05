@@ -39,7 +39,7 @@ const mocks = {
 };
 const bundle = await build({ stdin: { resolveDir: root, sourcefile: "lobby-preparation-entry.ts", contents: 'export { Lobby } from "./app/src/lobby.ts";' },
   bundle: true, write: false, platform: "node", format: "esm", alias: { "@engine": resolve(root, "engine/src") },
-  define: { __ICE_SERVERS__: "null", __PATH_MANAGER__: "false", __LEGACY_RELAY_BATCHING__: "false", __ROLLBACK_SMOOTHING__: "false", __DESCENDANT_INTERPOLATION__: "false", "import.meta.env.DEV": "false" },
+  define: { __ICE_SERVERS__: "null", __PATH_MANAGER__: "false", __LEGACY_RELAY_BATCHING__: "false", __ROLLBACK_SMOOTHING__: "false", __DESCENDANT_INTERPOLATION__: "false", __SOLO_AI__: "false", __SOLO_AI_POLICY__: '"scripted"', "import.meta.env.DEV": "false" },
   plugins: [{ name: "local-lobby-fixture", setup(builder) {
     builder.onResolve({ filter: /(?:auth|friends|pairchannel|turn|connect)\.js$/ }, args => {
       const name = args.path.includes("pairchannel") ? "pair" : args.path.includes("turn.js") ? "ice" : args.path.split("/").at(-1).replace(".js", "");

@@ -39,6 +39,8 @@
  * `scripts/check.mjs` holds a guest's download to its own budget.
  */
 import { GameView, STAGE_W, STAGE_H } from "@engine/embed.js";
+import { SoloBot, brainFor } from "@engine/bot/runtime.js";
+import { FIREBOY, WATERGIRL } from "@engine/bot/brain.js";
 import type { Transport } from "@engine/net/transport.js";
 import { drainOutbox, pairProgress } from "../pairsave.js";
 import { soloProgress } from "../solosave.js";
@@ -52,11 +54,12 @@ import type { FriendState, Lobby, Ready } from "../lobby.js";
 import { PlayShell } from "../ui/playshell.js";
 import { ProgressPanel } from "../ui/progress.js";
 import { guestBoard, guestFriends } from "../ui/guestpanels.js";
-import { ModeCards } from "../ui/modecards.js";
+import { ModeCards, type SoloSide } from "../ui/modecards.js";
+import { botFiltered } from "../botsave.js";
 import { PlayController, loadSelection, selectionKey } from "../playstate.js";
 import type { MatchSharing, SharingState } from "../sharing.js";
 import { QoeRecorder } from "../net/qoe.js";
-import { networkFlags } from "../net/flags.js";
+import { networkFlags, soloAI } from "../net/flags.js";
 import { presentationPreferences, PRESENTATION_CHANGED } from "../presentation.js";
 import type { QuickMatch, Role } from "../quickmatch.js";
 import type * as Online from "../online.js";
@@ -173,6 +176,8 @@ export function playScreen(host: HTMLElement,
   });
 
   let muted = false;
+  /** Solo + AI's bot while one is attached to the view; null for everything else. */
+  let soloBot: SoloBot | null = null;
   try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch { muted = false; }
 
   // Handed to the view rather than installed globally: `Game`'s constructor
@@ -608,6 +613,9 @@ export function playScreen(host: HTMLElement,
     },
     onConfirmed: (v, frame) => {
       if (v.session) mirror?.confirmed(v.session,frame);
+      // A bot-helped finish opens the next levels and records nothing else,
+      // in the save and on the map alike (botsave.ts).
+      if (soloBot && !v.session) Object.assign(v.game.The_cookie.data, botFiltered(progress.current, v.game.The_cookie.data));
       progress.confirm(v.game.The_cookie.data);
     },
     onRefused: (why) => {
@@ -1017,6 +1025,7 @@ export function playScreen(host: HTMLElement,
   const modeCards = new ModeCards({
     guest,
     onTwoPlayers: () => { hideCards(); view.openMap(); },
+    onSoloAI: soloAI.enabled ? side => startSolo(side) : undefined,
     // Searching starts at once, with the character picked on the Quick Match
     // card, and the panel opens on that card so the search can be seen and
     // cancelled. A guest is taken to the account card instead. The cards stay
@@ -1703,8 +1712,26 @@ export function playScreen(host: HTMLElement,
     });
   }
 
+  /** Solo + AI: the map, with the bot playing whoever the player did not pick. */
+  function startSolo(side: SoloSide): void {
+    soloBot = new SoloBot(brainFor(soloAI.policy), side === "fireboy" ? WATERGIRL : FIREBOY);
+    view.setSoloBot(soloBot);
+    shell.setKeyMode(side === "fireboy" ? "fire" : "water");
+    hideCards();
+    view.openMap();
+  }
+
+  /** Back to two players on one keyboard: on the way to the cards, or into a match. */
+  function endSolo(): void {
+    if (!soloBot) return;
+    soloBot = null;
+    view.setSoloBot(null);
+    shell.setKeyMode("both");
+  }
+
   /** Hand the clock to the session, and start the level if we are the host. */
   function showCards(screen?: "local"): void {
+    endSolo();
     view.introMenuVisible = false;
     modeCards.show(screen);
   }
@@ -1733,6 +1760,7 @@ export function playScreen(host: HTMLElement,
 
   function begin(ready: Ready, invite: Invite, quick?: QuickMatch): void {
     if (gone) { ready.transport.close(); return; }
+    endSolo();
     hideCards();
     shell.invite(false);
     shell.notify("");

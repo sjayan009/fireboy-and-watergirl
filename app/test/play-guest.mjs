@@ -105,6 +105,10 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     assert.equal(await page.locator(".game-viewport").evaluate(n => n.classList.contains("glow")), false, "and off again");
     await page.locator(".play-toolbar .tool-friends").click();
 
+    const at = () => page.evaluate(() => {
+      const lv = window.__fbwg.view.level;
+      return [lv.pers1.GetPosition().x, lv.pers2.GetPosition().x];
+    });
     // ---- a level on one keyboard, panel docked beside it -----------------
     await page.evaluate(() => {
       const v = window.__fbwg.view;
@@ -122,8 +126,74 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     await page.locator(".mc-back").click();
     await page.locator(".mc-card", { hasText: "Local Play" }).click();
     assert.deepEqual(await titles(), ["Solo + AI", "Two Players"]);
-    assert.equal(await page.locator(".mc-card[aria-disabled]").textContent(), "Solo + AIWith a robot buddy · soon", "the bot is not playable yet");
-    assert.equal(await page.locator(".mc-card[data-selected] .mc-title").textContent(), "Two Players", "the ring starts on what can be chosen");
+    // FBWG_SOLO_AI is a build constant, on for the dev server unless set to 0.
+    const soloOn = await page.evaluate(async () => (await import("/src/net/flags.ts")).soloAI.enabled);
+    if (!soloOn) {
+      assert.equal(await page.locator(".mc-card[aria-disabled]").textContent(), "Solo + AIWith a robot buddy · soon", "the bot is not playable yet");
+      assert.equal(await page.locator(".mc-card[data-selected] .mc-title").textContent(), "Two Players", "the ring starts on what can be chosen");
+    } else {
+      // ---- Solo + AI: the player picks Watergirl, the bot plays Fireboy ----
+      assert.equal(await page.locator(".mc-card[aria-disabled]").count(), 0, "Solo + AI can be chosen");
+      assert.equal(await page.locator(".mc-card", { hasText: "Solo + AI" }).locator(".mc-sub").textContent(), "With a robot buddy", "and no longer says soon");
+      await page.locator(".mc-card", { hasText: "Solo + AI" }).click();
+      assert.deepEqual(await titles(), ["Fireboy", "Watergirl"], "it asks who the player is");
+      assert.equal(await page.locator(".mc-crumb").textContent(), "Local Play / Solo + AI", "the crumb drops Play to clear the title art's logo");
+      await page.locator(".mc-card", { has: page.locator(".mc-title", { hasText: /^Watergirl$/ }) }).click();
+      await page.waitForFunction(() => window.__fbwg.view.game.m_mainMenu?.b_1_1);
+      assert.equal(await page.locator(".keys-legend").getAttribute("data-mode"), "water", "the footer shows only the player's keys");
+      await page.evaluate(() => {
+        const v = window.__fbwg.view;
+        v.shell.pointerDown(v.game.m_mainMenu.b_1_1); v.shell.pointerUp();
+      });
+      await page.waitForFunction(() => window.__fbwg.view.level?.pers1 && window.__fbwg.view.soloBot?.decided > 0);
+      // Pinned still for the checks below, whatever brain this build ships.
+      const bot = await page.evaluate(() => { const b = window.__fbwg.view.soloBot; b.brain = { reset() {}, decide() { return 0; } }; return b.side; });
+      assert.equal(bot, 0, "the bot plays Fireboy");
+      await page.locator("#stage").focus();
+      for (const key of ["ArrowRight", "KeyD"]) {
+        const [fire, water] = await at();
+        await page.keyboard.down(key);
+        await page.waitForFunction(w => window.__fbwg.view.level.pers2.GetPosition().x > w + 0.6, water, { timeout: 5000, polling: 50 });
+        await page.keyboard.up(key);
+        const [fire2] = await at();
+        assert(Math.abs(fire2 - fire) < 0.01, `${key} moves Watergirl and not the bot's Fireboy (${fire} -> ${fire2})`);
+      }
+      await page.keyboard.press("KeyP");
+      await page.waitForFunction(() => window.__fbwg.view.level.pause === true);
+      const decided = await page.evaluate(() => window.__fbwg.view.soloBot.decided);
+      await page.waitForTimeout(300);
+      assert.equal(await page.evaluate(() => window.__fbwg.view.soloBot.decided), decided, "P pauses, and the bot with it");
+      await page.keyboard.press("KeyP");
+      await page.waitForFunction(() => window.__fbwg.view.level.pause === false);
+      const unlocked = await page.evaluate(() => new Promise(resolve => {
+        const until = performance.now() + 30000;
+        const tick = () => {
+          const v = window.__fbwg.view, cl = v.game.m_level?.myContactListener;
+          if (cl) { cl.finish1 = 1; cl.finish2 = 1; }
+          const now = JSON.parse(localStorage.getItem("FBCookie:guest") ?? "null");
+          const board = v.game.children.some(c => c.symbol === "Recuento");
+          if ((board && now?.stats?.[1] === 0) || performance.now() > until) resolve(now); else requestAnimationFrame(tick);
+        };
+        tick();
+      }));
+      assert.equal(unlocked.stats[1], 0, "a bot-helped finish opens the next node");
+      assert.deepEqual([unlocked.stats[0], unlocked.times[0], unlocked.timesString[0]], [0, 0, ""], "and records no medal or time");
+      assert.equal(await page.evaluate(() => window.__fbwg.view.game.The_cookie.data.stats[0]), 0, "nor does the map");
+      // Results -> map -> its Back: the cards again, and two players on one keyboard.
+      await page.evaluate(() => {
+        const v = window.__fbwg.view, board = v.game.children.find(c => c.symbol === "Recuento");
+        v.shell.pointerDown(board.Rboard.ToMenuBtn); v.shell.pointerUp();
+      });
+      await page.waitForFunction(() => window.__fbwg.view.game.m_mainMenu?.BackToIntro?.parent);
+      await page.evaluate(() => {
+        const v = window.__fbwg.view;
+        v.shell.pointerDown(v.game.m_mainMenu.BackToIntro); v.shell.pointerUp();
+      });
+      await page.waitForSelector(".mc-screen:not([hidden])");
+      assert.deepEqual(await titles(), ["Solo + AI", "Two Players"], "the map's Back returns to Local Play");
+      assert.equal(await page.evaluate(() => window.__fbwg.view.soloBot), null, "with the bot gone");
+      assert.equal(await page.locator(".keys-legend").getAttribute("data-mode"), "both", "and both players' keys back");
+    }
     await page.locator(".mc-card", { hasText: "Two Players" }).click();
     await page.waitForFunction(() => window.__fbwg.view.game.m_mainMenu?.b_1_1);
     assert.equal(await page.locator(".mc-screen").isHidden(), true, "and the map is where Two Players goes");
@@ -133,10 +203,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     });
     await page.waitForFunction(() => window.__fbwg.view.level?.pers1 && window.__fbwg.view.level?.pers2);
     assert.equal(await page.evaluate(() => window.__fbwg.view.session), null, "played locally, with no session");
-    const at = () => page.evaluate(() => {
-      const lv = window.__fbwg.view.level;
-      return [lv.pers1.GetPosition().x, lv.pers2.GetPosition().x];
-    });
     await page.locator("#stage").focus();
     const [fire, water] = await at();
     await page.keyboard.down("ArrowRight");

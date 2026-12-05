@@ -60,7 +60,9 @@ const OUTLINE_SIGMA = Math.sqrt((2 * 2 - 1) / 12);
 const OUTLINE_STRENGTH = 10;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
-type Screen = "root" | "local" | "online";
+type Screen = "root" | "local" | "online" | "solo";
+/** Which character the player takes in Solo + AI; the bot plays the other. */
+export type SoloSide = "fireboy" | "watergirl";
 /** What is under way: a Quick Match, or an invitation to a friend. */
 export type Busy = "quick" | "friends" | null;
 
@@ -68,6 +70,8 @@ export interface ModeCardsOptions {
   /** Signed out: the online cards say an account is needed, and lead to one. */
   guest: boolean;
   onTwoPlayers(): void;
+  /** Solo + AI with the player as `side`. Absent, the card is shown as coming soon. */
+  onSoloAI?(side: SoloSide): void;
   onQuickMatch(): void;
   onFriends(): void;
   /** The status pill at the bottom: back to whatever is in progress. */
@@ -128,6 +132,8 @@ const ART = {
   local: screenOf(140, BOTH, door(fireDoor, 136) + door(waterDoor, 338) + fireAt(160) + waterAt(352)),
   online: screenOf(94, FIRE_SIDE, door(fireDoor, 136) + fireAt(176)) + link + screenOf(94, WATER_SIDE, door(waterDoor, 338) + waterAt(318)),
   solo: screenOf(140, BOTH, door(fireDoor, 136) + door(waterDoor, 338) + fireAt(160) + robotAt(362)),
+  // The robot on Fireboy's door, 4px left of its centre as it stands on Watergirl's above.
+  soloWater: screenOf(140, BOTH, door(fireDoor, 136) + door(waterDoor, 338) + robotAt(160) + waterAt(352)),
   // Running at each other: Watergirl on the left over A W D, Fireboy on the right over the arrows.
   two: `<span class="mc-pair"><span class="mc-run mc-onkeys mc-left" style="background-image:url(&quot;${waterRun}&quot;)"></span>` +
     `<span class="mc-run mc-onkeys mc-right" style="background-image:url(&quot;${fireRun}&quot;)"></span></span>${keyboard}`,
@@ -236,8 +242,15 @@ export class ModeCards {
         lock({ title: "Online Play", sub: "Different computers", art: ART.online, kind: "screens", act: () => this.draw("online", 1) }, "both"),
       ];
       case "local": return [
-        { title: "Solo + AI", sub: "With a robot buddy · soon", art: ART.solo, kind: "screens" },
+        this.o.onSoloAI
+          ? lock({ title: "Solo + AI", sub: "With a robot buddy", art: ART.solo, kind: "screens", act: () => this.draw("solo", 1) })
+          : { title: "Solo + AI", sub: "With a robot buddy · soon", art: ART.solo, kind: "screens" },
         lock({ title: "Two Players", sub: "Share one keyboard", art: ART.two, kind: "keys", act: () => this.o.onTwoPlayers() }),
+      ];
+      // Play as, the Quick Match card's choice minus Either: the robot takes the other one.
+      case "solo": return [
+        lock({ title: "Fireboy", sub: "The robot plays Watergirl", art: ART.solo, kind: "screens", act: () => this.o.onSoloAI?.("fireboy") }),
+        lock({ title: "Watergirl", sub: "The robot plays Fireboy", art: ART.soloWater, kind: "screens", act: () => this.o.onSoloAI?.("watergirl") }),
       ];
       case "online": return [
         lock({ title: "Quick Match", sub: this.o.guest ? needAccount : this.busy === "quick" ? "Searching now" : "Play someone new", art: ART.quick, kind: "screens", act: () => this.o.onQuickMatch() }, "quick"),
@@ -252,8 +265,11 @@ export class ModeCards {
    */
   private draw(screen: Screen, from: -1 | 0 | 1, focus?: number, takeFocus = true): void {
     this.screen = screen;
-    this.crumb.textContent = screen === "local" ? "Play / Local Play" : screen === "online" ? "Play / Online Play" : "Play";
-    this.row.setAttribute("aria-label", screen === "root" ? "How to play" : screen === "local" ? "Local Play" : "Online Play");
+    // Solo + AI's drops "Play / ": the whole path is 238 stage px and runs into
+    // the title art's Armor Games logo; at 184 it stays clear.
+    const crumbs = { root: "Play", local: "Play / Local Play", online: "Play / Online Play", solo: "Local Play / Solo + AI" };
+    this.crumb.textContent = crumbs[screen];
+    this.row.setAttribute("aria-label", screen === "root" ? "How to play" : screen === "solo" ? "Play as" : crumbs[screen].split(" / ").pop()!);
     const buttons = this.cards(screen).map(card => {
       const b = el("button", { type: "button", class: "mc-card", "aria-disabled": card.act ? null : "true", "data-dim": card.dim ? "" : null },
         el("span", { class: "mc-ring", "aria-hidden": "true" }),
@@ -285,6 +301,7 @@ export class ModeCards {
 
   private goBack(): void {
     if (this.screen === "root") this.o.onClose();
+    else if (this.screen === "solo") this.draw("local", -1, 0);
     else this.draw("root", -1, this.screen === "local" ? 0 : 1);
   }
 

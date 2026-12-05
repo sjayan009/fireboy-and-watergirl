@@ -34,6 +34,7 @@ import { Transport } from "./net/transport.js";
 import { getSaveStore, setSaveStore, type SaveStore } from "./game/save.js";
 import type { Intent } from "./game/shellinput.js";
 import type { Ported } from "./ported.js";
+import type { SoloBot } from "./bot/runtime.js";
 
 /** The original stage: 39*20*0.8 + 16 = 640, 29*20*0.8 + 16 = 480. */
 export const STAGE_W = 640;
@@ -206,6 +207,13 @@ export class GameView {
   private lastLevel: Ported = null;
   /** Movement keys currently held, for the session's three bits. */
   private held = new Set<string>();
+  /**
+   * Solo + AI: the bot playing the other character. While one is attached the
+   * movement keys are the player's alone -- both schemes, through `held` and
+   * `bits()` as online -- and never reach `Game.keyPressed`, so they cannot
+   * write the bot's character's flags.
+   */
+  private soloBot: SoloBot | null = null;
   private listeners: (() => void)[] = [];
 
   constructor(o: GameViewOptions) {
@@ -467,6 +475,8 @@ export class GameView {
       this.session!.send(Command.Quit, this.slot);
       return;
     }
+    // After the shell, so the arrows still pick a button on the pause tray.
+    if (this.soloBot && this.level && MOVEMENT.includes(key)) { this.held.add(key); return; }
     this.shell.forwardDown(code);
   }
 
@@ -482,7 +492,7 @@ export class GameView {
     // the game and released after focus has moved into a picker is the one way
     // a direction could otherwise stay down forever, and window `blur` does not
     // fire for a focus change inside the same page.
-    if (this.live && MOVEMENT.includes(key)) { this.held.delete(key); return; }
+    if ((this.live || this.soloBot) && MOVEMENT.includes(key)) { this.held.delete(key); return; }
     if (!this.inputEnabled || GameView.aimedElsewhere(e)) return;
     this.shell.forwardUp(GameView.codeOf(e));
   }
@@ -505,6 +515,12 @@ export class GameView {
     return ((h.has("ArrowLeft") || h.has("a")) ? 1 : 0) |
            ((h.has("ArrowRight") || h.has("d")) ? 2 : 0) |
            ((h.has("ArrowUp") || h.has("w")) ? 4 : 0);
+  }
+
+  /** Attach the Solo + AI bot, or take it away (null) for two players on one keyboard. */
+  setSoloBot(bot: SoloBot | null): void {
+    this.clearInput();
+    this.soloBot = bot;
   }
 
   /** From the title screen to the map, as its Play would have gone. */
@@ -816,6 +832,11 @@ export class GameView {
   private step(): void {
     tickClock();
     SoundBus.frame = this.frame;
+    const bot = this.soloBot;
+    if (bot && !this.session && !this.watching) {
+      const lv = this.level;
+      if (lv) bot.beforeStep(lv, this.bits());
+    }
     advanceTree(this.game);
     enterFrameTree(this.game);
     this.frame++;

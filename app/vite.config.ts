@@ -19,7 +19,7 @@ const ROOT = resolve(HERE, "..");
  * mis-prefixed one day. Real environment variables win, which is how Vercel
  * supplies them.
  */
-function publicEnv(): Record<string, string> {
+function publicEnv(dev: boolean): Record<string, string> {
   const file: Record<string, string> = {};
   const path = resolve(ROOT, ".env.local");
   if (existsSync(path)) {
@@ -63,6 +63,11 @@ function publicEnv(): Record<string, string> {
     __ROLLBACK_SMOOTHING__: JSON.stringify(pick("FBWG_ROLLBACK_SMOOTHING") === "1"),
     __DESCENDANT_INTERPOLATION__: JSON.stringify(pick("FBWG_DESCENDANT_INTERPOLATION") === "1"),
     __NETWORK_TEST_HOOKS__: JSON.stringify(pick("FBWG_NETWORK_TEST_HOOKS") === "1"),
+    // Local Play -> Solo + AI. On for the dev server and off for a build, unless
+    // FBWG_SOLO_AI says otherwise ("1" or "0"); rolling it back is a redeploy.
+    __SOLO_AI__: JSON.stringify(pick("FBWG_SOLO_AI") ? pick("FBWG_SOLO_AI") === "1" : dev),
+    // Which brain plays the bot (engine/src/bot/brains.ts BRAINS).
+    __SOLO_AI_POLICY__: JSON.stringify(pick("FBWG_SOLO_AI_POLICY") || "scripted"),
   };
 }
 
@@ -188,7 +193,7 @@ Sitemap: ${SITE}/sitemap.xml
 export default defineConfig(({ command }) => ({
   plugins: [extractedAssets(), discovery()],
   define: {
-    ...publicEnv(),
+    ...publicEnv(command === "serve"),
     __ASSETS__: JSON.stringify(assetBase(command === "serve")),
   },
   resolve: {
