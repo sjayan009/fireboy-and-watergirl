@@ -73,6 +73,8 @@ export default tseslint.config(
       // Local agent worktrees: whole second copies of the repo, never in CI.
       ".claude/**",
       ".cache/**",
+      // Local Python venvs (their bundled JS is not ours); CI has none.
+      "bot/.venv*/**",
       // `wrangler dev`'s bundles of edge.mjs.
       ".wrangler/**",
       "**/dist/**",
