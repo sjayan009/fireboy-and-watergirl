@@ -30,8 +30,18 @@
  * delay; the key fields are the bits each frame ran with; each env saves the
  * global clock around its own frames; each env keeps an LRU of `cache` built
  * levels (a level plus its snapshot is ~7.5 MB).
+ *
+ * Route checkpoints, on when FBWG_ROUTE_CHECKPOINTS=1 (selfplay.py --demos sets
+ * it): a reset with a recorded prefix (the backward curriculum
+ * replays up to ~1,700 frames of a route, ~150 ms) snapshots the world every
+ * CHECKPOINT frames along it, and a later reset of the same built level whose
+ * prefix starts with a checkpoint's restores that and replays only the rest.
+ * Same records either way (bot/tests/test_contract.py): a checkpoint holds the
+ * world snapshot plus what no snapshot reaches -- the clock, both partner
+ * histories and the keys -- and matches only the same first-frame keys.
  */
 import { getClock, setClock } from "../game/game.js";
+import { Snapshot } from "../net/snapshot.js";
 import { SoundBus } from "../flash/flash.js";
 import { hashLevel } from "../net/hash.js";
 import { ENGINE_VERSION } from "../version.js";
@@ -59,6 +69,37 @@ export const OP_STEP_BOTH = 8;
 const CACHE = Number(process.argv[3] ?? 4);
 if (!(CACHE >= 1)) throw new Error(`cache must be at least 1, got ${process.argv[3]}`);
 if (new Uint8Array(new Float32Array([1]).buffer)[3] !== 0x3f) throw new Error("records are little-endian");
+
+/**
+ * Frames between route checkpoints, and how many one built level keeps (oldest dropped first). A checkpoint is
+ * ~1.15 MB of typed arrays, so 16 cap a built level at ~18 MB; a reset replays at most 127 frames past one.
+ * Off unless asked for: Go-Explore resets along many branching prefixes and would mostly churn them.
+ */
+const CHECKPOINTS_ON = process.env.FBWG_ROUTE_CHECKPOINTS === "1";
+const CHECKPOINT = 128;
+const CHECKPOINTS = 16;
+
+interface Checkpoint {
+  first: number;
+  prefix: Uint8Array;
+  snap: Snapshot;
+  clock: number;
+  hists: { buf: Float64Array; n: number }[];
+  keys: number;
+}
+
+/** Per built level: its route checkpoints, oldest first. */
+const checkpoints = new WeakMap<Built, Checkpoint[]>();
+
+/** The checkpoint with the longest prefix that `prefix` starts with, after the same first-frame keys. */
+function bestCheckpoint(c: Built, first: number, prefix: Uint8Array): Checkpoint | null {
+  let best: Checkpoint | null = null;
+  for (const k of checkpoints.get(c) ?? []) {
+    if (k.first !== first || k.prefix.length > prefix.length || (best && k.prefix.length <= best.prefix.length)) continue;
+    if (Buffer.compare(k.prefix, prefix.subarray(0, k.prefix.length)) === 0) best = k;
+  }
+  return best;
+}
 
 class Env {
   /** "mode-num" -> built level, least recently reset first. */
@@ -116,15 +157,36 @@ class Env {
     this.keys = this.brain ? toJoint((1 - side) as 0 | 1, this.brain.decide(c.lv, 0)) : first & ~this.mine;
     firstFrame(c, this.keys);
     this.pushHistories();
-    // A recorded start (curriculum): joint bits as they ran, no delay, no brain.
-    for (const bits of prefix) {
-      this.keys = bits & 63;
+    // A recorded start (curriculum): joint bits as they ran, no delay, no brain. From the nearest checkpoint.
+    const firstKeys = this.keys;
+    let from = 0;
+    const ck = CHECKPOINTS_ON && prefix.length >= CHECKPOINT ? bestCheckpoint(c, firstKeys, prefix) : null;
+    if (ck) {
+      ck.snap.restore();
+      setClock(ck.clock);
+      ck.hists.forEach((h, s) => this.hists[s].load(h));
+      this.keys = ck.keys;
+      from = ck.prefix.length;
+    }
+    for (let i = from; i < prefix.length; i++) {
+      this.keys = prefix[i] & 63;
       frame(c.lv, this.keys);
       this.pushHistories();
+      if (CHECKPOINTS_ON && (i + 1) % CHECKPOINT === 0) this.checkpoint(c, firstKeys, prefix.subarray(0, i + 1));
     }
     this.clock = getClock();
     // Rebuilt, not emptied: presses from the last episode must not leak.
     this.queue = new Array<number>(delay).fill(0);
+  }
+
+  /** Keep the world as it stands after `prefix` (unless already kept), for later resets along the same route. */
+  private checkpoint(c: Built, first: number, prefix: Uint8Array): void {
+    const list = checkpoints.get(c) ?? [];
+    if (list.some((k) => k.first === first && Buffer.compare(k.prefix, prefix) === 0)) return;
+    list.push({ first, prefix: prefix.slice(), snap: new Snapshot().capture([c.host]), clock: getClock(),
+                hists: this.hists.map((h) => h.save()), keys: this.keys });
+    if (list.length > CHECKPOINTS) list.shift();
+    checkpoints.set(c, list);
   }
 
   private get level(): Built {

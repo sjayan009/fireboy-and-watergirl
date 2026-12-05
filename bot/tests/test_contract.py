@@ -141,3 +141,32 @@ def test_pettingzoo_parallel_api():
         parallel_api_test(env, num_cycles=50)
     finally:
         env.close()
+
+
+def test_route_checkpoints_change_nothing(monkeypatch):
+    """envserver.ts route checkpoints: a reset served from a checkpoint (the same server, the same level, a longer
+    prefix of the same route) gives the very records a cold replay does, at the start and over the steps after;
+    a different first-frame key or a prefix that leaves the route does not use them."""
+    demo = np.load(fbwg_env.ROOT / "bot" / "tests" / "data" / "demo_adventure-1.npz")["frames"].tobytes()
+    rng = np.random.default_rng(3)
+    steps = [int(rng.integers(64)) for _ in range(120)]
+    off_route = demo[:200] + bytes([(demo[200] + 1) & 63]) + demo[201:700]
+
+    def run(c, prefix, first=0, delay=2):
+        out = [c.reset(0, "adventure", 1, delay, fbwg_env.FIREBOY, first, prefix=prefix)]
+        for b in steps:
+            out += [s for pair in c.step_both([b], 3) for s in pair]
+        return [(s.vec.tobytes(), s.hash, s.dyn.tobytes()) for s in out]
+
+    monkeypatch.setenv("FBWG_ROUTE_CHECKPOINTS", "1")  # read by the servers started below
+    warm = EnvClient(1, cache=2)
+    try:
+        run(warm, demo[:1000])  # lays checkpoints every 128 frames along the first 1,000
+        for prefix, first in ((demo[:1500], 0), (demo[:1000], 0), (demo[:768], 0), (demo[:1500], 5), (off_route, 0)):
+            cold = EnvClient(1, cache=2)
+            try:
+                assert run(warm, prefix, first) == run(cold, prefix, first), (len(prefix), first)
+            finally:
+                cold.close()
+    finally:
+        warm.close()

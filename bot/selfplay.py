@@ -87,6 +87,9 @@ def backward_curriculum(args):
     if not args.demos:
         return None
     from sampling import BackwardCurriculum, load_demos
+    # The env servers started after this keep route checkpoints (envserver.ts): resets along a demo restore
+    # the nearest one instead of replaying the whole prefix, ~16x faster, the same records.
+    os.environ["FBWG_ROUTE_CHECKPOINTS"] = "1"
     demos = load_demos(args.demos, args.levels)
     print(f"backward curriculum: demos for {sorted(demos)} from {args.demos}", flush=True)
     return BackwardCurriculum(demos, args.bc_start_frac, args.bc_step_frac, args.bc_threshold, args.bc_window,

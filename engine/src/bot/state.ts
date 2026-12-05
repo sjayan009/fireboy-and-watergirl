@@ -331,6 +331,9 @@ export class PartnerHistory {
   }
   /** Frames pushed since the last clear. */
   get frames(): number { return this.n; }
+  /** A copy of the ring, for envserver.ts's route checkpoints; `load` puts one back. */
+  save(): { buf: Float64Array; n: number } { return { buf: this.buf.slice(), n: this.n }; }
+  load(s: { buf: Float64Array; n: number }): void { this.buf.set(s.buf); this.n = s.n; }
   write(out: Float32Array, at: number): void { out.set(this.buf, at); }
 }
 
