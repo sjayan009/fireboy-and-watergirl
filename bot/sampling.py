@@ -346,6 +346,110 @@ def completion(cfgs: list[dict], actor_path: str | None, repeat: int, space, wor
         return pool.map(_play, [(c, actor_path, repeat, space) for c in cfgs], chunksize=1)
 
 
+class BackwardCurriculum:
+    """Backward curriculum from one winning demo per level (Salimans and Chen 2018, "Learning Montezuma's Revenge
+    from a single demonstration"; the demos come from bot/goexplore.py).
+
+    An episode on a level with a demo starts from the demo's state after `t` of its L frames (both characters
+    there: RESET replays demo[:t]); with probability `p_spawn` it starts from the spawn instead, to measure real
+    performance. `t` is drawn from [t_cur - jitter, t_cur], jitter = step_frac x L. t_cur starts at
+    (1 - start_frac) x L and moves back by step_frac x L whenever the last `window` episodes started from the demo
+    won at least `threshold` of the time; at 0 every episode starts at the spawn. A demo start's episode may run
+    max(time_mult x (L - t), min_frames) frames (within the time limit).
+
+    review: share of demo starts drawn uniformly from the already solved part, (t_cur, first start], so moving
+    back does not make it forget what it could win (pilot 2 did); only frontier starts (t <= t_cur) count toward
+    moving. retreat: after 3 windows at one start with the last window's win rate under threshold / 2, move one
+    step toward the door (never past the first start).
+
+    Shared by all the envs of one process (FireboyVecEnv calls their factories in-process): a lock guards it, and
+    state_dict / load_state_dict carry it through resume.pt.
+    """
+
+    def __init__(self, demos: dict[str, bytes], start_frac: float = 0.1, step_frac: float = 0.05,
+                 threshold: float = 0.3, window: int = 40, p_spawn: float = 0.15, time_mult: float = 3.0,
+                 min_frames: int = 390, review: float = 0.0, retreat: bool = False):
+        import threading
+        self.demos = dict(demos)
+        self.step_frac, self.threshold, self.window, self.p_spawn = step_frac, threshold, window, p_spawn
+        self.time_mult, self.min_frames, self.review, self.retreat = time_mult, min_frames, review, retreat
+        # Never the whole demo: its last frame wins, so the episode would be over at the start.
+        self.t = {k: min(len(d) - 1, int(round((1 - start_frac) * len(d)))) for k, d in self.demos.items()}
+        self.t_first = dict(self.t)
+        self.results: dict[str, list[float]] = {k: [] for k in self.demos}
+        self.spawn_wins: dict[str, list[float]] = {k: [] for k in self.demos}
+        self.lock = threading.Lock()
+
+    def sample(self, level: str, rng: np.random.Generator) -> tuple[bytes, int, int | None]:
+        """(prefix, frame limit from the start, t) for an episode on `level`; t None for a spawn start."""
+        d = self.demos.get(level)
+        with self.lock:
+            t_cur = self.t.get(level, 0)
+        if d is None or t_cur <= 0 or rng.random() < self.p_spawn:
+            return b"", 0, None
+        jitter = int(self.step_frac * len(d))
+        top = self.t_first[level]
+        if t_cur < top and rng.random() < self.review:
+            t = int(rng.integers(t_cur + 1, top + 1))
+        else:
+            t = max(0, t_cur - int(rng.integers(0, jitter + 1)))
+        return d[:t], max(int(self.time_mult * (len(d) - t)), self.min_frames), t
+
+    def report(self, level: str, t: int | None, won: bool) -> None:
+        """An episode's result; t as sample returned it."""
+        if level not in self.demos:
+            return
+        with self.lock:
+            if t is None:
+                self.spawn_wins[level] = (self.spawn_wins[level] + [float(won)])[-self.window:]
+                return
+            if t > self.t[level]:  # a review start: it trains, it does not move the frontier
+                return
+            r = self.results[level]
+            r.append(float(won))
+            step = max(1, int(self.step_frac * len(self.demos[level])))
+            if len(r) >= self.window and np.mean(r[-self.window:]) >= self.threshold and self.t[level] > 0:
+                self.t[level] = max(0, self.t[level] - step)
+                r.clear()
+            elif (self.retreat and len(r) >= 3 * self.window and np.mean(r[-self.window:]) < self.threshold / 2
+                  and self.t[level] < self.t_first[level]):
+                self.t[level] = min(self.t_first[level], self.t[level] + step)
+                r.clear()
+
+    def summary(self) -> dict[str, dict]:
+        """Per level: start (t_cur / L), success over the window from it, wins from the spawn (last window)."""
+        with self.lock:
+            return {k: {"start": self.t[k] / len(d), "success": float(np.mean(self.results[k][-self.window:]))
+                        if self.results[k] else None,
+                        "spawn": float(np.mean(self.spawn_wins[k])) if self.spawn_wins[k] else None}
+                    for k, d in self.demos.items()}
+
+    def state_dict(self) -> dict:
+        with self.lock:
+            return {"t": dict(self.t), "results": {k: list(v) for k, v in self.results.items()},
+                    "spawn_wins": {k: list(v) for k, v in self.spawn_wins.items()}}
+
+    def load_state_dict(self, s: dict) -> None:
+        with self.lock:
+            for k in self.demos:
+                if k in s["t"]:
+                    self.t[k], self.results[k], self.spawn_wins[k] = s["t"][k], s["results"][k], s["spawn_wins"][k]
+
+    def __getstate__(self):  # AsyncVectorEnv would copy it into each worker: no shared progress, refuse
+        raise TypeError("BackwardCurriculum is shared in-process; use --envs-per-server (FireboyVecEnv)")
+
+
+def load_demos(root: str, level_set: str) -> dict[str, bytes]:
+    """bot/goexplore.py's verified wins under `root` (<root>/<mode>-<num>/demo.npz) for the levels that have one."""
+    import os
+    out = {}
+    for mode, num in levels(level_set):
+        p = os.path.join(root, f"{mode}-{num}", "demo.npz")
+        if os.path.exists(p):
+            out[f"{mode}-{num}"] = np.load(p)["frames"].tobytes()
+    return out
+
+
 class SelfPlayEnv(gymnasium.Env):
     """Stage 0: one policy plays both characters. Each step takes both actions (index 0 Fireboy, 1 Watergirl) and
     returns both sides' observations, stacked on a leading axis of 2, each exactly what that side would see
@@ -356,6 +460,9 @@ class SelfPlayEnv(gymnasium.Env):
     (a training style, or none with p_unconstrained). The server's delay queue holds that character's bits for
     a delay of 0-2 frames plus the style's reaction; the other character is never delayed. An episode's end puts
     won, dead_fire, dead_water, level (index in LEVELS), constrained, style and frames in info.
+
+    backward: a BackwardCurriculum; resets without options then start from its demo states (and report back), and
+    the episode end adds start (t / L, -1 for a spawn start) to info. Resets with options start at the spawn.
     """
 
     metadata = {"render_modes": []}
@@ -363,9 +470,11 @@ class SelfPlayEnv(gymnasium.Env):
     def __init__(self, level_set: str = "train", action_repeat: int = 3, time_limit: int = TIME_LIMIT,
                  shaping: bool = True, gamma: float = 0.99, p_unconstrained: float = 0.2,
                  delays: tuple[int, ...] = DELAYS, seed: int | None = None, cache: int = 4,
-                 shaping_scale: float = 1.0, shaping_progress: bool = False):
+                 shaping_scale: float = 1.0, shaping_progress: bool = False,
+                 backward: BackwardCurriculum | None = None, door_shaping: float = 0.0):
         from fbwg_env import EnvClient
         self.shaping_scale, self.shaping_progress = shaping_scale, shaping_progress
+        self.backward, self.door_shaping = backward, door_shaping
         self.levels = levels(level_set)
         if level_set == "train" and set(self.levels) & set(HELD_OUT):
             raise AssertionError("a held-out level is in the training set")
@@ -397,14 +506,21 @@ class SelfPlayEnv(gymnasium.Env):
         self.k = int(o.get("constrained", self.rng.integers(2)))
         self.constraints = HumanConstraints(self.rng, self.repeat, o.get("p_unconstrained", self.p_unconstrained))
         delay = int(o.get("delay", self.rng.choice(self.delays))) + self.constraints.reaction
-        self.client.reset(0, mode, int(num), delay, side=self.k, seed=int(self.rng.integers(2**31)))
+        prefix, self.limit, self.bc = b"", self.time_limit, None
+        if self.backward is not None and options is None:
+            prefix, frames, t = self.backward.sample(f"{mode}-{num}", self.rng)
+            self.bc = (f"{mode}-{num}", t)
+            if t is not None:
+                self.limit = min(self.time_limit, len(prefix) + frames)
+        self.client.reset(0, mode, int(num), delay, side=self.k, seed=int(self.rng.integers(2**31)), prefix=prefix)
         (both,) = self.client.step_both([0], 0)
         self.states = self._read(both)
         key = f"{mode}-{num}"
         if key not in self._infos:
             self._infos[key] = self.client.info(0)
         self.level, self.level_id = self._infos[key], LEVELS.index((mode, int(num)))
-        self.rewards = [Reward(i, self.shaping, self.gamma, self.shaping_scale, self.shaping_progress) for i in (0, 1)]
+        self.rewards = [Reward(i, self.shaping, self.gamma, self.shaping_scale, self.shaping_progress, self.door_shaping)
+                        for i in (0, 1)]
         self.base = [Reward(i) for i in (0, 1)]  # unshaped: the progress metric episodes.csv logs
         for i in (0, 1):
             self.rewards[i].reset(self.states[i])
@@ -415,7 +531,7 @@ class SelfPlayEnv(gymnasium.Env):
         self.mask = np.ones(2, np.float32)
         if self.constraints.style is not None:
             self.mask[self.k] = 0.0
-        self.frames = 0
+        self.frames = len(prefix)  # a demo start has used that much of the time limit
         self.start_bfs = np.array([self.states[0]["fire_bfs"], self.states[0]["water_bfs"]])
         self.best_bfs = self.start_bfs.copy()
         return self._obs(), {}
@@ -429,7 +545,7 @@ class SelfPlayEnv(gymnasium.Env):
         self.frames += self.repeat
         s = self.states[0]
         term = terminated(s)
-        trunc = not term and self.frames >= self.time_limit
+        trunc = not term and self.frames >= self.limit
         r = np.array([self.rewards[i](prev[i], self.states[i], self.repeat, trunc) for i in (0, 1)])
         self.base_return += [self.base[i](prev[i], self.states[i], self.repeat, trunc) for i in (0, 1)]
         info = {"rewards": r, "mask": self.mask.copy()}
@@ -442,6 +558,11 @@ class SelfPlayEnv(gymnasium.Env):
                         frames=self.frames, progress_fire=float(progress[0]), progress_water=float(progress[1]),
                         doors=float(s["finish1"] > 0) + float(s["finish2"] > 0),
                         base_fire=float(self.base_return[0]), base_water=float(self.base_return[1]))
+            if self.bc is not None:
+                level, t = self.bc
+                d = self.backward.demos.get(level)
+                info["start"] = -1.0 if t is None else t / len(d)
+                self.backward.report(level, t, bool(s["won"]))
         return self._obs(), float(r.mean()), term, trunc, info
 
     def close(self) -> None:

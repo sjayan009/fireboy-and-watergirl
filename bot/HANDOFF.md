@@ -7,7 +7,54 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
-## UPDATE 00:05 Dec 5 (coordinator) — read this first
+## UPDATE 15:40 Dec 5 (coordinator) — read this first
+- goexplore_pilot: explore won adventure 1 (3300 frames) and 2 (2387); none on 3 in 75 min. Its stage 0
+  (curriculum from 10% back) got 0 wins in 5M steps: entropy stayed near uniform, nothing learned.
+- bc_pilot2 (start 1.5% back, steps of 1.5%, threshold 0.2, p_unconstrained 0.5, adventure 1-2, 5M): FINISHED.
+  It learned: 164 wins, curriculum moved adv-1 0.985 -> 0.896, adv-2 -> 0.970, entropy 1.79 -> 0.83. Then it
+  forgot: 0 wins after ~2.3M steps, entropy back up to 1.3-1.5. Causes found in code: BackwardCurriculum is a
+  one-way ratchet (only the newest window [t_cur - step, t_cur] is ever sampled, never moves forward, results
+  cleared each move), so once stuck it never sees the starts it could win; the entropy bonus then re-randomizes
+  the policy; LR anneals to ~0. Late in the run adv-2 reached one door in 63% of episodes but both doors in 0%.
+- Route shortening (scratchpad shorten_route.py, ddmin over 3-frame chunks with server-side prefix replay):
+  adventure 2 2387 -> 1676 frames (-30%) in 4 min, and the short route still wins at delay 4 (the original did
+  not). Not yet in the codebase.
+  adventure 1 3300 -> 1719 (-48%), also wins at delay 4. goexplore.py now does this itself (shorten(),
+  --shorten default on; demo.npz keeps raw_frames).
+- Owner decisions (16:40): pilot 3 = curriculum review+retreat, short routes, door-hold potential (NOT constant
+  LR / lower entropy). Module 05 before 04 (search all 32 levels -> distil into one policy -> RL). Paper claim:
+  decide later. Human data: personal project, not GT research; build now with consent + privacy-policy update;
+  guests and signed-in; 13+ checkbox; record Online + Local Play Two Players only (not Solo + AI).
+- bc_pilot3 RUNNING (started 16:45, ~90 min): bot/runs/bc_pilot3 (short demos in its goexplore/), selfplay flags
+  --bc-review 0.5 --bc-retreat --door-shaping 5, rest as bc_pilot2.
+- search32 QUEUED: chain_after_pilot.ps1 -Pilot bc_pilot3 -Full search32 -MinWins 0 (detached watcher; log
+  bot/runs/bc_pilot3/chain.log) starts bot/runs/search32 (explore stage, --levels all, 60 min/level, adventure
+  1-2 short demos pre-copied so --resume skips them). The watcher does not survive a reboot: if the PC
+  restarted before ~18:15, start it by hand with start_run.ps1 -Run search32 -AutoResume.
+
+## UPDATE 09:40 Dec 5 (Go-Explore agent)
+- Why: pilot_v3 (audited code) reached 0 doors in 3,016 episodes; the bots learned to stand still. New chain:
+  Go-Explore phase 1 finds a winning joint-bit trajectory per level (no learning), then stage-0 self-play starts
+  episodes from the end of that demo and moves the start back toward the spawn as it succeeds (backward
+  curriculum). Code: bot/goexplore.py (new), sampling.BackwardCurriculum + SelfPlayEnv(backward=...),
+  selfplay.py --demos/--bc-* and --plot-backward, train.py stage `explore` and --backward-curriculum,
+  run_all.ps1 watchdog covers `explore`. Tests: bot/tests/test_goexplore.py. How-to: RUNBOOK "Go-Explore +
+  backward curriculum".
+- Cells: both characters' cells at 2 tiles, levers (-1/0/1), buttons down, door playheads in quarters, door
+  plates, diamonds // 4, boxes/balls/pulleys at 2 tiles. Selection 1/sqrt(chosen+1) x exp(4 x (progress - best)),
+  progress = mean(1 - BFS) + door playheads/4 + 0.1 per character on a button. Exploration: 80 decisions of
+  sticky (0.9) random joint actions, repeat 3; 30% of rollouts freeze one character; from a cell where a
+  character holds a button it stays put with p 0.5 (this is what made adventure 1's button/elevator handoff
+  findable: without it best progress stalled at 0.62).
+- Speed: 12 Node servers x 4 envs, ~2,500-4,500 decisions/s; replaying prefixes is most of the server time.
+  A process started detached by start_run.ps1 is power-throttled (EcoQoS) to ~1/4 speed; goexplore and
+  selfplay now opt themselves and their Node servers out (goexplore.no_throttle).
+- Pilot: bot/runs/goexplore_pilot (explore 75 min/level on adventure 1-3, then stage 0 5M agent-steps,
+  -AutoResume). Results: bot/results/goexplore_pilot.md (written when it finishes).
+- bot/runs/full/run.json now runs explore,0,1,gate,export with --backward-curriculum on the 28 training levels
+  (old config kept as run.json.pre-goexplore). NOT started; the owner decides after the pilot.
+
+## UPDATE 00:05 Dec 5 (coordinator)
 - No pilot so far has won an episode; base/fix1/fix2 all ran PRE-audit code (they learned to survive / stand still).
 - Overnight: pilot_v3 = first pilot on the fixed code (adventure 1-3, 5M steps, batched env, ~1030 steps/s,
   -AutoResume). chain_after_pilot.ps1 -Pilot pilot_v3 is watching: if it wins >= 1 episode in its second half it

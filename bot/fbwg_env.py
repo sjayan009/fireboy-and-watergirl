@@ -372,6 +372,7 @@ class Reward:
     gamma: float = 0.99
     scale: float = 1.0      # multiplies the potential
     progress: bool = False  # shaping term Phi(s') - Phi(s), real Phi at the end too (reward_spec.md)
+    door_scale: float = 0.0  # team term: + door_scale x (both door playheads, 0-1 each) in Phi
     door: bool = field(default=False, init=False)
     best: float = field(default=1.0, init=False)   # the other character's best BFS distance so far
     stall: int = field(default=0, init=False)      # frames since it last improved
@@ -383,7 +384,8 @@ class Reward:
             raise ValueError(f"shaping scale {self.scale} > 2 makes dying pay; use progress=True for larger scales")
 
     def potential(self, s: State) -> float:
-        return -self.scale * (s[f"{WHO[self.side]}_bfs"] + s[f"{WHO[1 - self.side]}_bfs"])
+        return (-self.scale * (s[f"{WHO[self.side]}_bfs"] + s[f"{WHO[1 - self.side]}_bfs"])
+                + self.door_scale * (s["fire_door_open"] + s["water_door_open"]))
 
     def reset(self, s: State) -> None:
         self.door = s[f"finish{self.side + 1}"] > 0

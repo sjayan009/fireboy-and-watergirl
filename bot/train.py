@@ -5,8 +5,11 @@
 Stages (--stages, in this order; each writes a done marker and --resume skips finished ones):
   bc      optional, off by default: bot/bc.py record + clone of the scripted bot (its gate is reported, not
           enforced), used as stage 0's starting actor.
+  explore Go-Explore phase 1 (bot/goexplore.py): per level of --levels, search up to --explore-minutes for a
+          winning joint-bit trajectory of both characters; verified wins land in <out>/goexplore/<level>/demo.npz.
   0       self-play (bot/selfplay.py): one shared policy plays both characters on --levels, the constrained side
-          with sampled human limits; actor checkpoints at --ckpt-fracs (10/25/50/75/100%) are the FCP pool.
+          with sampled human limits (--backward-curriculum: episodes start from the explore stage's wins, moving
+          back toward the spawn as they succeed: sampling.BackwardCurriculum); actor checkpoints at --ckpt-fracs (10/25/50/75/100%) are the FCP pool.
   1       FCP (bot/ppo.py + sampling.Curriculum): the bot, warm-started from stage 0's final actor and critic,
           against the frozen stage-0 checkpoints (sampling.PolicyPartner, each episode with a sampled human style
           or none) plus the constrained scripted styles, the latter only on levels where the scripted bot's
@@ -60,7 +63,9 @@ def stage0_args(a, out, init):
             "--p-unconstrained", str(a.p_unconstrained), "--ckpt-minutes", str(a.ckpt_minutes),
             "--shaping-scale", str(a.shaping_scale), *(["--progress-shaping"] if a.progress_shaping else []),
             "--async-envs" if a.async_envs else "--no-async-envs", "--envs-per-server", str(a.envs_per_server), "--resume" if a.resume else "--no-resume",
-            *(["--init-actor", init] if init else []), *shlex.split(a.selfplay)]
+            *(["--init-actor", init] if init else []),
+            *(["--demos", os.path.join(os.path.dirname(out), "goexplore")] if a.backward_curriculum else []),
+            *shlex.split(a.selfplay)]
     return selfplay.parse_args(argv)
 
 
@@ -82,7 +87,7 @@ def stage1_args(a, out, actor, critic, pool, scripted_levels):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out", default="bot/runs/fcp")
-    p.add_argument("--stages", default="0,1,gate,export", help="any of bc,0,1,gate,export, run in that order")
+    p.add_argument("--stages", default="0,1,gate,export", help="any of bc,explore,0,1,gate,export, run in that order")
     p.add_argument("--resume", action=argparse.BooleanOptionalAction, default=False,
                    help="skip finished stages and continue a stage from its resume.pt")
     p.add_argument("--repeat", type=int, default=3, help="action repeat, every stage")
@@ -115,13 +120,17 @@ def main(argv=None):
     p.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     p.add_argument("--bc-seeds", type=int, default=4)
     p.add_argument("--bc-epochs", type=int, default=10)
+    p.add_argument("--explore-minutes", type=float, default=60.0, help="explore stage: search budget per level")
+    p.add_argument("--explore", default="", help="extra bot/goexplore.py flags, e.g. '--servers 10'")
+    p.add_argument("--backward-curriculum", action="store_true", help="stage 0 starts from the explore stage's wins "
+                   "(selfplay --demos <out>/goexplore; set its knobs with --selfplay '--bc-threshold 0.3 ...')")
     p.add_argument("--ppo", default="", help="extra bot/ppo.py flags for stage 1, e.g. '--lr 1e-4'")
     p.add_argument("--selfplay", default="", help="extra bot/selfplay.py flags for stage 0")
     a = p.parse_args(argv)
     import ppo
     import selfplay
     ppo.keep_awake()
-    stages = [s for s in ("bc", "0", "1", "gate", "export") if s in a.stages.split(",")]
+    stages = [s for s in ("bc", "explore", "0", "1", "gate", "export") if s in a.stages.split(",")]
     s0, s1 = os.path.join(a.out, "stage0"), os.path.join(a.out, "stage1")
     run0, run1 = os.path.join(s0, f"seed{a.seed}"), os.path.join(s1, f"seed{a.seed}")
     report_path = os.path.join(a.out, "report.json")
@@ -149,6 +158,18 @@ def main(argv=None):
         save_report()
     init0 = a.stage0_init if a.stage0_init is not None else (os.path.join(bc_dir, "actor.pt") if "bc" in stages
                                                              else None)
+
+    ge_dir = os.path.join(a.out, "goexplore")
+    if "explore" in stages and not (a.resume and done(ge_dir)):
+        import goexplore
+        status("explore")
+        ge = goexplore.make_parser().parse_args(["--out", ge_dir, "--levels", a.levels, "--minutes",
+                                                 str(a.explore_minutes), "--repeat", str(a.repeat), "--seed",
+                                                 str(a.seed), "--resume" if a.resume else "--no-resume",
+                                                 *shlex.split(a.explore)])
+        report["explore"] = goexplore.explore_levels(ge)
+        mark_done(ge_dir, report["explore"])
+        save_report()
 
     if "0" in stages:
         status("stage0")

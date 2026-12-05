@@ -45,6 +45,21 @@ def parse_args(argv=None):
     p.add_argument("--shaping-scale", type=float, default=1.0, help="multiplies the BFS potential (reward_spec.md)")
     p.add_argument("--progress-shaping", action="store_true", help="shaping = Phi(s') - Phi(s), no discount or terminal zero")
     p.add_argument("--final-eval-episodes", type=int, default=2, help="greedy episodes per level and side at the end")
+    p.add_argument("--demos", default=None, help="backward curriculum (sampling.BackwardCurriculum) from the "
+                   "bot/goexplore.py wins under this dir; needs --envs-per-server or --no-async-envs")
+    p.add_argument("--bc-start-frac", type=float, default=0.1, help="first starts this fraction from a demo's end")
+    p.add_argument("--bc-step-frac", type=float, default=0.05, help="each move back, as a fraction of the demo")
+    p.add_argument("--bc-threshold", type=float, default=0.3, help="win rate over --bc-window that moves it back")
+    p.add_argument("--bc-window", type=int, default=40, help="demo-start episodes per decision, per level")
+    p.add_argument("--bc-p-spawn", type=float, default=0.15, help="episodes that start at the spawn anyway")
+    p.add_argument("--door-shaping", type=float, default=0.0, help="team potential on both door playheads (0-1 each)")
+    p.add_argument("--bc-review", type=float, default=0.0, help="share of demo starts drawn from the already solved "
+                   "part, [t_cur, first start], against forgetting")
+    p.add_argument("--bc-retreat", action="store_true", help="move the start one step toward the door when the "
+                   "frontier's win rate stays under half --bc-threshold for 3 windows")
+    p.add_argument("--bc-time-mult", type=float, default=3.0, help="a demo start may run this x the demo's rest")
+    p.add_argument("--plot-backward", default=None, help="only plot this train.py run dir's Go-Explore and "
+                   "backward-curriculum curves to --plot")
     p.add_argument("--plot-run", default=None, help="only plot this run dir (or label=dir,label=dir) to --plot")
     p.set_defaults(env="fireboy", num_envs=16, async_envs=True, action_repeat=3, out="bot/runs/selfplay",
                    ckpt_fracs="0.1,0.25,0.5,0.75,1.0", stage_name="stage0")
@@ -61,10 +76,21 @@ def flat(obs):
     return {k: v.reshape((-1,) + v.shape[2:]) for k, v in obs.items()}
 
 
-def env_kwargs(args):
+def env_kwargs(args, backward=None):
     return dict(level_set=args.levels, action_repeat=args.action_repeat, time_limit=args.time_limit, shaping=True,
                 gamma=args.gamma, p_unconstrained=args.p_unconstrained, shaping_scale=args.shaping_scale,
-                shaping_progress=args.progress_shaping)
+                shaping_progress=args.progress_shaping, backward=backward, door_shaping=args.door_shaping)
+
+
+def backward_curriculum(args):
+    """The shared BackwardCurriculum of --demos, or None."""
+    if not args.demos:
+        return None
+    from sampling import BackwardCurriculum, load_demos
+    demos = load_demos(args.demos, args.levels)
+    print(f"backward curriculum: demos for {sorted(demos)} from {args.demos}", flush=True)
+    return BackwardCurriculum(demos, args.bc_start_frac, args.bc_step_frac, args.bc_threshold, args.bc_window,
+                              args.bc_p_spawn, args.bc_time_mult, review=args.bc_review, retreat=args.bc_retreat)
 
 
 def greedy_eval(actor, args, device, episodes):
@@ -104,8 +130,13 @@ def train(args):
     device = torch.device(args.device)
     resume = ppo.load_resume(run_dir) if args.resume else None
 
-    make = functools.partial(make_selfplay_env, env_kwargs(args))
+    backward = backward_curriculum(args)
+    make = functools.partial(make_selfplay_env, env_kwargs(args, backward))
     envs = ppo.make_vec_env(args, make)
+    from goexplore import no_throttle
+    no_throttle()
+    for s in getattr(envs, "servers", ()):  # FireboyVecEnv's Node servers
+        no_throttle(s.client.proc._handle)
     space = agent_space(envs.single_observation_space)
     actor, critic, params, opt = ppo.build_nets(space, len(ACTIONS), args, device)
 
@@ -131,6 +162,8 @@ def train(args):
         opt.load_state_dict(resume["opt"])
         ppo.set_rng_state(resume["rng"])
         recent.extend(resume["recent"])
+        if backward is not None and resume.get("backward"):
+            backward.load_state_dict(resume["backward"])
         last_eps.extend(resume["last_eps"])
         episodes, global_step = resume["episodes"], resume["global_step"]
         rollout_s, update_s, elapsed0 = resume["rollout_s"], resume["update_s"], resume["elapsed"]
@@ -195,6 +228,8 @@ def train(args):
                       "style": int(fin["style"][i]), "return_fire": ep_ret[2 * i], "return_water": ep_ret[2 * i + 1],
                       "progress_fire": fin["progress_fire"][i], "progress_water": fin["progress_water"][i],
                       "doors": fin["doors"][i], "base_fire": fin["base_fire"][i], "base_water": fin["base_water"][i]}
+                if backward is not None:
+                    ep["start"] = fin["start"][i]
                 eplog.write(ep)
                 recent.extend(ep_ret[2 * i:2 * i + 2])
                 last_eps.append((ep["won"], ep["dead_fire"], ep["dead_water"]))
@@ -223,17 +258,22 @@ def train(args):
                    episodes=episodes, completion=float(le[:, 0].mean()), dead_fire=float(le[:, 1].mean()),
                    dead_water=float(le[:, 2].mean()), sps=sps, rollout_sps=int(T * M / (t1 - t0)),
                    env_frac=round(env_s / (t1 - t0), 3), actor_frac=round(float(mask_buf.mean()), 3), lr=lr, **stats)
+        cur = backward.summary() if backward is not None else {}
+        for lv, c in cur.items():  # per level: the demo start (t / L), the win rate from it, wins from the spawn
+            row.update({f"start_{lv}": round(c["start"], 4), f"success_{lv}": c["success"], f"spawn_{lv}": c["spawn"]})
         log.write(row)
         for pct in ckpts.get(update, ()):
             torch.save(ppo.cpu_state(actor), os.path.join(run_dir, f"actor_{pct:03d}.pt"))
         ppo.write_status(run_dir, args.stage_name, global_step, num_updates * batch, sps,
                          {"update": update, "return_mean": row["return_mean"], "completion": row["completion"],
-                          "episodes": episodes})
+                          "episodes": episodes, **({"curriculum": cur} if cur else {})})
         if time.time() - last_ckpt >= 60 * args.ckpt_minutes or update == num_updates:
             ppo.save_atomic(dict(actor=actor.state_dict(), critic=critic.state_dict(), opt=opt.state_dict(),
                                  rng=ppo.rng_state(), recent=list(recent), last_eps=list(last_eps), episodes=episodes,
                                  global_step=global_step, rollout_s=rollout_s, update_s=update_s,
-                                 elapsed=time.time() - start, update=update), os.path.join(run_dir, "resume.pt"))
+                                 elapsed=time.time() - start, update=update,
+                                 backward=backward.state_dict() if backward is not None else None),
+                          os.path.join(run_dir, "resume.pt"))
             last_ckpt = time.time()
 
     envs.close()
@@ -313,8 +353,68 @@ def plot_run(runs, path, window=100):
     fig.savefig(path, dpi=110)
 
 
+def plot_backward(run, path, window=100):
+    """A Go-Explore + backward-curriculum run (train.py stages explore, 0 --backward-curriculum): phase 1 cells and
+    best progress over search time per level; phase 2 demo start (t / L), win rate from the demo starts, and win
+    rate from the spawn, per level, over agent-steps."""
+    import csv
+    import glob
+
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(2, 3, figsize=(15, 7.5))
+    for f in sorted(glob.glob(os.path.join(run, "goexplore", "*", "stats.json"))):
+        with open(f) as fh:
+            st = json.load(fh)
+        h = st["history"]
+        t = np.array([x["t"] for x in h]) / 60
+        line, = ax[0, 0].plot(t, [x["cells"] for x in h], lw=1.5, label=st["level"])
+        ax[0, 1].plot(t, [x["best_progress"] for x in h], lw=1.5, color=line.get_color(), label=st["level"])
+        if st.get("first_win_s"):
+            for a in ax[0, :2]:
+                a.axvline(st["first_win_s"] / 60, color=line.get_color(), ls=":", lw=1)
+        ax[0, 2].plot(t, [x["dps"] for x in h], lw=1.5, color=line.get_color(), label=st["level"])
+    eps_path = os.path.join(run, "stage0", "seed1", "episodes.csv")
+    if os.path.exists(eps_path):
+        with open(eps_path) as fh:
+            eps = list(csv.DictReader(fh))
+        with open(os.path.join(run, "stage0", "seed1", "progress.csv")) as fh:
+            prog = list(csv.DictReader(fh))
+        step = np.array([float(r["global_step"]) for r in prog]) / 1e6
+        for k in [k for k in prog[0] if k.startswith("start_")]:
+            lv = k[len("start_"):]
+            line, = ax[1, 0].plot(step, [float(r[k]) for r in prog], lw=1.5, label=lv)
+            for a, spawn in ((ax[1, 1], False), (ax[1, 2], True)):
+                rows = [e for e in eps if e["level"] == lv and (float(e["start"]) < 0) == spawn]
+                if rows:
+                    won = np.array([float(e["won"]) for e in rows])
+                    c = np.cumsum(np.insert(won, 0, 0.0))
+                    i = np.arange(1, len(won) + 1)
+                    lo = np.maximum(0, i - window)
+                    a.plot(np.array([float(e["global_step"]) for e in rows]) / 1e6, (c[i] - c[lo]) / (i - lo),
+                           lw=1.5, color=line.get_color(), label=lv)
+    titles = [["phase 1: cells archived", "phase 1: best progress in the archive\n(dotted: first win)",
+               "phase 1: decisions per second"],
+              ["phase 2: demo start (fraction of the demo replayed;\n0 = the spawn)",
+               f"phase 2: wins from the demo starts (rolling {window})", f"phase 2: wins from the spawn (rolling {window})"]]
+    for (r, c), a in np.ndenumerate(ax):
+        a.set_title(titles[r][c], fontsize=10)
+        a.set_xlabel("search minutes" if r == 0 else "agent-steps (millions)")
+        a.spines[["top", "right"]].set_visible(False)
+        if a.get_legend_handles_labels()[0]:
+            a.legend(frameon=False, fontsize=8)
+    for a in (ax[1, 0], ax[1, 1], ax[1, 2]):
+        a.set_ylim(-0.02, 1.02)
+    fig.tight_layout()
+    fig.savefig(path, dpi=110)
+
+
 def main(argv=None):
     args = parse_args(argv)
+    if args.plot_backward:
+        plot_backward(args.plot_backward, args.plot or os.path.join(args.plot_backward, "backward.png"))
+        return
     if args.plot_run:  # a run dir, or label=dir,label=dir to overlay runs
         runs = dict(p.split("=", 1) if "=" in p else ("", p) for p in args.plot_run.split(","))
         plot_run(runs, args.plot or os.path.join(list(runs.values())[0], "curves.png"))

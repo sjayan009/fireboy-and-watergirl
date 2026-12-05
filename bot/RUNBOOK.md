@@ -40,6 +40,49 @@ does not survive `powershell -File`; write `bot\runs\fcp\run.json` by hand inste
 `start_run.ps1` refuses to start a run whose launcher is still alive. It records the launcher's PID in
 `bot\runs\fcp\pid.txt`.
 
+## Go-Explore + backward curriculum (the current chain, 2026-12-05)
+
+Self-play from the spawn never reached a door in four pilots, so the pipeline now starts with a search:
+
+1. `explore` (`bot\goexplore.py`, no learning): per level, up to `--explore-minutes` (default 60) of Go-Explore. The
+   env is exactly deterministic, so an archived state is re-entered by RESET with the joint-bit prefix that reached
+   it; random joint actions explore from there. Each level's shortest win is replayed in a fresh server (it must
+   reach `won`) and saved as `bot\runs\<run>\goexplore\<mode>-<num>\demo.npz` (+ `demo.json`, `stats.json`,
+   `done.json`; `archive.pkl` is the resume checkpoint). A level with no win gets no demo and trains from the spawn.
+2. `0` with `--backward-curriculum`: self-play episodes start from a demo's state late in the demo (both characters
+   there), and the start moves back toward the spawn whenever the last 40 episodes from it won >= 30%
+   (`sampling.BackwardCurriculum`; knobs `--selfplay "--bc-threshold 0.3 --bc-window 40 --bc-step-frac 0.05
+   --bc-start-frac 0.1 --bc-p-spawn 0.15"` in run.json). 15% of episodes always start at the spawn: those are the
+   real measure (episodes.csv `start` = -1).
+3. `1` (FCP), `gate`, `export` as before.
+
+Check a running chain: `bot\runs\<run>\STATUS.md` (the explore stage shows "step" in seconds of the search budget,
+steps/s = decisions per second, return_mean = the current level's cells, completion = fraction of levels solved);
+`bot\runs\<run>\goexplore\summary.json` once explore ends (per level: `won`, `first_win_s`, `demo_frames`, `cells`);
+stage 0's `progress.csv` columns `start_<level>` (0 = the curriculum reached the spawn), `success_<level>`,
+`spawn_<level>`. Plot both phases:
+
+```
+bot\.venv-train\Scripts\python.exe bot\selfplay.py --plot-backward bot\runs\<run> --plot curves.png
+```
+
+Pilot: `bot\runs\goexplore_pilot` (adventure 1-3), results in `bot\results\goexplore_pilot.md`.
+
+All 28 training levels (about 28 h of explore at 60 min a level, less where wins come early, then ~2 x 5 h of
+training); `bot\runs\full\run.json` already holds this config (the previous one is `run.json.pre-goexplore`):
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File bot\start_run.ps1 -Run full -AutoResume
+```
+
+which runs `explore,0,1,gate,export` with `--device cuda --num-envs 16 --envs-per-server 4 --repeat 3 --gamma 0.995
+--progress-shaping --shaping-scale 10 --explore-minutes 60 --backward-curriculum --stage0-steps 20000000
+--stage1-steps 20000000 --ckpt-fracs 0.1,0.25,0.5,0.75,1.0 --gate-seeds 20`. The backward curriculum needs the
+in-process vector env (`--envs-per-server`, or `--no-async-envs`); with gymnasium's AsyncVectorEnv it refuses.
+`-Ship` (retrain on all 32 into `<run>\ship`) looks for demos in `<run>\ship\goexplore\`, which nothing writes:
+copy `<run>\goexplore\` there and run `explore` for the 4 held-out levels first, or the ship retrain starts every
+episode from the spawn.
+
 ## The pilots, and the full run
 
 The pilots (stage 0 on adventure 1-3) are in `bot\runs\pilot_selfplay` (stopped after running out of memory),

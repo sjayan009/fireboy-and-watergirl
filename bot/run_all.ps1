@@ -4,6 +4,8 @@
 #
 # Normally started detached by bot\start_run.ps1, which writes bot\runs\<run>\run.json:
 #   { "stages": "0,1,gate,export", "train_args": "--device cuda ...", "ship": false }
+# or, Go-Explore first (bot\goexplore.py), then stage 0 from its wins backward:
+#   { "stages": "explore,0,1,gate,export", "train_args": "--device cuda --backward-curriculum ...", "ship": false }
 # Each stage is one `bot/train.py --stages <s> --resume` process with the CUDA venv (bot\.venv-train), so a
 # finished stage is skipped and an interrupted one continues from its resume.pt. A stage that exits non-zero is
 # retried with --resume up to 3 times, a minute apart; after that the run stops and STATUS.md shows the error.
@@ -87,7 +89,7 @@ function Invoke-Stage([string]$Name, [string]$Out, [string]$Stage, [string]$Extr
             Write-Status
             # Watchdog for the training stages: a run whose status.json has not moved for $StallMinutes is hung
             # (e.g. a vector-env worker died at start-up and the trainer waits on it forever): kill it, retry.
-            if ($Name -match '^(ship-)?[01]$') {
+            if ($Name -match '^((ship-)?[01]|explore)$') {
                 $last = $begun
                 $st = Get-ChildItem -Path $Out -Recurse -Filter status.json -ErrorAction SilentlyContinue |
                     Sort-Object LastWriteTime | Select-Object -Last 1

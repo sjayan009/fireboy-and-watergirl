@@ -87,6 +87,15 @@ def test_progress_shaping_sums_to_the_distance_covered():
         assert shaped == pytest.approx(want, abs=1e-4)
 
 
+
+def test_door_shaping_pays_holding_both_doors_and_takes_it_back():
+    """door_scale: a team potential on both door playheads; opening pays, leaving (the door closing) refunds it."""
+    r = Reward(FIREBOY, True, 0.99, scale=10.0, progress=True, door_scale=5.0)
+    trace = [mk(fire_door_open=f, water_door_open=w) for f, w in ((0, 0), (0.5, 0), (1, 1), (1, 0.5))]
+    r.reset(trace[0])
+    got = [r(a, b, REPEAT) + 0.001 * REPEAT for a, b in zip(trace, trace[1:])]
+    assert got == pytest.approx([2.5, 7.5, -2.5])
+
 def test_a_step_that_wins_and_kills_is_a_win():
     trace = [mk(), mk(won=1.0, dead_water=1.0)]
     assert score(trace, FIREBOY, False) == pytest.approx(25 - 0.001 * REPEAT)
