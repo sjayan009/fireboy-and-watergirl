@@ -42,6 +42,7 @@ import { GameView, STAGE_W, STAGE_H } from "@engine/embed.js";
 import type { Transport } from "@engine/net/transport.js";
 import { drainOutbox, pairProgress } from "../pairsave.js";
 import { soloProgress } from "../solosave.js";
+import { flush as flushContributions, onlineRecorder, recordLocal, recording } from "../contribute.js";
 import { guestOffer, guestOfferText, declineGuest, importGuest, GUEST_KEY } from "../guestimport.js";
 import type { Invite, Showing } from "../net/pairchannel.js";
 import type { WatchChannel } from "../net/watchchannel.js";
@@ -511,6 +512,7 @@ export function playScreen(host: HTMLElement,
   let criticalArtFailed = false;
   const presentation = presentationPreferences();
   if (import.meta.env.DEV) (window as Window & { fbwgQoe?: () => unknown }).fbwgQoe = () => qoe.summary();
+  const contributions = onlineRecorder();
   const view = new GameView({
     canvas,
     assets: __ASSETS__,
@@ -608,6 +610,7 @@ export function playScreen(host: HTMLElement,
     },
     onConfirmed: (v, frame) => {
       if (v.session) mirror?.confirmed(v.session,frame);
+      if (v.session && match) contributions.observe(v.session, frame, v.game, match.invite.session);
       progress.confirm(v.game.The_cookie.data);
     },
     onRefused: (why) => {
@@ -623,6 +626,8 @@ export function playScreen(host: HTMLElement,
     },
   });
   view.setMuted(muted);
+  // Opt-in play recordings (#/contribute); nothing is recorded without consent.
+  if (recording()) { view.onLocalAttempt = recordLocal; void flushContributions(); }
 
   /** The one line in the header that says what is going on. */
   function describe(): string {
@@ -2321,6 +2326,7 @@ export function playScreen(host: HTMLElement,
   // to each other every time somebody opened their friends list.
   return () => {
     gone = true;
+    contributions.end();
     qoe.close();
     if (import.meta.env.DEV) delete (window as Window & { fbwgQoe?: () => unknown }).fbwgQoe;
     if (__PATH_MANAGER__ && __NETWORK_TEST_HOOKS__) delete previewWindow.fbwgNetworkTest;

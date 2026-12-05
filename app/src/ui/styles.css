@@ -125,6 +125,7 @@ form { display: grid; gap: 14px; margin-top: 20px; }
 .card .primary { min-height: 44px; }
 .card:has(.friends-hub) { max-width: 520px; }
 .card > .note:last-child { padding-top: 18px; }
+.contribute-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
 /*
  * Sign in with Google, wearing this app's face rather than Google's.
  *
