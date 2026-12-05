@@ -12,7 +12,8 @@
     "prebuild": "npm --prefix ../engine run build"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.112.4"
+    "@supabase/supabase-js": "2.112.4",
+    "onnxruntime-web": "1.31.1"
   },
   "devDependencies": {
     "playwright": "^1.62.1",

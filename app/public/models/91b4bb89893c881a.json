@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "file": "91b4bb89893c881a.onnx",
+  "sha256": "91b4bb89893c881a53dad7bf3fc130bec3cdc746f1df1afc7774b4a27fd27576",
+  "bytes": 830724,
+  "params": 207286,
+  "opset": 17,
+  "inputs": {
+    "grid": [
+      20,
+      29,
+      39
+    ],
+    "vec": [
+      424
+    ]
+  },
+  "output": "logits",
+  "n_actions": 6,
+  "action_repeat": 3,
+  "delays_trained": [
+    0,
+    1,
+    2
+  ],
+  "engine_version": "temple-ff69815ea9e5ebd50755b592d32e93b7",
+  "obs_schema": 9,
+  "untrained": true,
+  "note": "UNTRAINED random weights, for runtime tests only. Never ship as the policy."
+}
