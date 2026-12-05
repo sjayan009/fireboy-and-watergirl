@@ -1,0 +1,4 @@
+numpy==2.5.5
+gymnasium==1.4.0
+pettingzoo==1.24.3
+pytest==9.2.0

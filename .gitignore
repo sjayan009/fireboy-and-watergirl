@@ -72,3 +72,7 @@ design/landing/assets/levels/*
 !design/landing/assets/levels/adventure-15.webp
 design/landing/assets/lever/
 design/landing/assets/title.webp
+
+# bot env (Python)
+bot/.venv/
+.pytest_cache/
