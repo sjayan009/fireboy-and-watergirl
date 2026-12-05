@@ -141,6 +141,8 @@ interface Model {
   boxes: Box[];
   /** Other non-static bodies that stand in the way (platforms nobody drives, balls, seesaws). */
   others: Ported[];
+  /** The swinging (hanging) platforms among them. */
+  hanging: Ported[];
   keys: Key[];
   doors: [number, number];
   /** Lever cells: walks avoid crossing them, run-ups never use them. */
@@ -338,10 +340,12 @@ function buildModel(lv: Ported): Model {
   const moved = new Set(movers.map((m) => m.slot));
   const boxes: Box[] = [];
   const others: Ported[] = [];
+  const hanging: Ported[] = [];
   table.ents.forEach((e, slot) => {
     if (moved.has(slot) || e.kind === KIND.lever || e.kind === KIND.button) return;
     if (e.kind === KIND.box) boxes.push({ body: e.body, hh: halfSize(e.body)[1], places: [] });
     else others.push(e.body);
+    if (e.kind === KIND.hanging) hanging.push(e.body);
   });
   for (const b of boxes) b.places = boxPlaces(base[0], b.body);
 
@@ -394,7 +398,7 @@ function buildModel(lv: Ported): Model {
   });
   const soft = new Uint8Array(ROWS * COLS);
   for (const k of keys) if (k.kind === K.Lever) for (const c of k.cells) soft[c] = 1;
-  return { table, base, movers, leverMover, leverFan, fans, buttonMover, buttonKey, boxes, others, keys, doors, soft, graphs: new Map(),
+  return { table, base, movers, leverMover, leverFan, fans, buttonMover, buttonKey, boxes, others, hanging, keys, doors, soft, graphs: new Map(),
     paths: new Map(), byConfig: new Map(), othersCov: new Set(), othersSig: "", boxSig: [], othersAt: -1, edgeCache: [new Map(), new Map()] };
 }
 
@@ -443,7 +447,16 @@ function graphFor(md: Model, who: number, cfg: Config): NavGraph {
 /** Rasterise the bodies nobody drives (balls, seesaws, pulleys, loose platforms) as they are now. */
 function refreshOthers(md: Model): void {
   const cov = new Set<number>();
-  for (const o of md.others) raster(o, livePose(o), cov);
+  for (const o of md.others) {
+    if (!md.hanging.includes(o)) { raster(o, livePose(o), cov); continue; }
+    // A hanging platform tips under a character near either end (it hangs from one point): only its middle counts
+    // as somewhere to stand.
+    const own = new Set<number>();
+    raster(o, livePose(o), own);
+    const cols = [...own].map((i) => i % COLS);
+    const lo = Math.min(...cols), hi = Math.max(...cols);
+    for (const i of own) if (hi - lo < 2 || (i % COLS !== lo && i % COLS !== hi)) cov.add(i);
+  }
   md.othersCov = cov;
   md.othersSig = [...cov].sort((a, b) => a - b).join(",");
 }
@@ -696,6 +709,12 @@ export class ScriptedBrain implements BotBrain {
   private edge: Edge | null = null;
   private edgeFrom = -1;
   private airFrames = 0;
+  /** The jump we pressed for (a slide or bump off a ledge is not that jump's flight). */
+  private launched: Edge | null = null;
+  /** Frames spent on the current move from the current node. */
+  private edgeTime = 0;
+  /** Our character as it is this frame (not as it will be when our keys land). */
+  private nowMe: Me = { x: 0, y: 0, vx: 0, vy: 0, ground: false, latched: false };
   private viaDone = false;
   private jumpTries = 0;
   private runup = false;
@@ -775,6 +794,8 @@ export class ScriptedBrain implements BotBrain {
     this.edge = null;
     this.edgeFrom = -1;
     this.airFrames = 0;
+    this.launched = null;
+    this.edgeTime = 0;
     this.jumpTries = 0;
     this.runup = false;
     this.waitedFor = 0;
@@ -814,7 +835,10 @@ export class ScriptedBrain implements BotBrain {
   }
 
   /** The graph this brain navigates now (for debugging and tests). */
-  graph(): NavGraph { return graphFor(this.md!, this.side, this.liveConfig(this.lv))!; }
+  graph(levers?: number, held?: number): NavGraph {
+    const cfg = this.liveConfig(this.lv);
+    return graphFor(this.md!, this.side, { ...cfg, levers: levers ?? cfg.levers, held: held ?? cfg.held });
+  }
 
   /** Frames of reaction delay this episode. */
   get reaction(): number { return this.outQueue.length; }
@@ -847,7 +871,8 @@ export class ScriptedBrain implements BotBrain {
     // Nor in the air or on a run-up: nobody lets go of the keys halfway over a pool.
     const body = this.side ? lv.pers2 : lv.pers1;
     const cl = lv.myContactListener;
-    const busy = this.pushing >= 0 || this.runup || !grounded(this.side ? cl.contactStack2 : cl.contactStack1)
+    // (In the air as our late keys will have it counts too: a jump on its way is not the moment to let go.)
+    const busy = this.pushing >= 0 || this.runup || this.airFrames > 0 || !grounded(this.side ? cl.contactStack2 : cl.contactStack1)
       || Math.abs(body.GetLinearVelocity().y) > 1;
     if (!busy) {
       if (this.idle > 0) { this.idle--; bits = 0; } else if (o.idleSpell > 0 && this.rand() < o.idleSpell) {
@@ -960,6 +985,7 @@ export class ScriptedBrain implements BotBrain {
     // Plan from where both characters are (as the partner sees them too); steer from where ours will be
     // when these keys land.
     const now = this.read(lv, who);
+    this.nowMe = now;
     const me = this.ahead(g, now), you = this.read(lv, other);
     const gYou = graphFor(md, other, cfg)!;
     const at = (gr: NavGraph, m: Me): number => {
@@ -995,6 +1021,8 @@ export class ScriptedBrain implements BotBrain {
     if (!me.ground || !now.ground) {
       this.airFrames++;
       const e = this.edge;
+      // A jump edge we never pressed for (we slid or were bumped off our feet): steer for it only if that lands alive.
+      const ours = !e || e.kind !== JUMP || this.launched === e;
       // A fan ride steers into the fan until it has lifted us, then off to the target column.
       if (e && e.via !== undefined && !this.viaDone && ridden(this.airFrames, me.vy)) this.viaDone = true;
       const riding = e && e.via !== undefined && !this.viaDone;
@@ -1006,10 +1034,10 @@ export class ScriptedBrain implements BotBrain {
       const failed = e && e.kind === JUMP && this.edgeFrom >= 0 && this.edgeFrom < g.nodes.length && e.to < g.nodes.length
         && g.nodes[e.to].y < g.nodes[this.edgeFrom].y + 0.5 && me.y > g.nodes[this.edgeFrom].y + 1.2;
       const jumping = e && (e.kind === JUMP || e.kind === FALL) && (this.airFrames <= 30 || e.via !== undefined) && !failed;
-      return this.bits(jumping ? want : this.safeFall(g, me, want), false);
+      return this.bits(jumping && ours ? want : this.safeFall(g, me, want), false);
     }
     // Landed from a jump or a fall: somewhere else than planned twice, and that move is off for this episode.
-    if (this.airFrames > 3 && this.edge && (this.edge.kind === JUMP || this.edge.kind === FALL) && myNode >= 0 && myNode !== this.edge.to) {
+    if (this.airFrames > 3 && this.edge && ((this.edge.kind === JUMP && this.launched === this.edge) || this.edge.kind === FALL) && myNode >= 0 && myNode !== this.edge.to) {
       const k = `${this.edgeFrom}>${this.edge.to}`;
       const n = (this.misses.get(k) ?? 0) + 1;
       this.misses.set(k, n);
@@ -1026,12 +1054,21 @@ export class ScriptedBrain implements BotBrain {
     // Perched on a lever (it stands upright under us and we balance there): step off, away from its pivot,
     // unless walking through it is the very thing we are doing.
     if (this.through < 0 && myNode >= 0 && me.y < g.nodes[myNode].y - 0.45) {
-      for (const j of lv.myLevers as Ported[]) {
+      // (Off the side we push it from, when flipping it is what we are about.)
+      const mine = this.steps?.find((st) => st.who === who && st.act === "flip");
+      let perch = -1;
+      (lv.myLevers as Ported[]).forEach((j, i) => {
         const lx = j.GetUserData().GetPosition().x, ly = j.GetUserData().GetPosition().y;
-        if (Math.abs(me.x - lx) < 1 && me.y < ly && me.y > ly - 2.5) {
-          this.setState("Retreat");
-          return this.bits(this.guard(g, me, me.x < lx ? -1 : 1), false);
-        }
+        if (Math.abs(me.x - lx) < 1 && me.y < ly && me.y > ly - 2.5) perch = i;
+      });
+      if (perch >= 0) {
+        const i = perch;
+        const j = lv.myLevers[i], lx = j.GetUserData().GetPosition().x;
+        const k = mine ? this.keys[mine.key] : undefined;
+        const away = k && k.kind === K.Lever && k.ref === i
+          ? ((j.GetUserData().GetUserData().onis === "l") === (mine!.on ?? true) ? 1 : -1) : me.x < lx ? -1 : 1;
+        this.setState("Retreat");
+        return this.bits(this.guard(g, me, away), false);
       }
     }
     // Up on a box that is still on its way somewhere (it landed under us after a drop): get down on the
@@ -1241,6 +1278,12 @@ export class ScriptedBrain implements BotBrain {
     }
     if (step.act === "flip") return this.pullLever(lv, me, g, myNode, key, step.on ?? true);
     if (step.act === "push") return this.pushBox(lv, me, g, myNode, key);
+    // Going to a lever to flip it next: go to the side it is flipped from (the key spans both sides, and
+    // arriving on the far one sends us back over it).
+    const then = todo[mine + 1];
+    if (key.kind === K.Lever && then && then.who === who && then.act === "flip" && then.key === step.key) {
+      return this.pullLever(lv, me, g, myNode, key, then.on ?? true);
+    }
     this.decision("step", `move:${step.key}`);
     if (atKey) {
       if (key.kind === K.Door) return this.stand(me, key, g, myNode, "GoToDoor");
@@ -1299,7 +1342,11 @@ export class ScriptedBrain implements BotBrain {
     if (myNode < 0) return this.bits(this.guard(g, me, steer(me.x, me.vx, Math.round(me.x))), false);
     // No progress for a long while: back off and plan again.
     if (Math.abs(me.x - this.stuck.x) + Math.abs(me.y - this.stuck.y) > 0.4) this.stuck = { x: me.x, y: me.y, frames: 0 };
-    else if (++this.stuck.frames > 60) {
+    else ++this.stuck.frames;
+    // Or a walk that takes far longer than predicted (a door plate's lip on a slope, say).
+    const slow = !!this.edge && this.edge.kind !== JUMP && this.edgeFrom === myNode && this.edgeTime > 2 * this.edge.cost + 40;
+    if (this.stuck.frames > 60 || slow) {
+      this.edgeTime = 0;
       this.stuck.frames = 0;
       this.retreat = 8 + Math.floor(this.rand() * 6);
       this.retreatDir = this.edge ? -Math.sign(this.edge.tc - me.x) || 1 : (this.rand() < 0.5 ? -1 : 1);
@@ -1318,19 +1365,30 @@ export class ScriptedBrain implements BotBrain {
     if (this.runup && e0 && e0.kind === JUMP && e0.vx0 !== 0) {
       const from = g.nodes[this.edgeFrom];
       const node = g.nodes[myNode];
-      if (from && node.r === from.r && Math.abs(node.c - from.c) <= 3) {
+      if (from && Math.abs(node.r - from.r) <= 2 && Math.abs(node.c - from.c) <= 3) {
         return this.run(g, me, this.edgeFrom, e0, pathsFrom(md, g, this.edgeFrom), [e0.to]);
       }
       this.runup = false;
     }
     // Moves that kept failing this episode are left out (searched afresh, not cached).
     const banned = this.banned.get(g.id);
-    const skip = banned && banned.size ? (from: number, e: Edge): boolean => banned.has(`${from}>${e.to}`) : undefined;
-    const paths = skip ? distancesFrom(g, myNode, skip) : pathsFrom(md, g, myNode);
-    let goal = -1;
-    for (const c of cells) {
-      const t = g.nodeAt[c];
-      if (t >= 0 && paths.dist[t] < Infinity && (goal < 0 || paths.dist[t] < paths.dist[goal])) goal = t;
+    let skip = banned && banned.size ? (from: number, e: Edge): boolean => banned.has(`${from}>${e.to}`) : undefined;
+    let paths = skip ? distancesFrom(g, myNode, skip) : pathsFrom(md, g, myNode);
+    const nearest = (): number => {
+      let best = -1;
+      for (const c of cells) {
+        const t = g.nodeAt[c];
+        if (t >= 0 && paths.dist[t] < Infinity && (best < 0 || paths.dist[t] < paths.dist[best])) best = t;
+      }
+      return best;
+    };
+    let goal = nearest();
+    // The bans cut off the only ways there: lift them and try those moves again.
+    if (goal < 0 && skip) {
+      this.banned.delete(g.id);
+      skip = undefined;
+      paths = pathsFrom(md, g, myNode);
+      goal = nearest();
     }
     if (goal < 0) return this.still(me, g, myNode, "Wait");
     if (goal === myNode) return this.bits(steer(me.x, me.vx, g.nodes[goal].c), false);
@@ -1339,7 +1397,10 @@ export class ScriptedBrain implements BotBrain {
     const e = firstMove(g, paths, myNode, goal, skip);
     if (!e) return this.still(me, g, myNode, "Wait");
     this.decision("edge", `${myNode}>${e.to}`);
-    if (this.edgeFrom !== myNode || this.edge !== e) this.jumpTries = 0;
+    // (A new move: the jump pressed for the last one is no longer ours. Not cleared on landing: with our keys late,
+    // a "landing" can be the frame before the jump we pressed takes off.)
+    if (this.edgeFrom !== myNode || this.edge !== e) { this.jumpTries = 0; if (this.launched !== e) this.launched = null; }
+    this.edgeTime = this.edgeFrom === myNode && this.edge && this.edge.to === e.to ? this.edgeTime + 1 : 0;
     this.edge = e;
     this.edgeFrom = myNode;
     return this.run(g, me, myNode, e, paths, pathNodes(paths, myNode, goal));
@@ -1372,6 +1433,9 @@ export class ScriptedBrain implements BotBrain {
     const node = g.nodes[n];
     if (e.kind !== JUMP) return this.bits(this.guard(g, me, e.d), false);
     if (me.latched) return this.bits(0, false);
+    // A landing on a platform that swings: wait until it is nearly still (it is where the cells say only then).
+    const to = g.nodes[e.to];
+    if (to && this.swinging(cellOf(to.r + 1, to.c))) return this.bits(steer(me.x, me.vx, node.c), false);
     const want = along.indexOf(e.to);
     // Jump now if the predictor lands it on the move's target (or further along the way), and survives a
     // take-off a little off from here: more so the more frames our keys take to arrive.
@@ -1404,14 +1468,17 @@ export class ScriptedBrain implements BotBrain {
       return this.bits(0, false);
     };
     if (e.vx0 === 0) {
-      // On a slope there is no standing still to line up: go as soon as the predictor allows.
-      if (node.slope && ok(steer(me.x, me.vx, node.c))) { this.jumpTries = 0; return this.bits(0, true); }
-      if (Math.abs(me.x - node.c) < 0.25 && Math.abs(me.vx) < 1.5) {
-        if (ok(steer(me.x, me.vx, node.c))) { this.jumpTries = 0; return this.bits(0, true); }
+      const tx0 = node.c + (e.x0 ?? 0);
+      // On a slope there is no standing still to line up: go as soon as the predictor allows (with keys that land
+      // late, only while we really are on our feet: a jump pressed in the air is lost).
+      const n0 = this.nowMe;
+      if (node.slope && (n0.ground || this.envDelay + this.outQueue.length === 0) && ok(steer(me.x, me.vx, tx0))) { this.jumpTries = 0; return this.leap(e, 0); }
+      if (Math.abs(me.x - tx0) < 0.25 && Math.abs(me.vx) < 1.5) {
+        if (ok(steer(me.x, me.vx, tx0))) { this.jumpTries = 0; return this.leap(e, 0); }
         if (++this.jumpTries > 40) return giveUp();
-        return this.bits(steer(me.x, me.vx, node.c), false);
+        return this.bits(steer(me.x, me.vx, tx0), false);
       }
-      return this.bits(this.guard(g, me, steer(me.x, me.vx, node.c)), false);
+      return this.bits(this.guard(g, me, steer(me.x, me.vx, tx0)), false);
     }
     // A run-up: start from behind the take-off column, run through it, jump when the predictor agrees.
     const d = Math.sign(e.vx0);
@@ -1419,7 +1486,7 @@ export class ScriptedBrain implements BotBrain {
     // A run-up that cannot get going (something in the way): jump as soon as the predictor allows, or give up on it.
     if (++this.jumpTries > 45) {
       this.runup = false;
-      if (ok(steer(me.x, me.vx, e.tc))) { this.jumpTries = 0; return this.bits(steer(me.x, me.vx, e.tc), true); }
+      if (ok(steer(me.x, me.vx, e.tc))) { this.jumpTries = 0; return this.leap(e, steer(me.x, me.vx, e.tc)); }
       if (this.jumpTries > 120) return giveUp();
       return this.bits(this.guard(g, me, steer(me.x, me.vx, node.c)), false);
     }
@@ -1430,8 +1497,26 @@ export class ScriptedBrain implements BotBrain {
       return this.bits(steer(me.x, me.vx, back), false);
     }
     if (me.vx * d < 2 && (me.x - back) * d > 0.3) return this.bits(steer(me.x, me.vx, back), false);
-    if (ok(d)) { this.runup = false; return this.bits(d, true); }
+    if (ok(d)) { this.runup = false; return this.leap(e, d); }
     return this.bits(this.guard(g, me, d), false);
+  }
+
+  /** True if a hanging platform moving faster than a crawl covers the cell. */
+  private swinging(cell: number): boolean {
+    for (const b of this.md!.hanging) {
+      const v = b.GetLinearVelocity();
+      if (Math.abs(v.x) + Math.abs(v.y) < 0.6) continue;
+      const cov = new Set<number>();
+      raster(b, livePose(b), cov);
+      if (cov.has(cell)) return true;
+    }
+    return false;
+  }
+
+  /** Jump for edge e: in the air, only a jump we took steers to its column. */
+  private leap(e: Edge, d: number): number {
+    this.launched = e;
+    return this.bits(d, true);
   }
 
   /** Where jumping now and steering as edge e does would land. */
@@ -1451,14 +1536,28 @@ export class ScriptedBrain implements BotBrain {
     const d = (me.x - lx) * pushDir;
     if (d > 1.4) this.through = -1;
     // On the start side, already walking through, or up on the lever itself: push on through.
-    const perched = Math.abs(me.x - lx) < 1.2 && me.y < ly - 0.3;
-    if (d <= 1.4 && d > -2.6 && (this.through === key.ref || d < -1.2 || perched)) {
+    // Up on the handle: higher than the floor we stand over (a lever in a pit sits low, so not its own height).
+    const perched = Math.abs(me.x - lx) < 1.2 && me.y < (myNode >= 0 ? g.nodes[myNode].y - 0.45 : ly - 0.3);
+    const level = me.y > ly - 2.5 && me.y < ly + 1.3;
+    if (level && d <= 1.4 && d > -2.6 && (this.through === key.ref || d < -1.2 || perched)) {
       this.through = key.ref;
       return this.bits(this.guard(g, me, pushDir), false);
     }
+    // Where to start from: 2-3 columns back on the start side (a row up or down where the floor slopes), else
+    // the column next to it, else the lever's own cells.
     const row = Math.floor(key.cells[0] / COLS);
-    const start = [cellOf(row, Math.round(lx - pushDir * 2)), cellOf(row, Math.round(lx - pushDir * 3))].filter((i) => i >= 0 && g.nodeAt[i] >= 0);
-    if (!start.length) return this.bits(this.guard(g, me, pushDir), false);
+    let start: number[] = [];
+    for (const k of [[2, 3], [1]]) {
+      if (start.length) break;
+      for (const kk of k) for (const dr of [0, -1, 1]) {
+        const i = cellOf(row + dr, Math.round(lx - pushDir * kk));
+        if (i >= 0 && g.nodeAt[i] >= 0) start.push(i);
+      }
+    }
+    if (!start.length) {
+      if (Math.abs(me.x - lx) < 3 && Math.abs(me.y - ly) < 2) return this.bits(this.guard(g, me, pushDir), false);
+      start = key.cells;
+    }
     return this.goTo(lv, me, g, myNode, start, "PullLever");
   }
 

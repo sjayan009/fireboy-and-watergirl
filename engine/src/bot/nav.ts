@@ -43,6 +43,7 @@ export const CL = 7;
 
 export const N = ROWS * COLS;
 const HW = 0.45;
+const SLOPE_LIFT = 0.3 * (Math.SQRT2 - 1);
 const FEET = 0.8;
 export const JUMP_VY = -13.5;
 const MAX_VX = 7;
@@ -89,8 +90,9 @@ export function solidAt(g: Uint8Array, px: number, py: number): boolean {
 function surface(g: Uint8Array, r: number, c: number, x: number): number {
   switch (kindAt(g, r, c)) {
     case WALL: case CR: case CL: return r - 0.5;
-    case SUP: return Math.min(r + 0.5, Math.max(r - 0.5, r + c - x));
-    case SDN: return Math.min(r + 0.5, Math.max(r - 0.5, r - c + x));
+    // The feet circle rests on a 45 degree slope r (sqrt 2 - 1) = 0.124 higher than the surface under its centre.
+    case SUP: return Math.min(r + 0.5, Math.max(r - 0.5, r + c - x - SLOPE_LIFT));
+    case SDN: return Math.min(r + 0.5, Math.max(r - 0.5, r - c + x - SLOPE_LIFT));
     case POOL: case DEATH: return r;
     default: return Infinity;
   }
@@ -134,6 +136,11 @@ function wallAt(g: Uint8Array, x: number, y: number): boolean {
   return solidAt(g, x, y - 0.65) || solidAt(g, x, y - 0.3) || solidAt(g, x, y + 0.05) || solidAt(g, x, y + 0.22);
 }
 
+/** True if the head (centre top and the two upper corners) at (x, y) is in something solid. */
+function headHit(g: Uint8Array, x: number, y: number): boolean {
+  return solidAt(g, x, y - FEET) || solidAt(g, x - 0.35, y - 0.72) || solidAt(g, x + 0.35, y - 0.72);
+}
+
 /** Steering toward column `tc`: the direction to hold this frame (the rule the predictor and the controller share). */
 export function steer(x: number, vx: number, tc: number): number {
   const e = tc - x;
@@ -144,7 +151,13 @@ export function steer(x: number, vx: number, tc: number): number {
 }
 
 /** The predictor's state: position, velocity, on the ground or not, dead. */
-export interface Body { x: number; y: number; vx: number; vy: number; ground: boolean; dead: boolean }
+export interface Body {
+  x: number; y: number; vx: number; vy: number; ground: boolean; dead: boolean;
+  /** Set when a ceiling slope deflected the body (the predictor is least sure of those). */
+  bent?: boolean;
+  /** Set when a fan pushed the body. */
+  blown?: boolean;
+}
 
 /**
  * One frame of the simplified physics: hold `d` (-1, 0, 1), jump if `jump`
@@ -183,7 +196,9 @@ export function tick(g: Uint8Array, b: Body, d: number, jump: boolean, winds?: r
   if (jump && b.ground) { b.vy = JUMP_VY; b.ground = false; }
   if (winds && winds.length) {
     const vy = b.vy;
-    if (blow(winds, b) && b.ground && b.vy < -1) b.ground = false;
+    const pushed = blow(winds, b);
+    if (pushed) b.blown = true;
+    if (pushed && b.ground && b.vy < -1) b.ground = false;
     else if (b.ground) b.vy = vy;
   }
   if (d !== 0) {
@@ -194,18 +209,39 @@ export function tick(g: Uint8Array, b: Body, d: number, jump: boolean, winds?: r
   if (!b.ground) b.vy += 1;
   // Horizontal, then vertical.
   let nx = b.x + b.vx / 26;
-  if (b.vx !== 0 && wallAt(g, nx + Math.sign(b.vx) * HW, b.y)) { nx = b.x; b.vx = 0; }
-  let ny = b.y + b.vy / 26;
-  if (b.vy < 0 && (solidAt(g, nx, ny - FEET) || solidAt(g, nx - 0.35, ny - 0.72) || solidAt(g, nx + 0.35, ny - 0.72))) {
-    ny = b.y;
-    b.vy = 0;
+  let by = b.y;
+  if (b.vx !== 0 && wallAt(g, nx + Math.sign(b.vx) * HW, by)) {
+    // In the air, a ceiling slope met by the head alone pushes the body down along its diagonal, not back.
+    const lead = nx + Math.sign(b.vx) * HW, k = kindAt(g, Math.round(by - 0.65), Math.round(lead));
+    let dy = 0;
+    if (!b.ground && (k === CR || k === CL)) for (const t of [0.1, 0.2, 0.3, 0.4]) if (!wallAt(g, lead, by + t)) { dy = t; break; }
+    if (dy) { by += dy; b.bent = true; if (b.vy < 0) b.vy = 0; } else { nx = b.x; b.vx = 0; }
+  }
+  let ny = by + b.vy / 26;
+  if (b.vy < 0 && headHit(g, nx, ny)) {
+    // A ceiling slope's diagonal under the head deflects the rise along it (velocity projected on the diagonal)
+    // instead of stopping it, when every probe that hits is on ceiling slopes of one kind; anything else, or a
+    // deflection that still hits, stops it.
+    let hit = 0;
+    if (solidAt(g, nx, ny - FEET)) hit |= 1 << kindAt(g, Math.round(ny - FEET), Math.round(nx));
+    for (const dx of [-0.35, 0.35]) if (solidAt(g, nx + dx, ny - 0.72)) hit |= 1 << kindAt(g, Math.round(ny - 0.72), Math.round(nx + dx));
+    // CR's diagonal runs (1, 1), CL's (1, -1).
+    const slide = hit === 1 << CR ? 1 : hit === 1 << CL ? -1 : 0;
+    let ok = false;
+    if (slide) {
+      const along = (b.vx + slide * b.vy) / 2;
+      const vx = along, vy = slide * along;
+      const tx = b.x + vx / 26, ty = by + vy / 26;
+      if (vy < 0 && !headHit(g, tx, ty) && !wallAt(g, tx + Math.sign(vx) * HW, b.y)) { b.vx = vx; b.vy = vy; nx = tx; ny = ty; ok = b.bent = true; }
+    }
+    if (!ok) { ny = by; b.vy = 0; }
   }
   if (b.ground) {
     const s = ground(g, nx, b.y + FEET - 0.55, b.y + FEET + 0.35);
     if (s === Infinity) b.ground = false;
     else { ny = s - FEET; b.vy = 0; }
   } else if (b.vy >= 0) {
-    const s = ground(g, nx, b.y + FEET - 0.05, ny + FEET);
+    const s = ground(g, nx, by + FEET - 0.05, ny + FEET);
     if (s !== Infinity) { ny = s - FEET; b.vy = 0; b.ground = true; }
   }
   b.x = nx;
@@ -251,6 +287,8 @@ export interface Edge {
   vx0: number;
   /** Frames after take-off before steering starts. */
   delay: number;
+  /** Take-off x offset from the node's column (a standing jump from the high end of a slope). */
+  x0?: number;
   /** A fan ride: steer to this x first, until the fan has lifted us (`ridden`), then to tc. */
   via?: number;
 }
@@ -262,7 +300,8 @@ export const ridden = (since: number, vy: number): boolean => since > 10 && vy >
 export interface Node { r: number; c: number; /** standing centre y */ y: number; slope: boolean }
 
 /** Standing y over a support cell kind at row rs. */
-const standY = (k: number, rs: number): number => (k === WALL || k === CR || k === CL ? rs - 0.5 : rs) - FEET;
+const standY = (k: number, rs: number): number =>
+  (k === WALL || k === CR || k === CL ? rs - 0.5 : k === SUP || k === SDN ? rs - SLOPE_LIFT : rs) - FEET;
 
 /**
  * The standing graph for one character in one arrangement of the level.
@@ -342,9 +381,12 @@ export class NavGraph {
   simulate(x: number, y: number, vx: number, ground: boolean, d: number, jump: boolean, tc: number, delay: number,
     stopAtColumn = -1, via?: number): { node: number; frames: number; x: number; y: number } {
     const b = this.b;
-    b.x = x; b.y = y; b.vx = vx; b.vy = 0; b.ground = ground; b.dead = false;
+    b.x = x; b.y = y; b.vx = vx; b.vy = 0; b.ground = ground; b.dead = false; b.bent = false;
     let airborne = !ground, t = 0, since = 0, rode = via === undefined;
     this.risky = false;
+    this.blown = false;
+    b.bent = false;
+    b.blown = false;
     for (const horizon = this.winds.length ? 2 * HORIZON : HORIZON; t < horizon; t++) {
       let hold: number;
       if (!rode && ridden(since, b.vy)) rode = true;
@@ -352,6 +394,7 @@ export class NavGraph {
       else if (!jump && !airborne) hold = d;
       else hold = since < delay ? 0 : steer(b.x, b.vx, tc);
       tick(this.g, b, hold, jump && t === 0, this.winds);
+      if (b.blown) this.blown = true;
       if (b.dead) return { node: -1, frames: t + 1, x: b.x, y: b.y };
       // A jump that bumps its head and is down again at once goes nowhere.
       if (jump && b.ground && since < 3) return { node: -1, frames: t + 1, x: b.x, y: b.y };
@@ -362,14 +405,20 @@ export class NavGraph {
         continue;
       }
       if (airborne) {
-        // Landed: brake toward the landing column for a few frames, as the controller does.
-        const tcol = Math.round(b.x);
-        for (let k = 0; k < 10 && (Math.abs(b.vx) > 0.3 || k < 2); k++) {
-          tick(this.g, b, steer(b.x, b.vx, tcol), false, this.winds);
-          if (b.dead) return { node: -1, frames: t + 1, x: b.x, y: b.y };
-          if (!b.ground) return { node: -1, frames: t + 1, x: b.x, y: b.y };
+        // Landed: brake toward the landing column for a few frames, as the controller does; where that column has
+        // nowhere to stand (the low end of a slope), on to a target column next to it, as the controller goes on.
+        const land = { ...b };
+        for (const tcol of jump && Math.abs(tc - b.x) < 1.2 && Math.round(b.x) !== tc ? [Math.round(b.x), tc] : [Math.round(b.x)]) {
+          Object.assign(b, land);
+          let ok = true;
+          for (let k = 0; k < 10 && (Math.abs(b.vx) > 0.3 || k < 2); k++) {
+            tick(this.g, b, steer(b.x, b.vx, tcol), false, this.winds);
+            if (b.dead || !b.ground) { ok = false; break; }
+          }
+          const node = ok ? this.locate(b.x, b.y) : -1;
+          if (node >= 0 || tcol === tc || !jump) return { node, frames: t + 1, x: b.x, y: b.y };
         }
-        return { node: this.locate(b.x, b.y), frames: t + 1, x: b.x, y: b.y };
+        return { node: -1, frames: t + 1, x: b.x, y: b.y };
       }
       if (stopAtColumn >= 0 && Math.abs(b.x - stopAtColumn) < 0.3) {
         return { node: this.locate(b.x, b.y), frames: t + 1, x: b.x, y: b.y };
@@ -385,6 +434,8 @@ export class NavGraph {
    */
   /** Set by simulate: the flight passed over a pool that kills (so its margins matter). */
   private risky = false;
+  /** Set by simulate: a fan pushed the body. */
+  private blown = false;
 
   /** A killing pool within a few rows under the feet, at or beside x. */
   private hazardBelow(x: number, y: number): boolean {
@@ -395,8 +446,8 @@ export class NavGraph {
     return false;
   }
 
-  private robust(x: number, y: number, vx0: number, jump: boolean, tc: number, delay: number, d: number, to: number): boolean {
-    for (const [dx, dv] of [[-0.22, -0.7], [0.22, 0.7]]) {
+  private robust(x: number, y: number, vx0: number, jump: boolean, tc: number, delay: number, d: number, to: number, m = 1): boolean {
+    for (const [dx, dv] of [[-0.22 * m, -0.7 * m], [0.22 * m, 0.7 * m]]) {
       const r = this.simulate(x + dx * d, y, vx0 + dv * d, true, jump ? 0 : d, jump, tc, delay);
       if (r.node !== to) return false;
     }
@@ -428,7 +479,8 @@ export class NavGraph {
     // worked out reuses its moves, by cell. The meter charges by surroundings too, so a brain pays for the
     // real work once, whichever graph asks.
     const key = this.windowKey(n);
-    charge(key);
+    // Where fans blow, a node's moves take about three times the work (longer flights, fan rides).
+    charge(key, this.winds.length ? 3 : 1);
     const known = this.out[n];
     if (known) return known;
     const { r, c, y } = this.nodes[n];
@@ -451,8 +503,18 @@ export class NavGraph {
       if (!o || e.cost < o.cost) best.set(e.to, e);
     };
     const soft = (cc: number): boolean => !!this.soft && cc >= 0 && cc < COLS && this.soft[r * COLS + cc] === 1;
-    const flat = (cc: number): boolean => cc >= 0 && cc < COLS && this.nodeAt[r * COLS + cc] >= 0 && !soft(cc)
-      && Math.abs(this.nodes[this.nodeAt[r * COLS + cc]].y - y) < 0.05;
+    // A run-up's runway: the node in column cc a walk away from node m (same height, or a row off along a slope).
+    const runway = (m: number, cc: number): number => {
+      if (m < 0 || cc < 0 || cc >= COLS) return -1;
+      const { r: mr, y: my, slope } = this.nodes[m];
+      for (const rr of [mr, mr - 1, mr + 1]) {
+        const k = rr >= 0 && rr < ROWS ? this.nodeAt[rr * COLS + cc] : -1;
+        if (k < 0 || (this.soft && this.soft[rr * COLS + cc] === 1)) continue;
+        const dy = Math.abs(this.nodes[k].y - my);
+        if (dy < 0.05 || ((slope || this.nodes[k].slope) && dy <= 1.05)) return k;
+      }
+      return -1;
+    };
     for (const d of [-1, 1]) {
       // Walk one column; if that walks off an edge, steer the fall to a few columns.
       const w = this.simulate(c, y, 0, true, d, false, c + d, 0, c + d);
@@ -462,8 +524,21 @@ export class NavGraph {
         for (let k = 1; k <= 4; k++) {
           const f = this.simulate(c, y, 0, true, d, false, c + d * k, 0);
           // Kept only where it lands on the column it steers to, and (over a pool) where it still does from a sloppy start.
-          if (f.node >= 0 && this.nodes[f.node].c === c + d * k && (!this.risky || this.robust(c, y, 0, false, c + d * k, 0, d, f.node))) add({ to: f.node, cost: f.frames + 2, kind: FALL, d, tc: c + d * k, vx0: 0, delay: 0 });
+          // (Where a fan blows, wherever the fall lands: the fan, not the steering, decides the column.)
+          const there = f.node >= 0 && (this.nodes[f.node].c === c + d * k || (this.winds.length > 0 && this.blown));
+          if (there && (!this.risky || this.robust(c, y, 0, false, c + d * k, 0, d, f.node))) add({ to: f.node, cost: f.frames + 2, kind: FALL, d, tc: c + d * k, vx0: 0, delay: 0 });
         }
+      }
+    }
+    const sk = kindAt(this.g, r + 1, c), up = sk === SUP ? 1 : sk === SDN ? -1 : 0;
+    // (Pressed against a wall there, the take-off is exact: no margin needed for a flight a ceiling slope bends.)
+    let upX = 0, upY = y, pressed = false;
+    if (up) {
+      const b = this.b;
+      b.x = c; b.y = y; b.vx = 0; b.vy = 0; b.ground = true; b.dead = false;
+      for (let i = 0; i < 6 && b.ground && !b.dead; i++) tick(this.g, b, up, false, this.winds);
+      if (b.ground && !b.dead && Math.abs(b.x - c) > 0.02 && Math.abs(b.x - c) < 0.5) {
+        upX = b.x - c; upY = b.y; pressed = b.vx === 0;
       }
     }
     for (let dc = -6; dc <= 6; dc++) {
@@ -475,13 +550,24 @@ export class NavGraph {
       let any = false;
       for (let rr = Math.max(0, r - 4); rr <= Math.min(ROWS - 1, r + 12) && !any; rr++) any = this.nodeAt[rr * COLS + tc] >= 0;
       if (!any) continue;
-      const tries: [number, number][] = [[0, 0]];
+      const tries: [number, number, number?][] = [[0, 0]];
       if (Math.abs(dc) <= 2) tries.push([0, 6]);
-      if (flat(c - d)) tries.push([flat(c - 2 * d) ? 6.5 * d : 4 * d, 0]);
-      for (const [vx0, delay] of tries) {
-        const j = this.simulate(c, y, vx0, true, 0, true, tc, delay);
-        if (j.node < 0 || this.nodes[j.node].c !== tc || (this.risky && !this.robust(c, y, vx0, true, tc, delay, d, j.node))) continue;
-        add({ to: j.node, cost: j.frames + 6 + (vx0 ? 14 : 0), kind: JUMP, d: vx0 ? d : 0, tc, vx0, delay });
+      if (upX) tries.push([0, 0, upX], [0, 6, upX]);
+      const back1 = soft(c) ? -1 : runway(n, c - d);
+      if (back1 >= 0) tries.push([runway(back1, c - 2 * d) >= 0 ? 6.5 * d : 4 * d, 0]);
+      // On a slope, a standing jump from as far up it as walking gets in 6 frames (to a wall, often) too.
+      // Cheapest kind first (standing, then from up the slope, then a run-up); the first that works is the move.
+      for (const [vx0, delay, x0 = 0] of tries) {
+        const sx = c + x0, sy = x0 ? upY : y;
+        const j = this.simulate(sx, sy, vx0, true, 0, true, tc, delay);
+        const bent = !!this.b.bent;
+        // Over a pool, or off a run-up (whose take-off is never where it was planned), it must land from a sloppy start too.
+        if (j.node < 0 || this.nodes[j.node].c !== tc || ((this.risky || vx0 !== 0) && !this.robust(sx, sy, vx0, true, tc, delay, d, j.node))) continue;
+        // So must one that bent off a ceiling slope, or that climbs to within a few tenths of the apex (3.25).
+        if (bent && !(x0 && pressed) && !this.robust(sx, sy, vx0, true, tc, delay, d, j.node, 0.5)) continue;
+        if (sy - this.nodes[j.node].y > 2.8 && !this.robust(sx, sy, vx0, true, tc, delay, d, j.node)) continue;
+        add({ to: j.node, cost: j.frames + 6 + (vx0 ? 30 : 0) + (x0 ? 8 : 0), kind: JUMP, d: vx0 ? d : 0, tc, vx0, delay, ...(x0 ? { x0 } : {}) });
+        break;
       }
     }
     // Fan rides: into a fan within reach, up with it, then off to a column on either side.
