@@ -1,4 +1,6 @@
 # CPU torch: pip install -r bot/requirements-train.txt --extra-index-url https://download.pytorch.org/whl/cpu
+# CUDA training venv (bot/.venv-train): install torch==2.15.0 from https://download.pytorch.org/whl/cu132,
+# the only CUDA index with a 2.15.0 build for Python 3.15 (works on driver 581).
 -r requirements.txt
 torch==2.15.0
 onnx==1.23.2

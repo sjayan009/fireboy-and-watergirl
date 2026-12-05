@@ -1,7 +1,8 @@
 """Single-file PPO, CleanRL style (ppo.py), with separate actor and critic networks.
 
   python bot/ppo.py --env cartpole --seeds 3 --total-steps 500000 --out bot/runs/cartpole --plot bot/results/cartpole.png
-  python bot/ppo.py --env fireboy --init-actor bc_actor.pt --env-kwargs '{"levels": "train"}' --device cuda
+  python bot/ppo.py --env fireboy --init-actor bc_actor.pt --curriculum '{"level_set": "train"}' --device cuda
+  (bot/train.py runs the whole BC -> PPO -> FCP pipeline; bot/results/training.md has the commands.)
 
 Follows the CleanRL implementation details: vectorised envs, orthogonal init, Adam eps 1e-5, linear LR anneal,
 GAE, minibatch updates over several epochs, advantage normalisation, clipped surrogate, clipped value loss,
@@ -16,6 +17,7 @@ plain state_dicts, the same format --init-actor loads) as Fictitious Co-Play par
 import argparse
 import collections
 import csv
+import functools
 import json
 import math
 import os
@@ -56,14 +58,30 @@ def parse_args(argv=None):
     p.add_argument("--max-grad-norm", type=float, default=0.5)
     p.add_argument("--target-kl", type=float, default=None)
     p.add_argument("--init-actor", default=None, help="actor state_dict to warm start from (behaviour clone)")
+    p.add_argument("--critic-warmup", type=int, default=0,
+                   help="first N updates train the critic only (keeps a behaviour-cloned actor intact meanwhile)")
     p.add_argument("--save-every-frac", type=float, default=0.25)
     p.add_argument("--track-csv", action=argparse.BooleanOptionalAction, default=True)
     p.add_argument("--target-return", type=float, default=None, help="report steps to reach it (cartpole: 475)")
     p.add_argument("--eval-episodes", type=int, default=10, help="greedy episodes after training")
     p.add_argument("--out", default="bot/runs/ppo")
     p.add_argument("--plot", default=None, help="write a return curve of all seeds to this png")
-    p.add_argument("--device", default="cpu")
+    p.add_argument("--device", default="cpu", help="cpu or cuda: the update (and the rollout's forward) runs here")
     p.add_argument("--threads", type=int, default=1, help="torch CPU threads; small nets run fastest on 1")
+    # Fireboy only.
+    p.add_argument("--curriculum", default=None,
+                   help="JSON kwargs for sampling.Curriculum (pool, level_set, p_prefix, prefix_bank, delays); "
+                        "each autoreset samples level, side, delay, partner and start")
+    p.add_argument("--action-repeat", type=int, default=None, help="overrides env-kwargs action_repeat")
+    p.add_argument("--async-envs", action=argparse.BooleanOptionalAction, default=False,
+                   help="one worker process per env (each with its own Node server), stepped in parallel")
+    p.add_argument("--eval-every", type=int, default=0,
+                   help="every N updates, greedy episodes on --eval-levels to eval.csv; reported only, never "
+                        "used for model selection")
+    p.add_argument("--eval-levels", default="heldout")
+    p.add_argument("--eval-partners", default="partner-quick,partner-heldout")
+    p.add_argument("--eval-seeds", type=int, default=1)
+    p.add_argument("--eval-workers", type=int, default=8)
     a = p.parse_args(argv)
     if a.env == "cartpole" and a.target_return is None:
         a.target_return = 475.0
@@ -73,9 +91,33 @@ def parse_args(argv=None):
 def env_fn(args):
     if args.env == "cartpole":
         return lambda: gym.make("CartPole-v1")
-    from fbwg_env import FireboyEnv  # lazy: only the fireboy run needs the env server
-    kwargs = json.loads(args.env_kwargs)
-    return lambda: FireboyEnv(**kwargs)
+    from sampling import make_env  # lazy: only the fireboy run needs the env server
+    kwargs = {"shaping": True, **json.loads(args.env_kwargs)}
+    if args.action_repeat:
+        kwargs["action_repeat"] = args.action_repeat
+    return functools.partial(make_env, kwargs, json.loads(args.curriculum) if args.curriculum else None)
+
+
+def heldout_eval(actor, args, run_dir, global_step, space):
+    """Greedy completion on --eval-levels; written to eval.csv and never read back by training."""
+    from sampling import completion, eval_configs
+    path = os.path.join(run_dir, f"eval_{global_step}.pt")
+    torch.save({k: v.cpu() for k, v in actor.state_dict().items()}, path)
+    repeat = args.action_repeat or json.loads(args.env_kwargs).get("action_repeat", 1)
+    res = completion(eval_configs(args.eval_levels, args.eval_partners, args.eval_seeds), path, repeat, space,
+                     args.eval_workers)
+    os.remove(path)
+    row = {"global_step": global_step, "completion": float(np.mean([r["won"] for r in res])),
+           "deaths": float(np.mean([r["dead"] for r in res])), "episodes": len(res)}
+    for p in args.eval_partners.split(","):
+        row[f"completion_{p}"] = float(np.mean([r["won"] for r in res if r["partner"] == p]))
+    new = not os.path.exists(os.path.join(run_dir, "eval.csv"))
+    with open(os.path.join(run_dir, "eval.csv"), "a", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(row))
+        if new:
+            w.writeheader()
+        w.writerow(row)
+    return row
 
 
 def clipped_surrogate(ratio, adv, clip):
@@ -120,8 +162,8 @@ def train(args, seed):
     device = torch.device(args.device)
 
     make_env = env_fn(args)
-    envs = gym.vector.SyncVectorEnv([make_env for _ in range(args.num_envs)],
-                                    autoreset_mode=gym.vector.AutoresetMode.SAME_STEP)
+    vec_env = gym.vector.AsyncVectorEnv if args.async_envs else gym.vector.SyncVectorEnv
+    envs = vec_env([make_env for _ in range(args.num_envs)], autoreset_mode=gym.vector.AutoresetMode.SAME_STEP)
     assert isinstance(envs.single_action_space, gym.spaces.Discrete)
     envs.action_space.seed(seed)
     actor = make_actor(envs.single_observation_space, int(envs.single_action_space.n)).to(device)
@@ -150,7 +192,10 @@ def train(args, seed):
 
     ep_ret = np.zeros(N)
     recent = collections.deque(maxlen=20)
+    recent_won = collections.deque(maxlen=100)  # fireboy: the game's own win flag per finished episode
     episodes, steps_to_target, global_step = 0, None, 0
+    rollout_s = update_s = 0.0
+    eval_row = {}
     rows, start = [], time.time()
     writer = None
     if args.track_csv:
@@ -161,6 +206,7 @@ def train(args, seed):
         for g in opt.param_groups:
             g["lr"] = lr
 
+        t0 = time.time()
         for t in range(T):
             global_step += N
             for b, x in zip(obs_buf, next_obs_t):
@@ -181,12 +227,16 @@ def train(args, seed):
                     boot[i] += args.gamma * float(critic(*tens(batch_one(info["final_obs"][i]))))
             for i in np.flatnonzero(term | trunc):
                 recent.append(ep_ret[i])
+                if "won" in info.get("final_info", {}):
+                    recent_won.append(float(info["final_info"]["won"][i]))
                 episodes += 1
                 ep_ret[i] = 0.0
             rew_buf[t] = torch.as_tensor(boot, dtype=torch.float32, device=device)
             next_obs_t = tens(next_obs)
             next_done = torch.as_tensor(term | trunc, dtype=torch.float32, device=device)
 
+        t1 = time.time()
+        rollout_s += t1 - t0
         with torch.no_grad():  # GAE
             next_value = critic(*next_obs_t).flatten()
             adv = torch.zeros_like(rew_buf)
@@ -225,6 +275,8 @@ def train(args, seed):
                     v_loss = 0.5 * ((v - b_ret[mb]) ** 2).mean()
                 entropy = dist.entropy().mean()
                 loss = pg_loss - args.ent_coef * entropy + args.vf_coef * v_loss
+                if update <= args.critic_warmup:  # a warm-started actor waits for the critic to catch up
+                    loss = args.vf_coef * v_loss
                 opt.zero_grad()
                 loss.backward()
                 nn.utils.clip_grad_norm_(params, args.max_grad_norm)
@@ -232,6 +284,12 @@ def train(args, seed):
             if args.target_kl is not None and approx_kl > args.target_kl:
                 break
 
+        if device.type == "cuda":
+            torch.cuda.synchronize()
+        update_s += time.time() - t1
+        if args.eval_every and update % args.eval_every == 0:
+            eval_row = heldout_eval(actor, args, run_dir, global_step, envs.single_observation_space)
+            print(json.dumps(eval_row))
         var_y = b_ret.var()
         ret_mean = float(np.mean(recent)) if recent else float("nan")
         if steps_to_target is None and args.target_return is not None and len(recent) == recent.maxlen \
@@ -242,6 +300,8 @@ def train(args, seed):
                    v_loss=v_loss.item(), entropy=entropy.item(), approx_kl=approx_kl.item(),
                    clipfrac=float(np.mean(clipfracs)),
                    explained_var=float("nan") if var_y == 0 else float(1 - (b_ret - b_val).var() / var_y))
+        if args.env == "fireboy":
+            row["completion"] = float(np.mean(recent_won)) if recent_won else float("nan")
         rows.append(row)
         if args.track_csv:
             if writer is None:
@@ -250,7 +310,8 @@ def train(args, seed):
             writer.writerow(row)
             fh.flush()
         if update in ckpts:
-            torch.save(actor.state_dict(), os.path.join(run_dir, f"actor_{ckpts[update]:03d}.pt"))
+            torch.save({k: v.cpu() for k, v in actor.state_dict().items()},
+                       os.path.join(run_dir, f"actor_{ckpts[update]:03d}.pt"))
 
     envs.close()
     if args.track_csv:
@@ -260,7 +321,9 @@ def train(args, seed):
                                                                          10_000 + seed * 100 + args.eval_episodes))
     summary = dict(seed=seed, total_steps=global_step, steps_to_target=steps_to_target, target=args.target_return,
                    final_return_mean=rows[-1]["return_mean"], greedy_mean=float(np.mean(greedy)) if greedy else None,
-                   greedy_returns=greedy, wall_s=round(wall, 1), sps=rows[-1]["sps"])
+                   greedy_returns=greedy, wall_s=round(wall, 1), sps=rows[-1]["sps"],
+                   completion=rows[-1].get("completion"), rollout_s=round(rollout_s, 1), update_s=round(update_s, 1),
+                   last_eval=eval_row)
     with open(os.path.join(run_dir, "summary.json"), "w") as f:
         json.dump(summary, f, indent=2)
     print(json.dumps(summary))

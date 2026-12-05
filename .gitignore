@@ -75,4 +75,6 @@ design/landing/assets/title.webp
 
 # bot env (Python)
 bot/.venv/
+bot/.venv-train/
+bot/runs/
 .pytest_cache/

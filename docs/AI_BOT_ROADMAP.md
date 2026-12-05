@@ -47,7 +47,7 @@ criteria. A release that misses one is not done.
 | Completion | All 32 levels, at least 99% completion over 100 seeded episodes, with **every** partner in the eval set: scripted, cloned humans, and held-out real human traces |
 | Quality | The top medal from the game's own `TimeTable` on every level when paired with the strongest human proxy partner |
 | Diamonds | 100% of the bot's own diamonds collected on every level |
-| Partner safety | Zero partner deaths caused by the bot; body-blocking under 1% of frames |
+| Partner safety | Zero partner deaths caused by the bot; "hogging a trigger" under 1% of frames (section 6; physical body-blocking cannot happen, section 2) |
 | Human outcome | People finish more levels with the bot than when controlling both characters themselves, and choose to replay with it |
 | Latency | Inference p95 under 5 ms on a low-end reference laptop; scripted fallback used on under 0.1% of decisions |
 | Size | Model under 1 MB, loaded lazily, pinned by content hash |
@@ -129,16 +129,27 @@ Facts from the code, not estimates.
 - **World.** Each level is a 29 × 39 tile grid plus 316 entity placements in
   `extracted/entities/*.json`: levers, pushers, platforms, wind, pulleys,
   boxes and doors. Water kills Fireboy, lava kills Watergirl, green goo kills
-  both. The tile codes are in `extracted/LEVEL_FORMAT.md`.
+  both. The tile codes are in `extracted/LEVEL_FORMAT.md`. `CreateJumper` is
+  never called, and adventure 5 has a tile `4` that builds nothing.
+- **Triggers.** Each lever or button drives exactly one platform or fan
+  (`myActuateds2[i]` for lever i, `myActuateds[i]` for button i, in
+  `game.ts` `Update`). Arg 7 of a slide or rotating platform shows up as
+  several triggers linking to the same platform (`bot/contract.md`, "Links").
+- **No body-blocking.** Fireboy's and Watergirl's shapes are both in Box2D
+  collision group -4, so they never touch. Physical blocking does not exist
+  in this game (`bot/reward_spec.md`, "Blocking"; envfacts checks it).
 - **Determinism.** The simulation is a pure function of (mode, level, input
   log), checked across V8, SpiderMonkey and JavaScriptCore. That is what makes
   snapshot resets and seeded evaluation reproducible. In Local Play there is
   no peer and no input log, so the policy itself does not need to be
   deterministic: WebGPU floating-point drift between devices changes only the
   bot's own choices.
-- **Speed.** A step costs 0.0135 ms (about 2,800× real time per core).
-  Rebuilding a level costs 20 ms; restoring a snapshot costs 4 ms. Reset by
-  restoring a snapshot, then replay forward.
+- **Speed.** Measured with random input, a frame costs about 69 µs on
+  adventure 1 (about 14,500 frames/s, roughly 560× real time per core) and
+  about 80 µs on puzzle 4. Over the env pipe with 8 envs and resets the env
+  does about 7,000 frames/s, and about 30,000 without resets. Rebuilding a
+  level costs 20 ms; restoring a snapshot costs 4 ms. Reset by restoring a
+  snapshot, then replay forward.
 - **Snapshots restore in place.** `Snapshot.restore` writes old values back
   into the same objects (`net/snapshot.ts`, "Restoring in place"); it never
   builds a second world. A copy of a snapshot is not an independent game, so
@@ -174,10 +185,10 @@ Facts from the code, not estimates.
 │  GameView.tick ── step() on its accumulator     │
 │       │            (no NetSession)              │
 │       ▼                                         │
-│  live level ── observation ──▶ policy ──────────┼──▶ Web Worker (optional)
+│  live level ── observation ──▶ policy ──────────┼──▶ Web Worker
 │       ▲                          │              │      ├─ observation encoder
 │       │                          ▼              │      ├─ ONNX Runtime Web
-│  human keys ─▶ Game.keyPressed   3 bits for the │      │   (WebGPU, WASM fallback)
+│  human keys ─▶ Game.keyPressed   3 bits for the │      │   (WASM only)
 │  (own character)   │             bot character  │      └─ policy → 3 bits
 │                    ▼             │              │
 │        lv.l/r/u_pressed[2] ◀─────┘              │
@@ -200,34 +211,29 @@ Facts from the code, not estimates.
   determinism digests and splits online players across builds.
   The rebuilt env server goes outside them, in `engine/src/bot/` as before.
 
-### Open items
+### Decisions on the former open items
 
-Not decided or not built yet:
+All five are decided and built:
 
 - **Bot-helped progress in the player's save.** `Recuent()` (`game.ts:4779`)
-  writes medals and best times into `The_cookie` stats and times and unlocks
-  the adjacent nodes, and solo progress syncs to the account through
-  `sync_solo_progress` (`app/src/solosave.ts:98`). Decide whether to mark or
-  separate bot-assisted progress.
-- **The bot character's keys.** The human's keys write the same flags as the
-  bot (`Game.keyPressed` and `keyReleased`), so in Solo + AI the bot
-  character's keys (W/A/D or the arrows) must be ignored, or the human
-  overwrites the bot.
-- **A TypeScript observation encoder.** The rebuilt env's encoder and BFS
-  fields will be Python. The browser needs a TypeScript copy and a parity test
-  that both produce identical observations for the same state, gated by
-  `SCHEMA_VERSION`.
-- **Which character the bot plays.** The rebuilt env's `reset` takes `side`
-  and `encode` ends the vector with it, as the first env did. The runtime
-  must pass the side the player picked.
-- **Pause, retry and blur.** Any key while `level.pause` is true clears all
-  six flags (`game.ts:4768`), and death and win set `pause` too, so the bot
-  stops deciding while paused, not only when `ended` is. Every new level,
-  including R on the game-over board, clears the bot's delay queue and any
-  recurrent memory. The window `blur` handler releases all six keys
-  (`embed.ts:360`), so the bot re-sends its bits on the next frame. The level
-  constructor resets the flags (`game.ts:555`), so nothing held carries
-  across a level start.
+  writes medals and best times and unlocks the adjacent nodes. Decided: a
+  bot-helped finish unlocks the adjacent levels but records no medal and no
+  best time (`app/src/botsave.ts`).
+- **The bot character's keys.** Decided: blocked in `embed.ts`. Both key
+  schemes drive the player's character, and the bot character's key codes
+  are never forwarded.
+- **The observation encoder.** Decided: TypeScript only, and now the only
+  encoder (`engine/src/bot/encode.ts`); Python only reshapes. Parity is
+  proven against `OP_ENCODE`, gated by `SCHEMA_VERSION`.
+- **Which character the bot plays.** Decided: the player picks on a
+  side-picker card, and the runtime passes that side (`encode` ends the
+  vector with it).
+- **Pause, retry and blur.** Handled in `engine/src/bot/runtime.ts`. The bot
+  stops deciding while `level.pause` is true (any key then clears the six
+  flags, `game.ts:4768`, and death and win set `pause`), resets on every new
+  level object including R on the game-over board, and re-sends its bits
+  after a blur (`embed.ts:360`). The first frame of a level runs the
+  player's keys only.
 
 ### Online play (not planned)
 
@@ -256,6 +262,13 @@ apply.
     sees what its partner is pressing), and which character the bot plays.
   - Give the observation a **schema version** number and ship it with every
     model.
+  - **As built, schema 9** (`bot/contract.md`): every non-static body is a
+    typed entity with a kind id and size, levers and buttons carry trigger
+    links to the platform or fan they drive, the partner's last 16 frames of
+    keys and position are in the vector, and the BFS fields have per-cell
+    values at each character's cell. The binary length-prefixed protocol over
+    stdin/stdout is kept, with a JSON HELLO the client checks.
+  - **Env checks** run in pytest (`bot/tests`) and in `.github/workflows/fast.yml`.
 - **Actions.** Repeat each action for 2–4 frames and sweep that as a
   hyperparameter. Apply the input delay given at reset on top, drawn from
   0–2 frames per episode.
@@ -369,6 +382,26 @@ Module 06 ablations remove one at a time, so each must be switchable:
     take, and, when the estimator is unsure, ask through the UI at an explicit
     interruption cost.
 
+**The chosen path (research round, 2026-11).** Of the steps above, these are
+decided:
+
+- **Partners:** scripted partners constrained to behave like humans (sampled
+  reaction delay, hesitation, jump timing errors, occasional idling), plus
+  Fictitious Co-Play checkpoints. One constrained style is held out for
+  eval; idle and masher stay as eval-only safety probes.
+- **Levels:** one generalist policy over 28 levels with 4 held out (one per
+  mode, plus one lever level), then retrained on all 32 with the same config
+  for shipping.
+- **Warm start:** behaviour-clone the scripted bot, then PPO on the raw six
+  key actions.
+- **Memory:** feed-forward with the partner's last 16 frames as input, no
+  RNN (step 6 is not taken).
+- **Reward:** team completion and deaths, the bot's own BFS potential, plus
+  the partner's BFS potential, so helping counts (`bot/reward_spec.md`).
+- **Trainer:** own single-file PPO with separate actor and critic, checked on
+  CartPole first (`bot/results/cartpole.md`). Only the actor is exported.
+- **Data:** no human data yet, so step 2 means cloning the scripted bot.
+
 Other-Play assumes the two players are interchangeable. Fireboy and Watergirl
 are not, because their hazards differ, so rely on partner diversity instead
 of symmetry tricks.
@@ -453,8 +486,14 @@ This is the hard part and the real research problem.
 - **Asking.** Asking the human costs their attention. Ask only when the
   partner estimate is uncertain, and count interruptions as a cost in the
   evaluation.
-- **Staying out of the way.** Penalize body-blocking, and never stand on a
-  button the human needs released.
+- **Staying out of the way.** The characters never collide (both are in
+  Box2D collision group -4), so body-blocking cannot happen; the
+  `*_blocked` field and its reward term stay in the schema and are always 0
+  (`bot/reward_spec.md`). The replacement is a "hogging a trigger" penalty:
+  the bot standing on a button whose linked platform is within about 3 tiles
+  of a partner who has made no BFS progress for 2 s (52 frames). Levers are
+  toggles nobody holds, so only buttons count. Never stand on a button the
+  human needs released.
 - **Difficulty.** Sampling temperature, deliberate reaction delay, or separate
   "casual" checkpoints. People who are carried through quit.
 
@@ -466,12 +505,12 @@ The part that makes every other claim credible.
 
 - **Offline suite.** All 32 levels, at least 100 seeded episodes each.
   Report completion, grade, diamonds, deaths by cause, time, and how often
-  the bot blocked its partner.
+  the bot hogged a trigger.
 - **Partner set.** Scripted, cloned humans, held-out real human traces, an
   idle partner and a key-masher. Real traces are **split by player, not by
   episode**, so no player leaks between training and test. No level can be
   won with an idle partner or a masher, so with them measure the bot's own
-  deaths and blocking, not completion: it should reach its door and wait.
+  deaths and trigger hogging, not completion: it should reach its door and wait.
 - **Statistics.** IQM with bootstrap confidence intervals
   ([rliable](https://github.com/google-research/rliable)), several training
   seeds, no cherry-picking.
@@ -514,11 +553,17 @@ Your unfair advantage: a live deployment with real players.
   a few hundred KB.
 - **Export.** ONNX, then int8 quantization. Check that the quantized policy
   scores the same on the eval suite.
-- **Runtime.** WebGPU first, WASM fallback for devices without it. Load lazily
-  when Solo + AI starts, cache it, pin it by content hash.
-- **Encoder.** The TypeScript observation encoder must pass the parity test
-  against the Python encoder for the model's `SCHEMA_VERSION` (section 3,
-  open items).
+- **Runtime (decided, built).** onnxruntime-web, WASM only, in a Web Worker
+  (`app/src/bot/policy.worker.ts`), no WebGPU. The worker is single-threaded
+  because the site sends no COOP/COEP, so the page is not cross-origin
+  isolated; `'wasm-unsafe-eval'` is added to the CSP `script-src`
+  (`headers.json`). Measured worker inference p95 is 0.4 ms (3.6 ms on a
+  page thread under 6× CPU throttle). The 14.85 MB wasm (3.8 MB gzip) loads
+  only when the RL policy starts, and the model is pinned by content hash
+  (`bot/README.md`, "Browser runtime").
+- **Encoder.** `engine/src/bot/encode.ts` is the only encoder; Python only
+  reshapes, and parity against `OP_ENCODE` is tested for the model's
+  `SCHEMA_VERSION` (section 3).
 - **Latency.** There is no input lead to hide a decision behind: a frame is
   38.5 ms, and a decision made on the main thread runs inside it. Aim for
   under 5 ms p95 so slow devices stay safe. Measure on a low-end laptop, not
@@ -540,7 +585,8 @@ Your unfair advantage: a live deployment with real players.
   two-player online results. So no leaderboard flag is needed for Solo + AI.
 - Bot-helped games still write medals, best times and unlocks into the
   player's own save, and that syncs to their account. Whether to mark or
-  separate that progress is an open item (section 3).
+  separate that progress is decided (section 3): unlocks yes, no medal or
+  time.
 - If the bot ever played online, a bot flag on the replay and the database
   rows would have to exist before the first bot run is recorded, since
   retrofitting means guessing which rows were assisted.
@@ -564,7 +610,7 @@ Your unfair advantage: a live deployment with real players.
 
 ## 12. Refining
 
-- Sort failures by cause: stuck, death type, blocking, lever deadlock,
+- Sort failures by cause: stuck, death type, trigger hogging, lever deadlock,
   timeout.
 - Each cause gets a targeted fix: curriculum start states, a reward term,
   more data, or a planner subgoal.
@@ -616,10 +662,16 @@ Ship something at every step. The steps follow the six SYNC milestones
    Solo + AI.** The env with its invariant tests and whole-game check, then
    the scripted bot people can already play with. Every later claim depends
    on these.
-3. **Single-character PPO and a cloned-from-humans bot.** The bot visibly
-   improves on the scripted baseline.
-4. **The save decision, data opt-in, the TypeScript encoder with its parity
-   test, ONNX/WebGPU runtime with fallback.** First real public release.
+   **Release order (decided):** the scripted bot ships first behind
+   `FBWG_SOLO_AI`. The RL policy swaps in with `FBWG_SOLO_AI_POLICY=rl` only
+   after it beats the scripted bot on the 32-level gate with no level worse;
+   the scripted bot stays as the per-frame fallback.
+3. **Single-character PPO, warm-started from the scripted bot.** The bot
+   visibly improves on the scripted baseline. Cloning from humans waits for
+   consented data.
+4. **The save decision (made), data opt-in, the TypeScript encoder with its
+   parity test (built), ONNX/WASM worker runtime (built).** First real public
+   release.
 5. **Milestone 4: a partner you haven't met.** MAPPO, the partner
    population with held-out types, the recurrent policy, and the adaptation
    benchmark.
@@ -776,7 +828,7 @@ In this repo:
   intervention: restore, toggle, step, compare.
 - One live world per process: probe and restore the same objects, restore
   the clock, and set `SoundBus.replaying` during probes (section 2).
-- Restores dominate the lookahead budget (4 ms against 0.0135 ms a step), so
+- Restores dominate the lookahead budget (4 ms against about 0.07 ms a step), so
   restore once and run many short input prefixes.
 
 **Proves it (Milestone 5):** a partner-aware prototype where you can switch

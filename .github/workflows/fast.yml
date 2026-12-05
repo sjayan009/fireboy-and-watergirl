@@ -55,6 +55,23 @@ jobs:
       - name: the engine, on its own
         run: npm --prefix engine test
 
+      # The bot trains against engine/dist/bot/envserver.js through bot/fbwg_env.py,
+      # and everything the training rests on is checked by pytest bot/tests: the
+      # handshake, every level's world against extracted/, the trigger links, a
+      # restore equals a rebuild, the delay, the observation Python assembles
+      # equals encode.ts's, the env equals the whole Game on every level
+      # (envfacts and envlive), and a random agent's 1,000 episodes. A step here,
+      # not a job, because it needs exactly what this job has: Node, the levels,
+      # and the engine/dist that `engine test` just built.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: '3.15'
+
+      - name: the bot's env server, its client, and its checks
+        run: |
+          pip install -r bot/requirements.txt
+          python -m pytest bot/tests -q
+
       - name: free hosting constraints, server boundaries, and documentation
         run: npm run test:free && npm run test:servers && npm run test:docs
 

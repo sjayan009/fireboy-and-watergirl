@@ -43,7 +43,7 @@ def sha256(path):
 
 
 def export_actor(actor, obs_space, out_dir, action_repeat=1, delays_trained=(0,), engine_version="unknown",
-                 int8=False):
+                 int8=False, obs_schema=None):
     """Returns (onnx_path, manifest). The manifest is also written beside the model."""
     os.makedirs(out_dir, exist_ok=True)
     actor = actor.eval()
@@ -65,6 +65,8 @@ def export_actor(actor, obs_space, out_dir, action_repeat=1, delays_trained=(0,)
                     bytes=os.path.getsize(stem + ".onnx"), params=param_count(actor), opset=OPSET,
                     inputs=shapes, output="logits", n_actions=n_actions, action_repeat=action_repeat,
                     delays_trained=list(delays_trained), engine_version=engine_version)
+    if obs_schema is not None:
+        manifest["obs_schema"] = obs_schema  # engine/src/bot/state.ts SCHEMA_VERSION; the browser refuses a mismatch
     if int8:
         q = quantize_weights_int8(stem + ".onnx", stem + ".int8.onnx")
         manifest["int8"] = dict(file=os.path.basename(q), sha256=sha256(q), bytes=os.path.getsize(q))
@@ -160,12 +162,12 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--actor", required=True, help="actor state_dict (.pt) from bot/ppo.py")
     p.add_argument("--env", choices=["cartpole", "fireboy"], default="fireboy")
-    p.add_argument("--grid", default="18,29,39", help="fireboy grid C,H,W")
-    p.add_argument("--vec", type=int, default=300, help="fireboy vector length")
+    p.add_argument("--grid", default="20,29,39", help="fireboy grid C,H,W (schema 9)")
+    p.add_argument("--vec", type=int, default=424, help="fireboy vector length (schema 9)")
     p.add_argument("--n-actions", type=int, default=6)
     p.add_argument("--action-repeat", type=int, default=1)
     p.add_argument("--delays", default="0", help="frame delays trained on, comma separated")
-    p.add_argument("--engine-version", default="unknown")
+    p.add_argument("--engine-version", default=None, help="default: engine/src/version.ts (fireboy)")
     p.add_argument("--int8", action="store_true")
     p.add_argument("--out", default="bot/export")
     a = p.parse_args(argv)
@@ -176,10 +178,16 @@ def main(argv=None):
         space = gym.spaces.Dict({"grid": gym.spaces.Box(-np.inf, np.inf, (c, h, w), np.float32),
                                  "vec": gym.spaces.Box(-np.inf, np.inf, (a.vec,), np.float32)})
         n_actions = a.n_actions
+    obs_schema = None
+    if a.env == "fireboy":
+        import fbwg_env  # bot/ is on sys.path when run as bot/export.py
+        obs_schema = fbwg_env.SCHEMA_VERSION
+        a.engine_version = a.engine_version or fbwg_env.engine_version()
+    a.engine_version = a.engine_version or "unknown"
     actor = make_actor(space, n_actions)
     actor.load_state_dict(torch.load(a.actor, map_location="cpu"))
     path, manifest = export_actor(actor, space, a.out, a.action_repeat, [int(d) for d in a.delays.split(",")],
-                                  a.engine_version, a.int8)
+                                  a.engine_version, a.int8, obs_schema)
     check = parity(actor, path, path[:-5] + ".npz", random_inputs(space, 64, np.random.default_rng(0)))
     print(json.dumps(dict(manifest, parity=check), indent=2))
     if not (check["same_argmax"] and check["onnx_max_diff"] < 1e-4 and check["numpy_max_diff"] < 1e-4):
