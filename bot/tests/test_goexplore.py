@@ -198,6 +198,16 @@ def test_backward_curriculum_reviews_and_retreats():
         bc.report("a", 180, False)
     assert bc.t["a"] == 180  # never past the first start
 
+
+def test_backward_curriculum_starts_on_the_routes_frame_grid():
+    """A route found at repeat 3 changes keys only on one phase of the frame grid; every start lands on it."""
+    demo = bytes([0, 0, 1, 1, 1, 2, 2, 2, 5, 5, 5, 3, 3, 3] * 20)  # changes at t = 2 mod 3
+    assert sampling.route_phase(demo, 3) == 2 and sampling.route_phase(demo, 1) == 0
+    bc = sampling.BackwardCurriculum({"a": demo}, start_frac=0.5, step_frac=0.2, p_spawn=0.0, review=0.5, repeat=3)
+    rng = np.random.default_rng(0)
+    ts = [bc.sample("a", rng)[2] for _ in range(500)]
+    assert all(t % 3 == 2 for t in ts) and len(set(ts)) > 5
+
 def test_selfplay_env_starts_from_the_demo(server):
     frames = goexplore.load_demo(str(DEMO))
     bc = sampling.BackwardCurriculum({"adventure-1": frames}, start_frac=0.02, step_frac=0.0, p_spawn=0.0,

@@ -93,7 +93,8 @@ def backward_curriculum(args):
     demos = load_demos(args.demos, args.levels)
     print(f"backward curriculum: demos for {sorted(demos)} from {args.demos}", flush=True)
     return BackwardCurriculum(demos, args.bc_start_frac, args.bc_step_frac, args.bc_threshold, args.bc_window,
-                              args.bc_p_spawn, args.bc_time_mult, review=args.bc_review, retreat=args.bc_retreat)
+                              args.bc_p_spawn, args.bc_time_mult, review=args.bc_review, retreat=args.bc_retreat,
+                              repeat=args.action_repeat)
 
 
 def greedy_eval(actor, args, device, episodes):

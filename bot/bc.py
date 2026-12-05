@@ -11,6 +11,12 @@ later (the delay queue holds them that long): the 6-way index of its bits, left+
 the observation's vec, the raw dyn bits and each level's static planes once (the grid is rebuilt from them, as
 EnvClient.observe builds it), plus the joint-bit prefixes of the won episodes for curriculum starts.
 
+routes: the same file from bot/goexplore.py's verified wins (Module 05: distil the searched routes into one
+policy). Each route is replayed frame by frame, and both characters' observations before every frame are labelled
+with the keys that frame ran with -- every frame, not every `repeat`th, because a curriculum start can be any frame.
+The validation split is by 64-frame chunk of a route. train then evaluates the clone on its routes (route_eval:
+both characters greedy from 90%, 75%, 50%, 25% of the way along and from the spawn) instead of the scripted gate.
+
 train: cross-entropy into nets.make_actor, validation split by (level, seed) so no episode is in both, then the
 clone plays the training levels against the scripted styles beside the scripted bot on the same configs, and the
 gate passes if the paired bootstrap CI of (clone - scripted) completion reaches 0. The state_dict is what
@@ -28,7 +34,7 @@ from multiprocessing import Pool
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fbwg_env import ACTIONS, COLS, ROWS, TIME_LIMIT, terminated  # noqa: E402
+from fbwg_env import ACTIONS, COLS, FIREBOY, ROWS, TIME_LIMIT, terminated  # noqa: E402
 from sampling import (DELAYS, TRAINING_STYLES, bot_action, completion, joint_bits, levels,  # noqa: E402
                       worker_client)
 
@@ -107,6 +113,113 @@ def _per_level(eps) -> dict:
         out.setdefault(e["key"], [0, 0])
         out[e["key"]][0] += e["won"]
         out[e["key"]][1] += 1
+    return out
+
+
+# ---- routes ----------------------------------------------------------------
+
+CHUNK = 64  # frames of a route per validation group
+
+
+def route_label(bits: int, side: int) -> int:
+    """The 6-way index of `side`'s three keys in a joint word; left+right moves as right."""
+    b = (bits >> (3 * side)) & 7
+    if b & 3 == 3:
+        b &= ~1
+    return ACTIONS.index(b)
+
+
+def record_route(level: str, frames: bytes, client) -> dict:
+    """Both characters' (observation, label) before every frame of a route, as SelfPlayEnv's records show them."""
+    mode, num = level.rsplit("-", 1)
+    client.reset(0, mode, int(num), 0, FIREBOY, 0)
+    info = client.info(0)
+    ((fire, water),) = client.step_both([0], 0)
+    vec, dyn, label, side, t = [], [], [], [], []
+    for i, bits in enumerate(frames):
+        for sd, st in ((0, fire), (1, water)):
+            vec.append(client.observe(info, st, sd)["vec"])
+            dyn.append(st.dyn)
+            label.append(route_label(bits, sd))
+            side.append(sd)
+            t.append(i)
+        ((fire, water),) = client.step_both([bits], 1)
+    return {"key": info.meta["key"], "planes": info.planes, "vec": np.stack(vec), "dyn": np.stack(dyn),
+            "label": np.array(label, np.int8), "side": np.array(side, np.int8), "t": np.array(t, np.int32),
+            "won": bool(fire["won"]), "frames": len(frames)}
+
+
+def record_routes(out: str, demos: str, level_set: str, repeat: int) -> dict:
+    """bot/goexplore.py's demos under `demos` for the levels of `level_set` that have one -> `out` (bc.py's format)."""
+    from fbwg_env import EnvClient
+    from sampling import load_demos
+    routes = load_demos(demos, level_set)
+    if not routes:
+        raise ValueError(f"no demos for {level_set} under {demos}")
+    c = EnvClient(1, cache=2)
+    try:
+        eps = [record_route(k, routes[k], c) for k in sorted(routes)]
+    finally:
+        c.close()
+    if not all(e["won"] for e in eps):
+        raise RuntimeError(f"a route did not win on replay: {[e['key'] for e in eps if not e['won']]}")
+    names = [e["key"] for e in eps]
+    n = [len(e["label"]) for e in eps]
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    np.savez_compressed(
+        out, level_names=np.array(names), planes=np.stack([e["planes"] for e in eps]),
+        vec=np.concatenate([e["vec"] for e in eps]), dyn=np.concatenate([e["dyn"] for e in eps]),
+        label=np.concatenate([e["label"] for e in eps]),
+        level=np.repeat(np.arange(len(eps)), n).astype(np.int16),
+        seed=np.concatenate([e["t"] // CHUNK for e in eps]).astype(np.int64),
+        side=np.concatenate([e["side"] for e in eps]), t=np.concatenate([e["t"] for e in eps]),
+        episodes=np.array(json.dumps([{"level": e["key"], "won": e["won"], "frames": e["frames"]} for e in eps])),
+        prefix_bits=np.zeros(0, np.uint8), prefix_offsets=np.zeros(1, np.int64), prefix_level=np.zeros(0, np.int16),
+        prefix_side=np.zeros(0, np.int8), repeat=repeat, source=np.array("routes"), demos=np.array(demos))
+    summary = {"routes": names, "pairs": int(sum(n)), "out": out, "bytes": os.path.getsize(out)}
+    print(json.dumps(summary))
+    return summary
+
+
+ROUTE_STARTS = (0.9, 0.75, 0.5, 0.25, 0.0)
+
+
+def route_eval(actor_path: str, space, demos: str, level_set: str, repeat: int, episodes: int = 2,
+               starts=ROUTE_STARTS, device: str = "cpu") -> dict:
+    """Win rate of the clone playing both characters greedily, unconstrained, from each fraction of the way along
+    each route (0 = the spawn), `episodes` per start. The question distillation answers: how far back it wins."""
+    import torch
+    from nets import make_actor
+    from sampling import BackwardCurriculum, SelfPlayEnv, load_demos
+    from selfplay import obs_tensors
+    actor = make_actor(space, len(ACTIONS))
+    actor.load_state_dict(torch.load(actor_path, map_location=device))
+    actor.eval()
+    out = {}
+    for level, frames in sorted(load_demos(demos, level_set).items()):
+        row = {}
+        for frac in starts:
+            bc = BackwardCurriculum({level: frames}, start_frac=1.0 - frac, step_frac=0.0, threshold=2.0, repeat=repeat,
+                                    p_spawn=1.0 if frac == 0 else 0.0) if frac > 0 else None
+            env = SelfPlayEnv(level_set=level, action_repeat=repeat, p_unconstrained=1.0, delays=(0,), seed=0,
+                              backward=bc)
+            won = []
+            try:
+                for e in range(episodes):
+                    obs, _ = env.reset(seed=e) if bc else env.reset(seed=e, options={"level": tuple(
+                        [level.rsplit("-", 1)[0], int(level.rsplit("-", 1)[1])]), "constrained": e % 2, "delay": 0})
+                    done = False
+                    while not done:
+                        with torch.no_grad():
+                            a = actor(*obs_tensors(obs)).argmax(1).numpy()
+                        obs, _, term, trunc, info = env.step(a)
+                        done = term or trunc
+                    won.append(bool(info["won"]))
+            finally:
+                env.close()
+            row[str(frac)] = float(np.mean(won))
+        out[level] = row
+    print(json.dumps({"route_eval": out}))
     return out
 
 
@@ -228,7 +341,10 @@ def train(data: str, out: str, epochs: int, balanced: bool, device: str, repeat:
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     torch.save(actor.state_dict(), out)
     report["actor"] = out
-    if do_gate:
+    if "source" in d and str(d["source"]) == "routes":
+        names = ",".join(str(x) for x in d["level_names"])
+        report["route_eval"] = route_eval(out, obs_space(d), str(d["demos"]), names, repeat)
+    elif do_gate:
         report["gate"] = gate(out, obs_space(d), gate_levels, gate_seeds, repeat, workers)
     with open(os.path.splitext(out)[0] + ".json", "w") as f:
         json.dump(report, f, indent=1)
@@ -242,6 +358,11 @@ def main(argv=None):
     r.add_argument("--out", default="bot/runs/bc/data.npz")
     r.add_argument("--levels", default="train")
     r.add_argument("--seeds", type=int, default=4)
+    ro = sub.add_parser("routes")
+    ro.add_argument("--demos", required=True, help="bot/goexplore.py's output dir (<demos>/<level>/demo.npz)")
+    ro.add_argument("--out", default="bot/runs/distil/routes.npz")
+    ro.add_argument("--levels", default="all")
+    ro.add_argument("--repeat", type=int, default=3)
     t = sub.add_parser("train")
     t.add_argument("--data", default="bot/runs/bc/data.npz")
     t.add_argument("--out", default="bot/runs/bc/actor.pt")
@@ -255,6 +376,8 @@ def main(argv=None):
         q.add_argument("--repeat", type=int, default=3, help="the action repeat the policy will use")
         q.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     a = p.parse_args(argv)
+    if a.cmd == "routes":
+        return record_routes(a.out, a.demos, a.levels, a.repeat)
     if a.cmd == "record":
         return record(a.out, a.levels, a.seeds, a.repeat, a.workers)
     return train(a.data, a.out, a.epochs, a.balanced, a.device, a.repeat, a.gate_levels, a.gate_seeds, a.workers,

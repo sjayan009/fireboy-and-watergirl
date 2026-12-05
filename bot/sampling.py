@@ -357,6 +357,11 @@ class BackwardCurriculum:
     won at least `threshold` of the time; at 0 every episode starts at the spawn. A demo start's episode may run
     max(time_mult x (L - t), min_frames) frames (within the time limit).
 
+    repeat: the policy's action repeat. A route found at that repeat changes keys only on one phase of the frame
+    grid, and a start off that phase makes every later decision straddle two of the route's: even the route's own
+    keys then lose (adventure 1-2: they win from every on-grid start and from almost no off-grid one). So starts
+    snap down onto the route's phase (route_phase).
+
     review: share of demo starts drawn uniformly from the already solved part, (t_cur, first start], so moving
     back does not make it forget what it could win (pilot 2 did); only frontier starts (t <= t_cur) count toward
     moving. retreat: after 3 windows at one start with the last window's win rate under threshold / 2, move one
@@ -368,7 +373,7 @@ class BackwardCurriculum:
 
     def __init__(self, demos: dict[str, bytes], start_frac: float = 0.1, step_frac: float = 0.05,
                  threshold: float = 0.3, window: int = 40, p_spawn: float = 0.15, time_mult: float = 3.0,
-                 min_frames: int = 390, review: float = 0.0, retreat: bool = False):
+                 min_frames: int = 390, review: float = 0.0, retreat: bool = False, repeat: int = 1):
         import threading
         self.demos = dict(demos)
         self.step_frac, self.threshold, self.window, self.p_spawn = step_frac, threshold, window, p_spawn
@@ -376,6 +381,8 @@ class BackwardCurriculum:
         # Never the whole demo: its last frame wins, so the episode would be over at the start.
         self.t = {k: min(len(d) - 1, int(round((1 - start_frac) * len(d)))) for k, d in self.demos.items()}
         self.t_first = dict(self.t)
+        self.repeat = repeat
+        self.phase = {k: route_phase(d, repeat) for k, d in self.demos.items()}
         self.results: dict[str, list[float]] = {k: [] for k in self.demos}
         self.spawn_wins: dict[str, list[float]] = {k: [] for k in self.demos}
         self.lock = threading.Lock()
@@ -393,6 +400,8 @@ class BackwardCurriculum:
             t = int(rng.integers(t_cur + 1, top + 1))
         else:
             t = max(0, t_cur - int(rng.integers(0, jitter + 1)))
+        if t >= self.repeat:  # onto the route's phase (never to 0: that is a spawn start, which reports differently)
+            t -= (t - self.phase[level]) % self.repeat
         return d[:t], max(int(self.time_mult * (len(d) - t)), self.min_frames), t
 
     def report(self, level: str, t: int | None, won: bool) -> None:
@@ -437,6 +446,15 @@ class BackwardCurriculum:
 
     def __getstate__(self):  # AsyncVectorEnv would copy it into each worker: no shared progress, refuse
         raise TypeError("BackwardCurriculum is shared in-process; use --envs-per-server (FireboyVecEnv)")
+
+
+def route_phase(frames: bytes, repeat: int) -> int:
+    """The phase (t mod repeat) on which a route changes keys: where most of its changes fall; 0 for repeat 1."""
+    if repeat <= 1 or len(frames) < 2:
+        return 0
+    b = np.frombuffer(frames, np.uint8)
+    changes = np.flatnonzero(b[1:] != b[:-1]) + 1
+    return int(np.argmax(np.bincount(changes % repeat, minlength=repeat))) if len(changes) else 0
 
 
 def load_demos(root: str, level_set: str) -> dict[str, bytes]:
