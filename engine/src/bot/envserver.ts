@@ -11,6 +11,8 @@
  *              u8 partner, u8 bot, u8 shadow, u32 seed, u16 prefixLen,
  *              prefixLen x u8 joint bits                             -> 1 record
  *   OP_STEP    u8 repeat, N x u8 joint bits                          -> N records
+ *   OP_STEP_BOTH  as OP_STEP -> 2N records: per env the bot side's, then the
+ *              other side's (with its own partner history); repeat 0 reads only
  *   OP_INFO    u16 env -> u32 jsonLen, JSON, int8 grid, u8 obstacles, f32 planes
  *   OP_ENCODE  u16 env [, u8 side] -> f32 grid, f32 vec: encode.ts's observation
  *              for the bot's side, or for `side` (the partner's, with its own history)
@@ -52,6 +54,7 @@ export const OP_HELLO = 4;
 export const OP_ENCODE = 5;
 export const OP_TRACE = 6;
 export const OP_BRAIN = 7;
+export const OP_STEP_BOTH = 8;
 
 const CACHE = Number(process.argv[3] ?? 4);
 if (!(CACHE >= 1)) throw new Error(`cache must be at least 1, got ${process.argv[3]}`);
@@ -158,6 +161,8 @@ class Env {
     pushPartner(this.hists[1], lv, 1, this.keys);
   }
 
+  get botSide(): number { return this.side; }
+
   /** The bot-side brain's bits for the last frame (OP_BRAIN). */
   get lastBrainBits(): number { return this.brainBits; }
 
@@ -167,9 +172,9 @@ class Env {
     readDyn(lv, this.dyn);
   }
 
-  /** Write one record at `off` in `out`. */
-  writeState(out: Uint8Array, off: number): void {
-    this.read();
+  /** Write one record at `off` in `out`: the bot side's, or `side`'s (its own partner history). */
+  writeState(out: Uint8Array, off: number, side = this.side): void {
+    this.read(side);
     out.set(new Uint8Array(this.state.buffer), off);
     new DataView(out.buffer, out.byteOffset).setUint32(off + STATE_FLOATS * 4, parseInt(hashLevel(this.level.lv), 16), true);
     out.set(this.dyn, off + STATE_FLOATS * 4 + 4);
@@ -249,13 +254,16 @@ function handle(req: Buffer): Uint8Array {
       env.writeState(out, 0);
       return out;
     }
-    case OP_STEP: {
+    case OP_STEP:
+    case OP_STEP_BOTH: {
       const repeat = req[1];
       if (req.length !== 2 + envs.length) throw new Error(`step carries ${req.length - 2} inputs for ${envs.length} envs`);
-      const out = new Uint8Array(STATE_BYTES * envs.length);
+      const both = op === OP_STEP_BOTH ? 2 : 1;
+      const out = new Uint8Array(STATE_BYTES * envs.length * both);
       envs.forEach((e, i) => {
         e.step(req[2 + i], repeat);
-        e.writeState(out, i * STATE_BYTES);
+        e.writeState(out, i * both * STATE_BYTES);
+        if (both === 2) e.writeState(out, (2 * i + 1) * STATE_BYTES, 1 - e.botSide);
       });
       // Nothing queues while frames replay, but keep it empty for the life of the process.
       SoundBus.queue.length = 0;

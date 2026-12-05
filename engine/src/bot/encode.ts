@@ -15,7 +15,7 @@
  * the same order Python does it, so the two match bit for bit.
  */
 import {
-  COLS, ENTITY_SLOTS, FAN_SLOTS, FIRE_HAZARDS, KIND_COUNT, ROWS, SLOPES, SOLID, STATE_FLOATS, STATE_NAMES,
+  COLS, ENTITY_SLOTS, FAN_SLOTS, FIRE_HAZARDS, KIND_COUNT, PUSHER_SLOTS, ROWS, SLOPES, SOLID, STATE_FLOATS, STATE_NAMES,
   WATER_HAZARDS, POOLS, type LevelStatic,
 } from "./state.js";
 
@@ -47,9 +47,9 @@ export const SCALE: readonly number[] = STATE_NAMES.map((n) =>
   ends(n, "_x", "_x0", "_x1") ? COLS : ends(n, "_y", "_y0", "_y1") ? ROWS : ends(n, "_vx", "_vy") ? VEL_SCALE
     : ends(n, "_spin") ? SPIN_SCALE : ends(n, "_count") ? COUNT_SCALE : ends(n, "_w", "_h") ? SIZE_SCALE
       : ends(n, "_kind") ? KIND_COUNT - 1 : ends(n, "_link") ? ENTITY_SLOTS + FAN_SLOTS
-        : n === "timecount" ? TIME_SCALE : 1);
-/** -1 (no link) encodes as 0. */
-export const OFFSET: readonly number[] = STATE_NAMES.map((n) => (ends(n, "_link") ? 1 : 0));
+        : ends(n, "_button") ? PUSHER_SLOTS : n === "timecount" ? TIME_SCALE : 1);
+/** -1 (no link, on no button) encodes as 0. */
+export const OFFSET: readonly number[] = STATE_NAMES.map((n) => (ends(n, "_link", "_button") ? 1 : 0));
 /** Radians, wrapped to [-1, 1) as ((a + pi) mod 2pi) / pi - 1, Python's mod. */
 export const ANGLES: readonly number[] = STATE_NAMES.flatMap((n, i) => (ends(n, "_angle") ? [i] : []));
 export const TIME_INDEX = STATE_NAMES.indexOf("timecount");

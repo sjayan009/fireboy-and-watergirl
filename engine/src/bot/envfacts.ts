@@ -3,7 +3,7 @@
  *
  * state.ts hard-codes which pools kill which character (the BFS walls),
  * which way each fan blows, what winning means, and what the grounded,
- * jump-latch, door, diamond, lever, button, entity and blocked fields read.
+ * jump-latch, door, diamond, lever, button, entity and on-button fields read.
  * Those come from reading game.ts; this runs the real engine to prove them, by
  * dropping characters where it matters. The facts read the STATE floats and
  * the dyn grid through state.ts's readState and readDyn, the code that fills
@@ -34,8 +34,9 @@
  *     button reads pressed exactly when the game hides it
  *   - an entity given a known pose and velocity reads exactly that in its
  *     slot, with its kind and size, and slots past the level's entities read 0
- *   - the two characters never collide (their shapes share a negative
- *     collision group), so no frame of random play reads blocked
+ *   - each character set on each button reads that button's slot in its
+ *     *_button field and the other reads -1; in random play a character's
+ *     *_button only ever names a button that reads pressed
  *   - the BFS fields read 0 for each character standing in its own door
  *   - settled at the spawn, the characters' cells are not painted moving
  *   - each key alone (Fireboy left, right, up, then Watergirl's): the level
@@ -178,7 +179,7 @@ let failures = 0;
 let checked = 0;
 let leversOn = 0;
 let buttonsPressed = 0;
-let blockedFrames = 0;
+let buttonFrames = 0;
 let seed = 3;
 function rnd(): number {
   seed = (seed * 1103515245 + 12345) % 2147483648;
@@ -448,7 +449,11 @@ for (const [mode, num] of LEVELS) {
         left--;
         step(lv, held);
         const s = state(lv, host);
-        blockedFrames += s.fire_blocked + s.water_blocked;
+        for (const who of ["fire", "water"]) {
+          const b = s[`${who}_button`];
+          if (b >= 0) buttonFrames++;
+          if (b >= 0 && !(s[`pusher${b}`] >= 1)) buttonBad++;
+        }
         (lv.myLevers as Ported[]).forEach((j, i) => {
           const on = j.GetUserData().GetUserData().getChildByName("light").currentFrame === 2;
           leversOn += on ? 1 : 0;
@@ -464,6 +469,28 @@ for (const [mode, num] of LEVELS) {
     expect(leverBad === 0 && buttonBad === 0,
            `${name}: ${leverBad} lever and ${buttonBad} button readings disagree with the game's lights`);
   }
+
+  // Each character set on each button: it reads that button, or one built at the same spot (several levels stack
+  // buttons that drive different things), and the other character reads none.
+  (fresh(mode, num).lv.myPushers as Ported[]).forEach((_, i) => {
+    for (const who of ["fire", "water"]) {
+      const { lv, host } = fresh(mode, num);
+      const at = (k: number) => lv.myPushers[k].GetUserData().GetUserData();
+      const p = at(i);
+      put(who === "fire" ? lv.pers1 : lv.pers2, p.originx, p.originy - 0.7);
+      // Within 20 frames: some buttons move what they drive into the character (puzzle 1's rotating platform
+      // lifts it off button 2 at frame 20).
+      let s = state(lv, host);
+      let b = -1;
+      for (let f = 0; f < 20 && b < 0; f++) {
+        step(lv);
+        s = state(lv, host);
+        b = s[`${who}_button`];
+      }
+      expect(b >= 0 && at(b).originx === p.originx && at(b).originy === p.originy && s[`${OTHER[who]}_button`] === -1,
+             `${name}: ${who} set on button ${i} reads button ${b}, ${OTHER[who]} reads ${s[`${OTHER[who]}_button`]}`);
+    }
+  });
 
   {
     // The last entity, so a slot offset shows up; values no body would have.
@@ -563,6 +590,6 @@ for (const [mode, num] of LEVELS) {
 // Without these the lever and button comparisons above prove nothing.
 expect(leversOn > 1000 && buttonsPressed > 100,
        `random play lit a lever ${leversOn} times and pressed a button ${buttonsPressed} times`);
-expect(blockedFrames === 0, `the characters cannot touch, yet random play read blocked ${blockedFrames} times`);
+expect(buttonFrames > 0, "random play never read a character on a button");
 console.log(`${checked} engine facts checked, ${failures} failed`);
 process.exit(failures ? 1 : 0);

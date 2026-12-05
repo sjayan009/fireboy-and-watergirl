@@ -1,17 +1,23 @@
-"""The whole training pipeline: behaviour cloning, then two PPO stages (Fictitious Co-Play).
+"""The whole training pipeline: self-play first, then Fictitious Co-Play, then the gate and the export.
 
-  python bot/train.py --out bot/runs/fcp --device cuda
+  python bot/train.py --out bot/runs/fcp --device cuda --resume
 
-1. bot/bc.py record: scripted bot on the 28 training levels x both sides x --bc-seeds (skipped if the data exists).
-2. bot/bc.py train: the clone, then the gate (clone completion within CI of the scripted bot's on the same configs).
-   A failed gate stops here unless --force.
-3. Stage 1: PPO from the clone against the constrained scripted styles (sampling.TRAINING_STYLES), curriculum
-   starts from the recorded prefixes; actor checkpoints at 25/50/75/100% (ppo.py --save-every-frac 0.25).
-4. Stage 2: PPO from stage 1's final actor against the scripted styles plus the four stage-1 checkpoints, each
-   played in Python by sampling.PolicyPartner.
+Stages (--stages, in this order; each writes a done marker and --resume skips finished ones):
+  bc      optional, off by default: bot/bc.py record + clone of the scripted bot (its gate is reported, not
+          enforced), used as stage 0's starting actor.
+  0       self-play (bot/selfplay.py): one shared policy plays both characters on --levels, the constrained side
+          with sampled human limits; actor checkpoints at --ckpt-fracs (10/25/50/75/100%) are the FCP pool.
+  1       FCP (bot/ppo.py + sampling.Curriculum): the bot, warm-started from stage 0's final actor and critic,
+          against the frozen stage-0 checkpoints (sampling.PolicyPartner, each episode with a sampled human style
+          or none) plus the constrained scripted styles, the latter only on levels where the scripted bot's
+          baseline completion is >= --scripted-min (bot/results/baseline.json).
+  gate    bot/evaluate.py on all 32 levels with the final actor, then --compare against the baseline. Pass or
+          fail is recorded in <out>/eval/gate.json; the pipeline goes on either way.
+  export  bot/export.py of the final actor into <out>/export (ONNX, manifest with obs_schema and engine version).
 
-Held-out levels (sampling.HELD_OUT) and the held-out style are never trained on; with --eval-every they are
-played greedily and logged to eval.csv in each stage's run dir, for the report only.
+The shipped model is the same config on all 32 levels: --levels all --out bot/runs/ship (no held-out report).
+Held-out levels (sampling.HELD_OUT) and the held-out style are never trained on. bot/run_all.ps1 runs this
+detached, retries a crashed stage with --resume, and keeps <out>/STATUS.md current.
 """
 from __future__ import annotations
 
@@ -22,82 +28,177 @@ import shlex
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bc  # noqa: E402
-import ppo  # noqa: E402
-from sampling import TRAINING_STYLES  # noqa: E402
+# ppo and selfplay (torch) are imported inside the functions: AsyncVectorEnv workers re-import this module
+# (spawn), and 16 workers each loading torch's CUDA DLLs exhausted the commit limit (WinError 1455) on 2026-12-04.
+from sampling import TRAINING_STYLES, levels  # noqa: E402
+
+BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "baseline.json")
 
 
-def ppo_args(a, out, steps, init, pool):
-    cur = {"pool": pool, "level_set": a.levels, "p_prefix": a.p_prefix, "prefix_bank": a.bc_data, "delays": [0, 1, 2]}
-    argv = ["--env", "fireboy", "--out", out, "--total-steps", str(steps), *(["--init-actor", init] if init else []),
-            "--curriculum", json.dumps(cur), "--action-repeat", str(a.repeat), "--num-envs", str(a.num_envs),
-            "--device", a.device, "--seed", str(a.seed), "--eval-every", str(a.eval_every),
-            "--eval-episodes", str(a.final_episodes), "--critic-warmup", str(a.critic_warmup),
-            "--async-envs" if a.async_envs else "--no-async-envs", *shlex.split(a.ppo)]
+def scripted_ok_levels(baseline: str, level_set: str, minimum: float) -> str:
+    """'mode-num,...' of the levels in level_set where the scripted bot's baseline completion is >= minimum."""
+    with open(baseline, encoding="utf-8") as f:
+        per = json.load(f)["summary"]["levels"]
+    return ",".join(f"{m}-{n}" for m, n in levels(level_set)
+                    if per.get(f"{m}-{n}", {}).get("scripted", {}).get("completion", 0) >= minimum)
+
+
+def done(path: str) -> bool:
+    return os.path.exists(os.path.join(path, "done.json"))
+
+
+def mark_done(path: str, what: dict) -> None:
+    import ppo
+    os.makedirs(path, exist_ok=True)
+    ppo.write_json_atomic(what, os.path.join(path, "done.json"))
+
+
+def stage0_args(a, out, init):
+    import selfplay
+    argv = ["--out", out, "--levels", a.levels, "--total-steps", str(a.stage0_steps), "--action-repeat", str(a.repeat),
+            "--num-envs", str(a.num_envs), "--gamma", str(a.gamma), "--device", a.device, "--seed", str(a.seed), "--ckpt-fracs", a.ckpt_fracs,
+            "--p-unconstrained", str(a.p_unconstrained), "--ckpt-minutes", str(a.ckpt_minutes),
+            "--shaping-scale", str(a.shaping_scale), *(["--progress-shaping"] if a.progress_shaping else []),
+            "--async-envs" if a.async_envs else "--no-async-envs", "--envs-per-server", str(a.envs_per_server), "--resume" if a.resume else "--no-resume",
+            *(["--init-actor", init] if init else []), *shlex.split(a.selfplay)]
+    return selfplay.parse_args(argv)
+
+
+def stage1_args(a, out, actor, critic, pool, scripted_levels):
+    import ppo
+    cur = {"pool": pool, "level_set": a.levels, "delays": [0, 1, 2], "scripted_levels": scripted_levels,
+           "p_unconstrained": a.p_unconstrained}
+    argv = ["--env", "fireboy", "--out", out, "--total-steps", str(a.stage1_steps), "--init-actor", actor,
+            "--init-critic", critic, "--curriculum", json.dumps(cur),
+            "--env-kwargs", json.dumps({"shaping_scale": a.shaping_scale, "shaping_progress": a.progress_shaping}), "--action-repeat", str(a.repeat),
+            "--num-envs", str(a.stage1_num_envs or a.num_envs), "--gamma", str(a.gamma), "--device", a.device, "--seed", str(a.seed),
+            "--eval-every", str(a.eval_every), "--eval-episodes", str(a.final_episodes),
+            "--critic-warmup", str(a.critic_warmup), "--ckpt-minutes", str(a.ckpt_minutes), "--stage-name", "stage1",
+            "--async-envs" if a.async_envs else "--no-async-envs", "--envs-per-server", str(a.envs_per_server), "--resume" if a.resume else "--no-resume",
+            *shlex.split(a.ppo)]
     return ppo.parse_args(argv)
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out", default="bot/runs/fcp")
-    p.add_argument("--repeat", type=int, default=3, help="action repeat, for BC labels and PPO alike")
+    p.add_argument("--stages", default="0,1,gate,export", help="any of bc,0,1,gate,export, run in that order")
+    p.add_argument("--resume", action=argparse.BooleanOptionalAction, default=False,
+                   help="skip finished stages and continue a stage from its resume.pt")
+    p.add_argument("--repeat", type=int, default=3, help="action repeat, every stage")
     p.add_argument("--levels", default="train", help="sampling.levels name; 'all' for the shipped retrain")
-    p.add_argument("--bc-seeds", type=int, default=4)
-    p.add_argument("--bc-epochs", type=int, default=10)
-    p.add_argument("--bc-balanced", action=argparse.BooleanOptionalAction, default=False)
-    p.add_argument("--gate-seeds", type=int, default=2)
-    p.add_argument("--force", action="store_true", help="run PPO even if the BC gate fails")
-    p.add_argument("--stage1-init", default=None, help="stage 1's starting actor (default: the BC clone; '' = scratch)")
+    p.add_argument("--stage0-steps", type=int, default=20_000_000, help="agent-steps (2 per env step)")
     p.add_argument("--stage1-steps", type=int, default=20_000_000)
-    p.add_argument("--stage2-steps", type=int, default=20_000_000)
-    p.add_argument("--stages", default="bc,1,2", help="which of bc, 1, 2 to run (later ones reuse earlier outputs)")
+    p.add_argument("--stage0-init", default=None, help="stage 0's starting actor (default scratch, or the BC clone "
+                                                       "when bc runs)")
+    p.add_argument("--ckpt-fracs", default="0.1,0.25,0.5,0.75,1.0", help="stage 0 checkpoints = the FCP pool")
+    p.add_argument("--ckpt-weight", type=float, default=1.0, help="stage 1 pool weight per checkpoint partner")
+    p.add_argument("--scripted-min", type=float, default=0.5, help="scripted partners only where baseline >= this")
+    p.add_argument("--baseline", default=BASELINE)
+    p.add_argument("--progress-shaping", action="store_true", help="shaping as Phi(s') - Phi(s) (reward_spec.md)")
+    p.add_argument("--shaping-scale", type=float, default=1.0, help="multiplies the BFS potential, both stages")
+    p.add_argument("--p-unconstrained", type=float, default=0.2, help="partners without a human style this often")
     p.add_argument("--num-envs", type=int, default=16)
+    p.add_argument("--stage1-num-envs", type=int, default=0, help="stage 1 envs (default --num-envs); each stage-1 "
+                   "worker loads torch for its checkpoint partner, about 1-3 GB of commit each")
+    p.add_argument("--gamma", type=float, default=0.99, help="discount, both stages (the shaping uses it too)")
     p.add_argument("--async-envs", action=argparse.BooleanOptionalAction, default=True)
-    p.add_argument("--p-prefix", type=float, default=0.3)
-    p.add_argument("--ckpt-weight", type=float, default=1.0, help="stage 2 pool weight per checkpoint partner")
-    p.add_argument("--critic-warmup", type=int, default=20)
-    p.add_argument("--eval-every", type=int, default=100)
-    p.add_argument("--final-episodes", type=int, default=10)
+    p.add_argument("--envs-per-server", type=int, default=0, help="> 0: vecenv.FireboyVecEnv, this many envs per Node "
+                   "server, no worker processes (about 1.9 GB commit for 16 envs instead of 13.5+ GB); 0: one process per env")
+    p.add_argument("--critic-warmup", type=int, default=20, help="stage 1 critic-only updates")
+    p.add_argument("--eval-every", type=int, default=100, help="stage 1 held-out eval every N updates (0 off)")
+    p.add_argument("--final-episodes", type=int, default=0, help="stage 1 greedy episodes after training")
+    p.add_argument("--gate-seeds", type=int, default=20, help="evaluate.py seeds per level and group (baseline: 20)")
+    p.add_argument("--ckpt-minutes", type=float, default=10.0)
     p.add_argument("--device", default="cpu")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
-    p.add_argument("--ppo", default="", help="extra bot/ppo.py flags, e.g. '--lr 1e-4 --ent-coef 0.005'")
+    p.add_argument("--bc-seeds", type=int, default=4)
+    p.add_argument("--bc-epochs", type=int, default=10)
+    p.add_argument("--ppo", default="", help="extra bot/ppo.py flags for stage 1, e.g. '--lr 1e-4'")
+    p.add_argument("--selfplay", default="", help="extra bot/selfplay.py flags for stage 0")
     a = p.parse_args(argv)
-    stages = set(a.stages.split(","))
-    a.bc_data = os.path.join(a.out, "bc", "data.npz")
-    bc_actor = os.path.join(a.out, "bc", "actor.pt")
-    s1, s2 = os.path.join(a.out, "stage1"), os.path.join(a.out, "stage2")
-    report = {}
+    import ppo
+    import selfplay
+    ppo.keep_awake()
+    stages = [s for s in ("bc", "0", "1", "gate", "export") if s in a.stages.split(",")]
+    s0, s1 = os.path.join(a.out, "stage0"), os.path.join(a.out, "stage1")
+    run0, run1 = os.path.join(s0, f"seed{a.seed}"), os.path.join(s1, f"seed{a.seed}")
+    report_path = os.path.join(a.out, "report.json")
+    report = json.load(open(report_path)) if os.path.exists(report_path) else {}
 
-    if "bc" in stages:
-        if not os.path.exists(a.bc_data):
-            rec = bc.record(a.bc_data, a.levels, a.bc_seeds, a.repeat, a.workers)
-            report["record"] = {k: v for k, v in rec.items() if k != "per_level"}
-        r = bc.train(a.bc_data, bc_actor, a.bc_epochs, a.bc_balanced, a.device, a.repeat, a.levels,
-                     a.gate_seeds, a.workers)
+    def save_report():
+        os.makedirs(a.out, exist_ok=True)
+        ppo.write_json_atomic(report, report_path)
+
+    def status(stage):
+        os.makedirs(a.out, exist_ok=True)
+        ppo.write_json_atomic({"stage": stage}, os.path.join(a.out, "stage.json"))
+
+    bc_dir = os.path.join(a.out, "bc")
+    if "bc" in stages and not (a.resume and done(bc_dir)):
+        import bc
+        status("bc")
+        data = os.path.join(bc_dir, "data.npz")
+        if not os.path.exists(data):
+            bc.record(data, a.levels, a.bc_seeds, a.repeat, a.workers)
+        r = bc.train(data, os.path.join(bc_dir, "actor.pt"), a.bc_epochs, False, a.device, a.repeat, a.levels, 2,
+                     a.workers)
         report["bc"] = {"val_acc": r["val_acc"], "gate": {k: v for k, v in r["gate"].items() if k != "per_config"}}
-        if not r["gate"]["passed"] and not a.force:
-            print("BC gate failed: the clone does not reach the scripted bot's completion. --force to go on.")
-            return report
+        mark_done(bc_dir, report["bc"])
+        save_report()
+    init0 = a.stage0_init if a.stage0_init is not None else (os.path.join(bc_dir, "actor.pt") if "bc" in stages
+                                                             else None)
 
-    styles = ",".join(TRAINING_STYLES)
+    if "0" in stages:
+        status("stage0")
+        report["stage0"] = selfplay.train(stage0_args(a, s0, init0 or None))
+        save_report()
+
     if "1" in stages:
-        args = ppo_args(a, s1, a.stage1_steps, bc_actor if a.stage1_init is None else a.stage1_init, styles)
-        report["stage1"], _, _ = ppo.train(args, args.seed)
-
-    if "2" in stages:
-        run1 = os.path.join(s1, f"seed{a.seed}")
-        ckpts = [os.path.join(run1, f"actor_{k:03d}.pt") for k in (25, 50, 75, 100)]
-        missing = [c for c in ckpts if not os.path.exists(c)]
+        status("stage1")
+        pct = [round(100 * float(f)) for f in a.ckpt_fracs.split(",")]
+        ckpts = [os.path.abspath(os.path.join(run0, f"actor_{k:03d}.pt")) for k in pct]
+        critic = os.path.join(run0, "critic_100.pt")
+        missing = [c for c in ckpts + [critic] if not os.path.exists(c)]
         if missing:
-            raise FileNotFoundError(f"stage 2 needs stage 1's checkpoints: {missing}")
-        pool = styles + "," + ",".join(f"{os.path.abspath(c)}:{a.ckpt_weight}" for c in ckpts)
-        args = ppo_args(a, s2, a.stage2_steps, ckpts[-1], pool)
-        report["stage2"], _, _ = ppo.train(args, args.seed)
+            raise FileNotFoundError(f"stage 1 needs stage 0's checkpoints: {missing}")
+        ok = scripted_ok_levels(a.baseline, a.levels, a.scripted_min)
+        pool = ",".join([*TRAINING_STYLES, *(f"{c}:{a.ckpt_weight}" for c in ckpts)])
+        args = stage1_args(a, s1, ckpts[-1], critic, pool, ok)
+        summary, _, _ = ppo.train(args, args.seed)
+        report["stage1"] = {**summary, "scripted_levels": ok}
+        save_report()
 
-    os.makedirs(a.out, exist_ok=True)
-    with open(os.path.join(a.out, "report.json"), "w") as f:
-        json.dump(report, f, indent=1, default=str)
+    final = os.path.join(run1 if os.path.exists(os.path.join(run1, "actor_100.pt")) else run0, "actor_100.pt")
+    eval_dir = os.path.join(a.out, "eval")
+    if "gate" in stages and not (a.resume and done(eval_dir)):
+        import evaluate
+        status("gate")
+        os.makedirs(eval_dir, exist_ok=True)
+        res = os.path.join(eval_dir, "final")
+        evaluate.main(["--policy-torch", final, "--repeat", str(a.repeat), "--out", res, "--seeds",
+                       str(a.gate_seeds), "--workers", str(a.workers), "--partial", os.path.join(eval_dir, "partial")])
+        with open(res + ".json", encoding="utf-8") as f:
+            cand = json.load(f)
+        with open(a.baseline, encoding="utf-8") as f:
+            verdict = evaluate.gate(cand, json.load(f))
+        verdict["actor"] = final
+        ppo.write_json_atomic(verdict, os.path.join(eval_dir, "gate.json"))
+        report["gate"] = verdict
+        mark_done(eval_dir, verdict)
+        save_report()
+        print(json.dumps(verdict, indent=1), flush=True)
+
+    exp_dir = os.path.join(a.out, "export")
+    if "export" in stages and not (a.resume and done(exp_dir)):
+        import export
+        status("export")
+        export.main(["--actor", final, "--out", exp_dir, "--action-repeat", str(a.repeat), "--delays", "0,1,2"])
+        mark_done(exp_dir, {"actor": final})
+        report["export"] = exp_dir
+        save_report()
+    status("finished")
     return report
 
 

@@ -1,8 +1,94 @@
-# Training the RL partner: behaviour cloning, PPO, Fictitious Co-Play
+# Training the RL partner: self-play, then Fictitious Co-Play
 
-The pipeline is `bot/train.py`; its parts are `bot/bc.py` (record and clone the scripted bot), `bot/sampling.py`
-(level split, partner pool, curriculum starts, the frozen-policy partner) and `bot/ppo.py`. Nothing here has been
-run at full size yet. The numbers below come from the smoke run and short measurements.
+The pipeline is `bot/train.py`. Its parts: `bot/selfplay.py` (stage 0), `bot/ppo.py` (PPO itself, and stage 1),
+`bot/sampling.py` (the level split, `SelfPlayEnv`, `HumanConstraints`, the FCP partner pool and `PolicyPartner`),
+`bot/evaluate.py` (the gate) and `bot/export.py`. `bot/run_all.ps1` runs it unattended and `bot/RUNBOOK.md` says how
+to start, watch, stop and resume it without Claude. Behaviour cloning (`bot/bc.py`) is still there but off by
+default: the scripted bot wins only 5 of 32 levels (`bot/results/baseline.md`), so there is little to clone, and the
+clone failed its gate (history at the end).
+
+## The pipeline (owner decision, 2026-12-04)
+
+| Stage | What | Output |
+|---|---|---|
+| `0` self-play | One shared actor plays BOTH characters, each from its own side's exact observation (the side flag is in it). Each episode one character is constrained: a training style's human limits (reaction 4-10 frames, hesitation, jump jitter, idle spells; brains.ts STYLES, the held-out style excluded) or, with p = 0.2, none, plus a delay of 0-2 frames; the other is not delayed. Rewards per character (`fbwg_env.Reward`, team terms shared), GAE per agent slot. Levels: `--levels` (default the 28 training levels). | `stage0/seed1/actor_010.pt ... actor_100.pt` (the FCP pool), `critic_100.pt`, `final_eval.json` |
+| `1` FCP | The bot, warm-started from stage 0's final actor and critic, against a pool: the five stage-0 checkpoints (`PolicyPartner`, each episode with a sampled human style queued in Python, or none) plus the four constrained scripted styles, the latter only on levels where `baseline.json` gives the scripted bot >= 0.5 completion (read when stage 1 starts; today adventure 1, puzzle 1 and speed 1 among the training levels, plus speed 3 with `--levels all`). Bot delay 0-2, side 50/50, held-out eval every 100 updates. | `stage1/seed1/actor_100.pt`, `eval.csv` |
+| `gate` | `evaluate.py` on all 32 levels x 4 partner groups x 20 seeds with the final actor, then `evaluate.gate` against `bot/results/baseline.json`. Recorded either way. | `eval/final.md`, `final.json`, `gate.json` |
+| `export` | `export.py` of the final actor (ONNX, manifest with `obs_schema` 10 and ENGINE_VERSION, numpy parity). | `export/<hash>.*` |
+| ship (optional) | The same config on all 32 levels, `--levels all`, stages 0, 1, export (`run_all.ps1` with `"ship": true`). | `ship/...` |
+
+Every stage writes `done.json`; `--resume` skips finished stages and continues an interrupted one from its
+`resume.pt` (written every 10 minutes: actor, critic, optimiser, RNG states, counters). Held-out levels and the
+held-out style are never trained on.
+
+How both sides are observed: `OP_STEP_BOTH` (op 8) runs the frames once and returns two records per env, the
+constrained (server "bot") side's and the other side's, which differ only in each side's own 16-frame partner
+history. Measured on one env at repeat 3 (bench, 2,000 steps, adventure 2): STEP + one Python observation 0.30 ms;
+STEP + OP_ENCODE of the other side 0.54 ms; STEP_BOTH + two Python observations 0.27 ms. So the second side costs
+nothing measurable over one-sided stepping, and half of what an extra OP_ENCODE round trip would.
+
+## Commands
+
+The venvs: `bot/.venv` (CPU torch: tests, CI) and `bot/.venv-train` (CUDA torch: training).
+
+```
+# unattended, detached, resumable (bot/RUNBOOK.md): the full run
+powershell -NoProfile -ExecutionPolicy Bypass -File bot\start_run.ps1 -Run full
+#   config: bot/runs/full/run.json, today
+#   {"stages": "0,1,gate,export", "ship": false, "train_args": "--device cuda --num-envs 16 --envs-per-server 4
+#    --repeat 3 --gamma 0.995 --progress-shaping --shaping-scale 10 --stage0-steps 20000000
+#    --stage1-steps 20000000 --ckpt-fracs 0.1,0.25,0.5,0.75,1.0 --gate-seeds 20"}
+
+# the same by hand, in the foreground
+bot/.venv-train/Scripts/python.exe bot/train.py --out bot/runs/full --device cuda --num-envs 16 \
+    --envs-per-server 4 --repeat 3 --gamma 0.995 --progress-shaping --shaping-scale 10 \
+    --stage0-steps 20000000 --stage1-steps 20000000 --ckpt-fracs 0.1,0.25,0.5,0.75,1.0 --gate-seeds 20 --resume
+
+# one stage at a time
+bot/.venv-train/Scripts/python.exe bot/train.py --out bot/runs/full --device cuda --stages 0 --resume
+bot/.venv-train/Scripts/python.exe bot/train.py --out bot/runs/full --device cuda --stages 1 --resume
+bot/.venv-train/Scripts/python.exe bot/train.py --out bot/runs/full --stages gate,export --resume
+
+# stage 0 alone, and its curves (several runs overlay with label=dir,label=dir)
+bot/.venv-train/Scripts/python.exe bot/selfplay.py --out bot/runs/sp --levels adventure-1,adventure-2 --device cuda
+bot/.venv/Scripts/python.exe bot/selfplay.py --plot-run bot/runs/sp/seed1 --plot curves.png
+
+# the shipped model: the same config on all 32 levels
+powershell -NoProfile -ExecutionPolicy Bypass -File bot\start_run.ps1 -Run full -Ship
+
+# tests (default set about 4 min, most of it the env checks)
+bot/.venv/Scripts/python.exe -m pytest bot/tests -q
+```
+
+`train.py` flags worth knowing: `--progress-shaping --shaping-scale 10` (the pilot's fix 1), `--gamma` (both
+stages and the shaping), `--envs-per-server` (bot/vecenv.py: the envs batched onto a few Node servers, no worker
+processes), `--stage1-num-envs`, `--selfplay "..."` and `--ppo "..."` (extra flags for stage 0 and stage 1:
+`--ent-coef`, `--lr`, `--num-steps`, `--time-limit`), `--scripted-min` (0.5), `--p-unconstrained` (0.2),
+`--ckpt-fracs`, `--critic-warmup` (20, stage 1), `--eval-every` (100, stage 1), `--gate-seeds` (20).
+
+## Time estimates (measured 2026-12-04)
+
+Steps are agent-steps: in stage 0 each env step is two (both characters), so 20M agent-steps are 10M env steps,
+30M frames at repeat 3. Machine: Core Ultra 9 185H, RTX 4060 Laptop 8 GB, 31.5 GB RAM.
+
+| Stage | Throughput | 20M steps |
+|---|---|---|
+| 0 self-play, 16 envs, GPU, gymnasium AsyncVectorEnv | 600 agent-steps/s at the end of each pilot (median 485-557 while up to four runs and the tests shared the CPU). The rollout is env-bound: 72% of rollout time waits on the env workers. | 9.3 h |
+| 0 with `--envs-per-server 4` (the full-run config) | about 1.5x that, by the vecenv author's benchmark (bot/results/vecenv.md); I did not time it on self-play | about 6 h |
+| 1 FCP, 16 envs, GPU | about 800 steps/s with AsyncVectorEnv (measured earlier with 2 checkpoint partners: 795); about 1.5x with vecenv | 7 h, about 5 h with vecenv |
+| gate | 2,560 episodes with a Python policy, threads; not yet timed at full size | about 0.5-1 h |
+| export | | 1 min |
+
+The full run (stages 0, 1, gate, export) takes about 12 h with the full-run config (17-18 h without the batched
+env); the optional ship retrain about as long again.
+
+## The pilot (2026-12-04): no wins yet
+
+Stage 0 on adventure 1-3, three runs, 5.0M agent-steps in all: no win, no character in its door. The policy does
+learn (deaths fall; with a lower entropy bonus it commits), but it learns to survive, not to progress. Details,
+curves and the next things to try: `bot/results/pilot_selfplay.md`, `bot/results/pilot_selfplay.png`. Do not start
+the 20M run on today's reward without one more pilot (record-progress reward, a smaller stage-0 death penalty,
+curriculum starts); `bot/runs/full/run.json` holds the config it would run with.
 
 ## Level split
 
@@ -27,73 +113,9 @@ held-out numbers.
 The held-out partner style `partner-heldout` is eval-only, as are the `idle` and `hold-right` probes.
 `sampling.parse_pool` refuses all three.
 
-## Commands
+## History: the BC-first pipeline (measurements 2026-12-04, scripted.ts as of 20:44)
 
-The venvs: `bot/.venv` has CPU torch, which is enough for CI, the tests and BC. `bot/.venv-train` has CUDA torch for
-the PPO stages.
-
-```
-# the whole pipeline: record, clone, gate, stage 1, stage 2
-bot/.venv-train/Scripts/python.exe bot/train.py --out bot/runs/fcp --device cuda --num-envs 16 \
-    --stage1-steps 20000000 --stage2-steps 20000000
-
-# or step by step
-bot/.venv/Scripts/python.exe bot/bc.py record --out bot/runs/fcp/bc/data.npz --levels train --seeds 4 --repeat 3
-bot/.venv-train/Scripts/python.exe bot/bc.py train --data bot/runs/fcp/bc/data.npz --out bot/runs/fcp/bc/actor.pt \
-    --repeat 3 --device cuda
-bot/.venv-train/Scripts/python.exe bot/train.py --out bot/runs/fcp --device cuda --stages 1
-bot/.venv-train/Scripts/python.exe bot/train.py --out bot/runs/fcp --device cuda --stages 2
-
-# the shipped model: the same config on all 32 levels (no held-out report)
-bot/.venv-train/Scripts/python.exe bot/train.py --out bot/runs/ship --levels all --device cuda --eval-every 0
-
-# tests: the default set is about 40 s; the smoke run is a few minutes
-bot/.venv/Scripts/python.exe -m pytest bot/tests/test_train.py -q
-FBWG_SLOW=1 bot/.venv/Scripts/python.exe -m pytest bot/tests/test_train.py -q -k smoke -s
-```
-
-`train.py` defaults:
-- Action repeat 3, for BC labels and PPO alike.
-- 16 async envs.
-- Curriculum starts with probability 0.3.
-- 20 critic-only warm-up updates, so the cloned actor isn't damaged before the critic has learned anything.
-- Held-out eval every 100 updates.
-- PPO otherwise at the CleanRL defaults: 128 steps per env, lr 2.5e-4, entropy 0.01.
-- Extra `ppo.py` flags pass through `--ppo "..."`.
-
-A failed BC gate stops the pipeline unless you pass `--force`.
-
-## What each stage does
-
-- **record**:
-  - The server's scripted brain plays the bot side. The partner side cycles through the four training styles, and
-    the delay (0 to 2) follows from the seed.
-  - The env runs one frame per step, so every frame's keys are visible. Every 3rd frame (a decision point), the
-    observation is labelled with the keys the brain decided right after it, read back `delay` frames later from the
-    record's key fields. Labels are the 6-way index, with left+right recorded as right.
-  - Storage, as a compressed npz:
-    - the observation's vec;
-    - the raw dyn bits;
-    - each level's static planes, once. The grid is rebuilt from these exactly as `EnvClient.observe` builds it, and
-      a test checks this.
-  - The npz also stores the joint-bit prefixes of the won episodes.
-- **train**:
-  - Cross-entropy into `nets.make_actor`, with the validation split by (level, seed).
-  - The clone then plays the same configs as the scripted bot, on seeds the recording never used.
-  - The gate passes when the paired-bootstrap 95% CI of (clone − scripted) completion reaches 0.
-  - The output is a plain state_dict, the format `ppo.py --init-actor` loads.
-- **Stage 1**:
-  - PPO starts from the clone and plays against the four constrained styles. The reward shaping is on.
-  - Every autoreset samples a training level, the side (50/50), the delay (uniform 0 to 2) and a partner.
-  - With p = 0.3 the episode also gets a curriculum start: a prefix of a won scripted run on that level and side, cut
-    at a uniform point.
-  - Checkpoints are saved at 25/50/75/100%.
-- **Stage 2**:
-  - PPO starts from stage 1's final actor.
-  - The partner pool is the four styles plus the four stage-1 checkpoints. Python plays each checkpoint on the
-    partner side through `sampling.PolicyPartner`, sampling its actions on CPU.
-
-## Measurements (2026-12-04, scripted.ts as of 20:44)
+Before the self-play decision the pipeline was BC -> PPO stage 1 vs scripted styles -> stage 2 FCP. These numbers are from that pipeline; its stage numbering is not today's.
 
 The machine: Core Ultra 9 185H (22 threads), RTX 4060 Laptop 8 GB, 31.5 GB RAM, Windows 11.
 
@@ -182,17 +204,8 @@ What I'd try next, in order:
 3. Skip BC. Start PPO from scratch with curriculum starts: `train.py --stages 1,2 --stage1-init ''`. The prefix
    bank comes from `bc.py record`, so run that first. Use the gate as a report rather than a stop.
 
-## What the env needs (not in fbwg_env.py today)
+## What the env still needs
 
-1. **An exact partner-side observation for checkpoint partners.**
-   - The server keeps the 16-frame history of the partner only. `PolicyPartner` rebuilds the bot's history from the
-     records it sees: the keys are exact while the bot holds them, and the positions are interpolated linearly
-     across the `action_repeat` frames.
-   - At repeat 1 the rebuild is exact, and a test checks this.
-   - To make it exact at any repeat, the server should keep a second ring buffer, of the bot side, and serve it. Two
-     options: an `OP_ENCODE` with a `side` byte, or `hist_bot*` fields in the record (a schema bump).
-2. **Shadow labelling for DAgger.** A RESET flag (or a second brain slot) that runs the scripted bot brain beside
-   Python's bits, applies Python's bits, and reports the brain's decision every frame, in the record or through
-   `OP_TRACE`.
-3. **A cap on the scripted brain's planning time per frame** (see the stall above).
-4. `bot/runs/` is not in `.gitignore`. The pipeline writes data, checkpoints and CSVs there.
+Done since: the exact partner-side observation (OP_ENCODE with a side, and OP_STEP_BOTH), shadow labelling for DAgger (RESET `shadow`, OP_BRAIN), `bot/runs/` in .gitignore.
+
+1. **A cap on the scripted brain's planning time per frame** (see the stall above); it matters in stage 1, where scripted partners play in the env server.

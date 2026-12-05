@@ -161,9 +161,9 @@ def test_reset_fields_and_settled_start():
             assert st["timecount"] == 1, name
             for k in ("fire_door_open", "water_door_open", "red_count", "blue_count", "green_count",
                       "fire_jump_latched", "water_jump_latched", "won", "complete", "game_over", "dead_fire",
-                      "dead_water", "fire_left", "fire_right", "fire_up", "water_left", "water_right", "water_up",
-                      "fire_blocked", "water_blocked"):
+                      "dead_water", "fire_left", "fire_right", "fire_up", "water_left", "water_right", "water_up"):
                 assert st[k] == 0, f"{name}: {k} is {st[k]} at reset"
+            assert st["fire_button"] == st["water_button"] == -1, f"{name}: a character starts on a button"
             assert not np.any(v[[F[f"pusher{i}"] for i in range(PUSHER_SLOTS)]] >= 1), f"{name}: a button starts pressed"
             # Settled: an idle frame flips no fan or lever.
             levers = [F[f"lever{i}"] for i in range(LEVER_SLOTS)]

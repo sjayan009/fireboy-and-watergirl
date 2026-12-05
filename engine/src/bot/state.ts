@@ -15,7 +15,7 @@ import type { Ported } from "../ported.js";
  * Bump whenever a field, the dyn grid, a channel or a meaning changes; the
  * server's OP_HELLO sends it and the client refuses any other.
  */
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 
 export const ROWS = 29;
 export const COLS = 39;
@@ -73,9 +73,6 @@ export const POOLS: Readonly<Record<string, readonly number[]>> = {
 export const FIRE_HAZARDS: readonly number[] = [...POOLS.water, ...POOLS.goo];
 export const WATER_HAZARDS: readonly number[] = [...POOLS.lava, ...POOLS.goo];
 
-/** A character pressing toward the other with |vx| under this counts as stalled. */
-export const BLOCK_VX = 0.5;
-
 const slots = (n: number, fields: readonly string[], prefix: string): string[] =>
   Array.from({ length: n }, (_, i) => fields.map((f) => `${prefix}${i}_${f}`)).flat();
 
@@ -89,7 +86,7 @@ export const STATE_NAMES: readonly string[] = [
   "red_count", "blue_count", "green_count",
   "timecount", "complete", "game_over", "won",
   "fire_left", "fire_right", "fire_up", "water_left", "water_right", "water_up",
-  "fire_bfs", "water_bfs", "fire_blocked", "water_blocked",
+  "fire_bfs", "water_bfs", "fire_button", "water_button",
   ...Array.from({ length: LEVER_SLOTS }, (_, i) => `lever${i}`),
   ...Array.from({ length: LEVER_SLOTS }, (_, i) => `lever${i}_link`),
   ...Array.from({ length: PUSHER_SLOTS }, (_, i) => `pusher${i}`),
@@ -355,7 +352,7 @@ function grounded(stack: Ported[]): number {
   return y < -0.2 ? 1 : 0;
 }
 
-/** 1 if the two character bodies have a touching contact. */
+/** True if the two bodies have a touching contact. */
 function touching(a: Ported, b: Ported): boolean {
   for (let e = a.m_contactList; e; e = e.next) if (e.other === b && e.contact.m_manifoldCount > 0) return true;
   return false;
@@ -387,10 +384,16 @@ export function readState(lv: Ported, host: Ported, table: Table, keys: number, 
   const p2 = lv.pers2.GetPosition();
   const v2 = lv.pers2.GetLinearVelocity();
   const { doors } = table;
-  const touch = touching(lv.pers1, lv.pers2);
-  // Pressing toward the other while touching it and going nowhere.
-  const blocked = (bits: number, me: Ported, v: Ported, other: Ported): number =>
-    touch && Math.abs(v.x) < BLOCK_VX && ((bits & 1 && other.x < me.x) || (bits & 2 && other.x > me.x)) ? 1 : 0;
+  const pushers: Ported[] = lv.myPushers;
+  // The game's own rule for a pressed button (Update: sunk more than PRESSED), and this character touching it.
+  const sunk = (i: number): number => {
+    const body: Ported = pushers[i]?.GetUserData();
+    return body ? body.GetPosition().y - body.GetUserData().originy : 0;
+  };
+  const pressing = (me: Ported): number => {
+    for (let i = 0; i < pushers.length; i++) if (sunk(i) > PRESSED && touching(me, pushers[i].GetUserData())) return i;
+    return -1;
+  };
   let k = 0;
   const put = (...v: number[]): void => { for (const x of v) out[k++] = x; };
   put(
@@ -407,7 +410,7 @@ export function readState(lv: Ported, host: Ported, table: Table, keys: number, 
     lv.getChildByName("ender") ? 1 : 0,
     ...[1, 2, 4, 8, 16, 32].map((bit) => (keys & bit ? 1 : 0)),
     bfsAt(bfs.fire, p1.x, p1.y), bfsAt(bfs.water, p2.x, p2.y),
-    blocked(keys & 7, p1, v1, p2), blocked(keys >> 3, p2, v2, p1),
+    pressing(lv.pers1), pressing(lv.pers2),
   );
   const levers: Ported[] = lv.myLevers;
   for (let i = 0; i < LEVER_SLOTS; i++) {
@@ -418,13 +421,7 @@ export function readState(lv: Ported, host: Ported, table: Table, keys: number, 
     put(j ? Math.max(-1, Math.min(1, side * j.GetJointAngle() / j.m_upperAngle)) : 0);
   }
   put(...table.leverLinks);
-  const pushers: Ported[] = lv.myPushers;
-  for (let i = 0; i < PUSHER_SLOTS; i++) {
-    // The game's own rule: pressed once the body has sunk more than PRESSED.
-    const body: Ported = pushers[i]?.GetUserData();
-    const sunk = body ? body.GetPosition().y - body.GetUserData().originy : 0;
-    put(Math.min(1, Math.max(0, sunk / PRESSED)));
-  }
+  for (let i = 0; i < PUSHER_SLOTS; i++) put(Math.min(1, Math.max(0, sunk(i) / PRESSED)));
   put(...table.pusherLinks);
   for (let i = 0; i < ENTITY_SLOTS; i++) {
     const e = table.ents[i];

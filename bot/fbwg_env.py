@@ -29,7 +29,7 @@ SERVER = ROOT / "engine" / "dist" / "bot" / "envserver.js"
 VERSION_TS = ROOT / "engine" / "src" / "version.ts"
 
 # Bump with engine/src/bot/state.ts; the client refuses any other server.
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 ROWS, COLS = 29, 39
 LEVER_SLOTS = PUSHER_SLOTS = 12
 ENTITY_SLOTS = 24
@@ -47,7 +47,7 @@ SLOPES = (-1, -2, -3, -4)
 WATER, LAVA, GOO = (5, 51, 52), (6, 61, 62), (7, 71, 72)
 FIRE_HAZARDS = WATER + GOO
 WATER_HAZARDS = LAVA + GOO
-OP_RESET, OP_STEP, OP_INFO, OP_HELLO, OP_ENCODE, OP_TRACE, OP_BRAIN = 1, 2, 3, 4, 5, 6, 7
+OP_RESET, OP_STEP, OP_INFO, OP_HELLO, OP_ENCODE, OP_TRACE, OP_BRAIN, OP_STEP_BOTH = 1, 2, 3, 4, 5, 6, 7, 8
 
 FIREBOY, WATERGIRL = 0, 1
 AGENTS = ("fireboy", "watergirl")
@@ -72,7 +72,7 @@ STATE_FIELDS = (
     "red_count", "blue_count", "green_count",
     "timecount", "complete", "game_over", "won",
     "fire_left", "fire_right", "fire_up", "water_left", "water_right", "water_up",
-    "fire_bfs", "water_bfs", "fire_blocked", "water_blocked",
+    "fire_bfs", "water_bfs", "fire_button", "water_button",
     *(f"lever{i}" for i in range(LEVER_SLOTS)),
     *(f"lever{i}_link" for i in range(LEVER_SLOTS)),
     *(f"pusher{i}" for i in range(PUSHER_SLOTS)),
@@ -260,6 +260,16 @@ class EnvClient:
         reply = self._call(bytes([OP_STEP, repeat]) + bytes(bits), STATE_BYTES * self.n)
         return [self.parse_state(reply, i * STATE_BYTES) for i in range(self.n)]
 
+    def step_both(self, bits: list[int], repeat: int = 1) -> list[tuple[State, State]]:
+        """step, but per env (the bot side's record, the other side's record): the two differ only in the
+        hist fields, each side's own 16 frames of its partner. Self-play observes both sides from one round
+        trip. repeat 0 runs no frame: it reads both records (after a reset, say)."""
+        if len(bits) != self.n:
+            raise ValueError(f"{len(bits)} inputs for {self.n} envs")
+        reply = self._call(bytes([OP_STEP_BOTH, repeat]) + bytes(bits), 2 * STATE_BYTES * self.n)
+        return [(self.parse_state(reply, 2 * i * STATE_BYTES), self.parse_state(reply, (2 * i + 1) * STATE_BYTES))
+                for i in range(self.n)]
+
     def info(self, env: int) -> LevelInfo:
         reply = self._call(struct.pack("<BH", OP_INFO, env))
         (jl,) = struct.unpack_from("<I", reply)
@@ -315,7 +325,9 @@ WIN_REWARD = 25.0
 DOOR_REWARD = 10.0
 DEATH_REWARD = -10.0
 DIAMOND_REWARD = 1.0
-BLOCK_PENALTY = 0.01
+HOG_PENALTY = 0.01  # per frame, the scale the schema 9 blocking term had
+HOG_RANGE = 3.0     # tiles from what the button drives to the other character
+HOG_STALL = 52      # frames (2 s) without the other character's BFS distance improving
 WHO = ("fire", "water")
 
 
@@ -324,37 +336,95 @@ def terminated(s: State) -> bool:
     return bool(s["won"] or s["dead_fire"] or s["dead_water"] or s["game_over"])
 
 
+def button_targets(s: State, p: int) -> list[tuple[float, float, float, float]]:
+    """The boxes (x0, y0, x1, y1) of what button `p` drives, plus what any pressed button built at the same spot
+    drives (adventure 4, 16, 17 and puzzle 5 stack buttons; a character on the pile presses them all, and the
+    record names the first). Entity boxes ignore the body's angle."""
+    buttons = [k for k in range(ENTITY_SLOTS) if s[f"ent{k}_kind"] == KIND["button"]]  # myPushers order
+    bx, by = s[f"ent{buttons[p]}_x"], s[f"ent{buttons[p]}_y"]
+    out = []
+    for j, k in enumerate(buttons):
+        if j != p and not (s[f"pusher{j}"] >= 1 and abs(s[f"ent{k}_x"] - bx) < 0.5 and abs(s[f"ent{k}_y"] - by) < 0.5):
+            continue
+        link = int(s[f"pusher{j}_link"])
+        if link < 0:
+            continue
+        if link < ENTITY_SLOTS:
+            x, y, w, h = (s[f"ent{link}_{f}"] for f in ("x", "y", "w", "h"))
+            out.append((x - w / 2, y - h / 2, x + w / 2, y + h / 2))
+        else:
+            f = link - ENTITY_SLOTS
+            xs, ys = sorted((s[f"fan{f}_x0"], s[f"fan{f}_x1"])), sorted((s[f"fan{f}_y0"], s[f"fan{f}_y1"]))
+            out.append((xs[0], ys[0], xs[1], ys[1]))
+    return out
+
+
+def box_distance(x: float, y: float, box: tuple[float, float, float, float]) -> float:
+    x0, y0, x1, y1 = box
+    return math.hypot(max(x0 - x, 0.0, x - x1), max(y0 - y, 0.0, y - y1))
+
+
 @dataclass
 class Reward:
-    """One character's reward over an episode, per bot/reward_spec.md."""
+    """One character's reward over an episode, per bot/reward_spec.md. Stateful: call reset at each episode start."""
     side: int
     shaping: bool = False
     gamma: float = 0.99
+    scale: float = 1.0      # multiplies the potential
+    progress: bool = False  # shaping term Phi(s') - Phi(s), real Phi at the end too (reward_spec.md)
     door: bool = field(default=False, init=False)
+    best: float = field(default=1.0, init=False)   # the other character's best BFS distance so far
+    stall: int = field(default=0, init=False)      # frames since it last improved
+
+    def __post_init__(self):
+        # With the discounted form, Phi(end) = 0 pays scale x (both distances) on dying; past ~2 that can beat the
+        # -10 death (reward_spec.md). The progress form has no such term.
+        if self.shaping and not self.progress and self.scale > 2:
+            raise ValueError(f"shaping scale {self.scale} > 2 makes dying pay; use progress=True for larger scales")
 
     def potential(self, s: State) -> float:
-        return -(s[f"{WHO[self.side]}_bfs"] + s[f"{WHO[1 - self.side]}_bfs"])
+        return -self.scale * (s[f"{WHO[self.side]}_bfs"] + s[f"{WHO[1 - self.side]}_bfs"])
 
     def reset(self, s: State) -> None:
         self.door = s[f"finish{self.side + 1}"] > 0
+        self.best, self.stall = s[f"{WHO[1 - self.side]}_bfs"], 0
+
+    def hogging(self, s: State, frames: int) -> bool:
+        """Advances the stall clock by `frames`; True while this character holds a button whose target is within
+        HOG_RANGE of the other character, and the other has not got nearer its door for HOG_STALL frames (and is
+        not in it). Buttons only: a lever stays where it is put, so standing at one blocks nothing."""
+        me, other = WHO[self.side], WHO[1 - self.side]
+        if s[f"{other}_bfs"] < self.best:
+            self.best, self.stall = s[f"{other}_bfs"], 0
+        else:
+            self.stall += frames
+        p = int(s[f"{me}_button"])
+        if p < 0 or self.stall < HOG_STALL or s[f"finish{2 - self.side}"] > 0:
+            return False
+        x, y = s[f"{other}_x"], s[f"{other}_y"]
+        return any(box_distance(x, y, b) <= HOG_RANGE for b in button_targets(s, p))
 
     def __call__(self, prev: State, s: State, frames: int, truncated: bool = False) -> float:
-        me, other = WHO[self.side], WHO[1 - self.side]
         r = -STEP_COST * frames
         if s["won"] and not prev["won"]:
             r += WIN_REWARD
         if s[f"finish{self.side + 1}"] > 0 and not self.door:
             self.door = True
             r += DOOR_REWARD
-        if (s["dead_fire"] or s["dead_water"]) and not (prev["dead_fire"] or prev["dead_water"]):
+        # A step that both wins and kills (repeat > 1) counts as the win: the game ended it a win.
+        if (s["dead_fire"] or s["dead_water"]) and not (prev["dead_fire"] or prev["dead_water"]) and not s["won"]:
             r += DEATH_REWARD
         own = "red_count" if self.side == FIREBOY else "blue_count"
         r += DIAMOND_REWARD * (s[own] - prev[own] + s["green_count"] - prev["green_count"])
+        hog = self.hogging(s, frames)
         if self.shaping:
-            end = terminated(s) and not truncated
-            r += (0.0 if end else self.gamma * self.potential(s)) - self.potential(prev)
-            if s[f"{other}_blocked"]:
-                r -= BLOCK_PENALTY * frames
+            if self.progress:
+                r += self.potential(s) - self.potential(prev)
+            else:
+                end = terminated(s) and not truncated
+                r += (0.0 if end else self.gamma * self.potential(s)) - self.potential(prev)
+            if hog:
+                r -= HOG_PENALTY * frames
         return r
 
 
@@ -374,11 +444,13 @@ class FireboyEnv(gymnasium.Env):
 
     def __init__(self, mode: str = "adventure", num: int = 1, side: int = FIREBOY, delay: int = 0,
                  first: int = 0, partner: Partner = None, action_repeat: int = 1, time_limit: int = TIME_LIMIT,
-                 shaping: bool = False, gamma: float = 0.99, cache: int = 4, bot: int | str = 0, seed: int = 0):
+                 shaping: bool = False, gamma: float = 0.99, cache: int = 4, bot: int | str = 0, seed: int = 0,
+                 shaping_scale: float = 1.0, shaping_progress: bool = False):
         self.client = EnvClient(1, cache=cache)
         self.opts = {"mode": mode, "num": num, "side": side, "delay": delay, "first": first,
                      "partner": partner, "prefix": (), "bot": bot, "seed": seed}
         self.repeat, self.time_limit, self.shaping, self.gamma = action_repeat, time_limit, shaping, gamma
+        self.shaping_scale, self.shaping_progress = shaping_scale, shaping_progress
         self._infos: dict[str, LevelInfo] = {}
         c = len(self.client.channels)
         self.observation_space = spaces.Dict({
@@ -402,9 +474,9 @@ class FireboyEnv(gymnasium.Env):
         if key not in self._infos:
             self._infos[key] = self.client.info(0)
         self.level = self._infos[key]
-        self.reward_fn = Reward(self.side, self.shaping, self.gamma)
+        self.reward_fn = Reward(self.side, self.shaping, self.gamma, self.shaping_scale, self.shaping_progress)
         self.reward_fn.reset(self.state)
-        self.frames = 0
+        self.frames = len(o["prefix"])  # a curriculum start has already used that much of the time limit
         return self._obs(self.side), {"state": self.state.vec}
 
     def step(self, action: int):

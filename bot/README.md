@@ -16,10 +16,12 @@ fallback and counted in `late`. `delay` must be in the manifest's `delays_traine
 **Refusal.** `RlBrain` throws, so the caller plays the scripted bot, unless the manifest's `obs_schema` equals
 `SCHEMA_VERSION` (state.ts), `engine_version` equals `ENGINE_VERSION`, the input shapes and action count match, and the
 delay was trained. `schema_version` in the manifest is export.py's manifest format (1), not the observation schema.
-export.py does not write `obs_schema` yet; add it there before exporting a real policy.
+export.py writes `obs_schema` (fbwg_env.SCHEMA_VERSION, now 10) for `--env fireboy`.
 
-**Shipping a policy.** Export it with `bot/export.py --out app/public/models`, add `"obs_schema": 9` to the manifest,
-and set `POLICY` in `app/src/bot/policy.ts` to the first 16 hex chars of its sha256.
+**Shipping a policy.** Export it with `bot/export.py --out app/public/models` (bot/train.py's export stage does
+this into `<run>/export`), and set `POLICY` in `app/src/bot/policy.ts` to the first 16 hex chars of its sha256.
+
+**Training.** `bot/RUNBOOK.md` (start, watch, stop, resume) and `bot/results/training.md` (the pipeline).
 
 **The test model.** `app/public/models/91b4bb89893c881a.*` holds random weights (`"untrained": true`). It exists for the
 runtime and parity tests only; `loadRlBrain` refuses it outside the dev server. `engine/test/rlparity.json` holds

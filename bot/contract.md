@@ -1,4 +1,4 @@
-# The env contract (schema 9)
+# The env contract (schema 10)
 
 The Node env server (`engine/dist/bot/envserver.js`, source
 `engine/src/bot/envserver.ts`) runs many copies of the real game; the Python
@@ -21,12 +21,13 @@ little-endian. The first request byte is the op.
 | `HELLO` 4 | nothing | UTF-8 JSON, below |
 | `RESET` 1 | `u16 env, u8 modeLen, mode (ASCII), u8 num, u8 delay, u8 side, u8 first, u8 partner, u8 bot, u8 shadow, u32 seed, u16 prefixLen, prefixLen x u8` | one record |
 | `STEP` 2 | `u8 repeat, N x u8 joint bits` (one per env, in env order) | N records |
+| `STEP_BOTH` 8 | as `STEP` | 2N records: per env the bot side's record, then the other side's (identical but for the `hist` fields, each side's own 16 frames of its partner). `repeat` 0 runs no frame and only reads. Self-play (bot/sampling.py SelfPlayEnv) observes both characters from one round trip |
 | `INFO` 3 | `u16 env` | `u32 jsonLen, JSON, ROWS*COLS int8 grid, ROWS*COLS u8 obstacles, 12*ROWS*COLS f32 planes` |
 | `ENCODE` 5 | `u16 env [, u8 side]` | `20*ROWS*COLS f32 grid, (STATE_FLOATS+3) f32 vec`: encode.ts's observation of the env's current state for the bot's side, or for `side`. The partner's side is exact, with its own 16-frame history of the bot (the server keeps a history for each side). Used by the parity test and by Python partners (bot/sampling.py PolicyPartner) |
 | `BRAIN` 7 | nothing | `N x u8`: per env, the three bits the bot-side server brain (the shadow, else the bot brain) decided for the last frame stepped; 0 where there is none |
 | `TRACE` 6 | `u16 env` | UTF-8 JSON `{bot, partner}`: for each server brain that is a scripted brain, its FSM `state`, the run-length `trace` of states (`[[state, frames], ...]`), its current plan `steps` and its `reaction` delay; `null` otherwise. A debug op for logs |
 
-**HELLO** JSON: `schema` (9), `engine` (ENGINE_VERSION), `state`
+**HELLO** JSON: `schema` (10), `engine` (ENGINE_VERSION), `state`
 (STATE_NAMES), `rows` 29, `cols` 39, `channels` (the 20 grid channel names),
 `staticChannels` (10), `scale`, `offset`, `angles`, `time`, `vec` (how to
 normalise the vector, below), `slots`, `fields`, `kinds`, `brains` (the server
@@ -103,7 +104,7 @@ centred on integers, y grows down; a body's cell is
 | `won` | 1 from the frame the game ends a win (the "ender" clip), 34 frames before `complete`. End episodes on this. |
 | `fire_left ... water_up` | The six bits the last frame actually ran with (after the delay), never re-read from the level's flags. |
 | `fire_bfs, water_bfs` | Each character's own-door BFS value at its current cell (1 off-grid or unreachable). Reward ingredient. |
-| `fire_blocked, water_blocked` | That character touches the other, presses toward it, and has \|vx\| < 0.5. Always 0 in this game: the characters share collision group -4 and never touch. |
+| `fire_button, water_button` | The button slot (`pusher` index) that character is pressing, -1 if none: the button reads pressed by the game's own rule (sunk more than 0.25) and the character's body has a touching contact with the button body. Several levels stack two buttons on one spot; the first in `myPushers` order is named. Schema 9 had `*_blocked` here, always 0 (the characters share collision group -4 and never touch). Reward ingredient (hogging, reward_spec.md). |
 | `lever0..11` | -1 fully off to +1 fully on, in creation order; 0 for absent slots. |
 | `lever0..11_link` | The slot that lever drives: entity slot k as k, fan slot j as 24 + j, -1 none. |
 | `pusher0..11`, `pusher0..11_link` | Buttons: 0 up to 1 at the depth the game counts as pressed; and their links. |
@@ -141,7 +142,7 @@ wind up/right/down/left (a fan that is on blows here).
   `bfs_water`.
 - `vec` float32 `424`: each STATE float as `(v + offset) / scale` (positions
   / 39 or 29, velocities / 15, spin / 5, counts / 13, sizes / 4, kind / 10,
-  links (v + 1) / 30, `timecount` / 3900 clipped at 1, the rest raw), angles
+  links (v + 1) / 30, `*_button` (v + 1) / 12, `timecount` / 3900 clipped at 1, the rest raw), angles
   wrapped to [-1, 1) as `((a + pi) mod 2pi) / pi - 1`; then
   `sin((timecount + 1) / 10)`, `cos(...)` (the fan strength phase the next
   frame meets), then `side`.
@@ -162,5 +163,5 @@ it never sees:
   each model as metadata instead, with the schema version and ENGINE_VERSION);
 - future states: no lookahead, branches or restores inside a decision.
 
-Reward ingredients in the state (`*_bfs`, `*_blocked`) are fine to see: they
+Reward ingredients in the state (`*_bfs`, `*_button`) are fine to see: they
 are functions of the current state.

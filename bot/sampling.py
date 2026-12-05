@@ -10,10 +10,13 @@ sampled. bot/evaluate.py reports `HELD_OUT` separately and never tunes on it.
 """
 from __future__ import annotations
 
+from collections import deque
+
 import gymnasium
 import numpy as np
+from gymnasium import spaces
 
-from fbwg_env import ACTIONS, F, HISTORY, HISTORY_FIELDS, LEVELS, State
+from fbwg_env import ACTIONS, COLS, F, HISTORY, HISTORY_FIELDS, LEVELS, ROWS, TIME_LIMIT, Reward, State, joint, terminated
 
 # One per mode plus one extra lever level. Representative, not the hardest: each is a mid-campaign level whose
 # mechanics also appear in several training levels, so the split measures generalisation to new layouts, not to
@@ -32,6 +35,19 @@ TRAINING_STYLES = ("partner-quick", "partner-slow", "partner-hesitant", "partner
 HELDOUT_STYLES = ("partner-heldout",)
 EVAL_ONLY = HELDOUT_STYLES + ("idle", "hold-right")
 DELAYS = (0, 1, 2)
+# brains.ts STYLES for the four training styles, in its own names (a test compares them). Frames, and the idle
+# chance per frame. HumanConstraints lays them over a policy's actions; the held-out style is not here on purpose.
+STYLE_PARAMS = {
+    "partner-quick": {"reactionFrames": [4, 5], "hesitation": 0.02, "jumpJitter": 1, "idleSpell": 0.0005,
+                      "idleLength": [10, 20]},
+    "partner-slow": {"reactionFrames": [9, 10], "hesitation": 0.05, "jumpJitter": 2, "idleSpell": 0.001,
+                     "idleLength": [15, 30]},
+    "partner-hesitant": {"reactionFrames": [5, 7], "hesitation": 0.3, "jumpJitter": 1, "idleSpell": 0.003,
+                         "idleLength": [20, 50]},
+    "partner-sloppy-jumper": {"reactionFrames": [4, 6], "hesitation": 0.03, "jumpJitter": 4, "idleSpell": 0.001,
+                              "idleLength": [10, 20]},
+}
+assert tuple(STYLE_PARAMS) == TRAINING_STYLES
 
 _HIST = np.array([F[f"hist{i}_{f}"] for i in range(HISTORY) for f in HISTORY_FIELDS])
 WHO = ("fire", "water")
@@ -95,6 +111,66 @@ class PrefixBank:
         return bytes(run[:rng.integers(len(run))]) if len(run) > 1 else b""
 
 
+class HumanConstraints:
+    """Human-like limits on one character's policy actions, one training style sampled per episode (or none, with
+    probability p_none), mirroring scripted.ts's constrained styles:
+
+    - reaction delay: `reaction` frames, drawn from the style's range. Applied by whoever owns the timing: self-play
+      passes it to the server's delay queue (exact, per frame); `queue_reaction` delays here instead, by
+      round(reaction / repeat) decisions (a Python partner, whose bits the server never delays).
+    - hesitation: when the policy changes its action, the style's chance of standing still for 6-20 frames first.
+    - jump jitter: a new Up press goes out up to jumpJitter frames late.
+    - idle spells: the style's chance per frame of standing still for idleLength frames.
+    Like scripted.ts, idling and hesitation never start or tick in the air (not grounded, or |vy| > 1).
+    """
+
+    def __init__(self, rng: np.random.Generator, repeat: int, p_none: float = 0.2, queue_reaction: bool = False):
+        self.rng, self.repeat = rng, repeat
+        self.style = None if rng.random() < p_none else TRAINING_STYLES[int(rng.integers(len(TRAINING_STYLES)))]
+        self.o = STYLE_PARAMS.get(self.style)
+        lo, hi = self.o["reactionFrames"] if self.o else (0, 0)
+        self.reaction = int(rng.integers(lo, hi + 1))
+        self.queue = deque([0] * round(self.reaction / repeat)) if queue_reaction else None
+        self.last, self.prev_up, self.hesitate, self.idle, self.jump_wait = 0, False, 0, 0, 0
+
+    @property
+    def style_id(self) -> int:
+        return TRAINING_STYLES.index(self.style) if self.style else -1
+
+    def __call__(self, action: int, s: State, side: int) -> int:
+        """The action that reaches the game for `side`, from the policy's `action` and the state it saw."""
+        if self.o is None:
+            return action
+        # ponytail: everything ticks per decision (repeat frames), so a jitter or spell rounds up to whole decisions.
+        o, f, rng, w = self.o, self.repeat, self.rng, WHO[side]
+        bits = ACTIONS[action]
+        if action != self.last and rng.random() < o["hesitation"]:
+            self.hesitate = int(rng.integers(6, 21))
+        self.last = action
+        up = bool(bits & 4)
+        if up and not self.prev_up:
+            self.jump_wait = int(rng.integers(0, o["jumpJitter"] + 1))
+        self.prev_up = up
+        if up and self.jump_wait > 0:
+            self.jump_wait -= f
+            bits &= ~4
+        if s[f"{w}_grounded"] and abs(s[f"{w}_vy"]) <= 1:
+            if self.idle > 0:
+                self.idle -= f
+                bits = 0
+            elif rng.random() < 1 - (1 - o["idleSpell"]) ** f:
+                lo, hi = o["idleLength"]
+                self.idle = int(rng.integers(lo, hi + 1))
+            if self.hesitate > 0:
+                self.hesitate -= f
+                bits = 0
+        out = ACTIONS.index(bits)
+        if self.queue is not None:
+            self.queue.append(out)
+            out = self.queue.popleft()
+        return out
+
+
 class PolicyPartner:
     """A frozen actor (state_dict path) playing the partner side in Python (server partner 0), as an FCP partner.
 
@@ -111,10 +187,11 @@ class PolicyPartner:
         self.actor.eval()
         self.greedy, self.path = greedy, path
         self.gen = torch.Generator().manual_seed(seed)
+        self.constraints: HumanConstraints | None = None
 
-    def start(self, env) -> None:
-        """Call after env.reset."""
-        self.env = env
+    def start(self, env, constraints: HumanConstraints | None = None) -> None:
+        """Call after env.reset; `constraints` (FCP: a sampled human style, its reaction queued here) or none."""
+        self.env, self.constraints = env, constraints
 
     def observation(self) -> dict[str, np.ndarray]:
         return self.env.client.encode_ts(0, 1 - self.env.side)
@@ -124,8 +201,10 @@ class PolicyPartner:
         with self.torch.no_grad():
             logits = self.actor(self.torch.as_tensor(o["grid"][None]), self.torch.as_tensor(o["vec"][None]))
         if self.greedy:
-            return int(logits.argmax(1)[0])
-        return int(self.torch.multinomial(logits.softmax(1), 1, generator=self.gen)[0, 0])
+            a = int(logits.argmax(1)[0])
+        else:
+            a = int(self.torch.multinomial(logits.softmax(1), 1, generator=self.gen)[0, 0])
+        return self.constraints(a, self.env.state, 1 - self.env.side) if self.constraints else a
 
 
 class Curriculum(gymnasium.Wrapper):
@@ -133,16 +212,27 @@ class Curriculum(gymnasium.Wrapper):
 
     pool: [(server brain name or actor path, weight)]; level_set: see `levels`. `info["won"]` is added to each
     step so the trainer can log completion.
+    scripted_levels: if given ('adventure-1,speed-2'), a server-brain partner is only drawn with one of these levels
+    (FCP: the scripted styles only where the scripted bot finishes); checkpoint partners play any level.
+    p_unconstrained: a checkpoint partner plays without human constraints this often; otherwise a training style's.
     """
 
     def __init__(self, env, pool: list[tuple[str, float]] | str = ",".join(TRAINING_STYLES),
                  level_set: str = "train", p_prefix: float = 0.0, prefix_bank: str | None = None,
-                 delays: tuple[int, ...] = DELAYS, seed: int | None = None):
+                 delays: tuple[int, ...] = DELAYS, seed: int | None = None, scripted_levels: str | None = None,
+                 p_unconstrained: float = 0.2):
         super().__init__(env)
         self.pool = parse_pool(pool) if isinstance(pool, str) else list(pool)
         self.levels = levels(level_set)
         if level_set == "train" and set(self.levels) & set(HELD_OUT):
             raise AssertionError("a held-out level is in the training set")
+        self.scripted_levels = None
+        if scripted_levels is not None:
+            self.scripted_levels = tuple(lv for lv in self.levels if lv in levels(scripted_levels)) \
+                if scripted_levels else ()
+            if not self.scripted_levels:  # no level where the scripted bot works: checkpoint partners only
+                self.pool = [p for p in self.pool if p[0].endswith(".pt")]
+        self.p_unconstrained = p_unconstrained
         w = np.array([p[1] for p in self.pool], np.float64)
         self.weights = w / w.sum()
         self.p_prefix, self.delays = p_prefix, tuple(delays)
@@ -161,9 +251,11 @@ class Curriculum(gymnasium.Wrapper):
         return name
 
     def sample(self) -> dict:
-        mode, num = self.levels[self.rng.integers(len(self.levels))]
+        name = self.pool[self.rng.choice(len(self.pool), p=self.weights)][0]
+        lvls = self.scripted_levels if self.scripted_levels is not None and not name.endswith(".pt") else self.levels
+        mode, num = lvls[self.rng.integers(len(lvls))]
         side = int(self.rng.integers(2))
-        partner = self.partner_for(self.pool[self.rng.choice(len(self.pool), p=self.weights)][0])
+        partner = self.partner_for(name)
         prefix = b""
         if self.bank is not None and self.rng.random() < self.p_prefix:
             prefix = self.bank.sample(self.rng, mode, num, side)
@@ -177,7 +269,8 @@ class Curriculum(gymnasium.Wrapper):
         obs, info = self.env.reset(seed=seed, options=o)
         self.policy = o.get("partner") if isinstance(o.get("partner"), PolicyPartner) else None
         if self.policy is not None:
-            self.policy.start(self.env.unwrapped)
+            env = self.env.unwrapped
+            self.policy.start(env, HumanConstraints(self.rng, env.repeat, self.p_unconstrained, queue_reaction=True))
         info["level"] = f"{o.get('mode')}-{o.get('num')}"
         return obs, info
 
@@ -251,6 +344,113 @@ def completion(cfgs: list[dict], actor_path: str | None, repeat: int, space, wor
     from multiprocessing import Pool
     with Pool(min(workers, len(cfgs))) as pool:
         return pool.map(_play, [(c, actor_path, repeat, space) for c in cfgs], chunksize=1)
+
+
+class SelfPlayEnv(gymnasium.Env):
+    """Stage 0: one policy plays both characters. Each step takes both actions (index 0 Fireboy, 1 Watergirl) and
+    returns both sides' observations, stacked on a leading axis of 2, each exactly what that side would see
+    (encode.ts, with its own partner history; one STEP_BOTH round trip). The scalar reward is the mean of the two;
+    the per-character rewards (fbwg_env.Reward, shaping on: team terms shared) are info["rewards"].
+
+    Every reset samples a level from `level_set`, which character is constrained (50/50), and its HumanConstraints
+    (a training style, or none with p_unconstrained). The server's delay queue holds that character's bits for
+    a delay of 0-2 frames plus the style's reaction; the other character is never delayed. An episode's end puts
+    won, dead_fire, dead_water, level (index in LEVELS), constrained, style and frames in info.
+    """
+
+    metadata = {"render_modes": []}
+
+    def __init__(self, level_set: str = "train", action_repeat: int = 3, time_limit: int = TIME_LIMIT,
+                 shaping: bool = True, gamma: float = 0.99, p_unconstrained: float = 0.2,
+                 delays: tuple[int, ...] = DELAYS, seed: int | None = None, cache: int = 4,
+                 shaping_scale: float = 1.0, shaping_progress: bool = False):
+        from fbwg_env import EnvClient
+        self.shaping_scale, self.shaping_progress = shaping_scale, shaping_progress
+        self.levels = levels(level_set)
+        if level_set == "train" and set(self.levels) & set(HELD_OUT):
+            raise AssertionError("a held-out level is in the training set")
+        self.client = EnvClient(1, cache=cache)
+        self.repeat, self.time_limit, self.shaping, self.gamma = action_repeat, time_limit, shaping, gamma
+        self.p_unconstrained, self.delays = p_unconstrained, tuple(delays)
+        self.rng = np.random.default_rng(seed)
+        self._infos: dict = {}
+        c, v = len(self.client.channels), self.client.vec_floats
+        self.observation_space = spaces.Dict({"grid": spaces.Box(0.0, 1.0, (2, c, ROWS, COLS), np.float32),
+                                              "vec": spaces.Box(-np.inf, np.inf, (2, v), np.float32)})
+        self.action_space = spaces.MultiDiscrete([len(ACTIONS), len(ACTIONS)])
+
+    def _obs(self) -> dict[str, np.ndarray]:
+        o = [self.client.observe(self.level, self.states[i], i) for i in (0, 1)]
+        return {"grid": np.stack([x["grid"] for x in o]), "vec": np.stack([x["vec"] for x in o])}
+
+    def _read(self, both) -> list[State]:
+        a, b = both  # the server's bot side is the constrained character
+        return [a, b] if self.k == 0 else [b, a]
+
+    def reset(self, *, seed: int | None = None, options: dict | None = None):
+        """options (eval): level (mode, num), constrained (0/1), p_unconstrained, delay."""
+        super().reset(seed=seed)
+        if seed is not None:
+            self.rng = np.random.default_rng(seed)
+        o = options or {}
+        mode, num = o.get("level") or self.levels[self.rng.integers(len(self.levels))]
+        self.k = int(o.get("constrained", self.rng.integers(2)))
+        self.constraints = HumanConstraints(self.rng, self.repeat, o.get("p_unconstrained", self.p_unconstrained))
+        delay = int(o.get("delay", self.rng.choice(self.delays))) + self.constraints.reaction
+        self.client.reset(0, mode, int(num), delay, side=self.k, seed=int(self.rng.integers(2**31)))
+        (both,) = self.client.step_both([0], 0)
+        self.states = self._read(both)
+        key = f"{mode}-{num}"
+        if key not in self._infos:
+            self._infos[key] = self.client.info(0)
+        self.level, self.level_id = self._infos[key], LEVELS.index((mode, int(num)))
+        self.rewards = [Reward(i, self.shaping, self.gamma, self.shaping_scale, self.shaping_progress) for i in (0, 1)]
+        self.base = [Reward(i) for i in (0, 1)]  # unshaped: the progress metric episodes.csv logs
+        for i in (0, 1):
+            self.rewards[i].reset(self.states[i])
+            self.base[i].reset(self.states[i])
+        self.base_return = np.zeros(2)
+        # The actor trains on a slot only where its executed actions are its own samples: not the constrained
+        # slot while a human style rewrites them (its delay alone keeps them its own).
+        self.mask = np.ones(2, np.float32)
+        if self.constraints.style is not None:
+            self.mask[self.k] = 0.0
+        self.frames = 0
+        self.start_bfs = np.array([self.states[0]["fire_bfs"], self.states[0]["water_bfs"]])
+        self.best_bfs = self.start_bfs.copy()
+        return self._obs(), {}
+
+    def step(self, action):
+        a = [int(action[0]), int(action[1])]
+        a[self.k] = self.constraints(a[self.k], self.states[self.k], self.k)
+        prev = self.states
+        (both,) = self.client.step_both([joint(0, ACTIONS[a[0]]) | joint(1, ACTIONS[a[1]])], self.repeat)
+        self.states = self._read(both)
+        self.frames += self.repeat
+        s = self.states[0]
+        term = terminated(s)
+        trunc = not term and self.frames >= self.time_limit
+        r = np.array([self.rewards[i](prev[i], self.states[i], self.repeat, trunc) for i in (0, 1)])
+        self.base_return += [self.base[i](prev[i], self.states[i], self.repeat, trunc) for i in (0, 1)]
+        info = {"rewards": r, "mask": self.mask.copy()}
+        self.best_bfs = np.minimum(self.best_bfs, [s["fire_bfs"], s["water_bfs"]])
+        if term or trunc:
+            # progress_*: how much nearer its door (in BFS units, 1 = the level's longest path) each got at best.
+            progress = self.start_bfs - self.best_bfs
+            info.update(won=float(s["won"]), dead_fire=float(s["dead_fire"]), dead_water=float(s["dead_water"]),
+                        level=self.level_id, constrained=self.k, style=self.constraints.style_id,
+                        frames=self.frames, progress_fire=float(progress[0]), progress_water=float(progress[1]),
+                        doors=float(s["finish1"] > 0) + float(s["finish2"] > 0),
+                        base_fire=float(self.base_return[0]), base_water=float(self.base_return[1]))
+        return self._obs(), float(r.mean()), term, trunc, info
+
+    def close(self) -> None:
+        self.client.close()
+
+
+def make_selfplay_env(kwargs: dict):
+    """The env bot/selfplay.py vectorises (module-level, picklable for AsyncVectorEnv)."""
+    return SelfPlayEnv(**kwargs)
 
 
 def make_env(env_kwargs: dict, curriculum: dict | None = None):

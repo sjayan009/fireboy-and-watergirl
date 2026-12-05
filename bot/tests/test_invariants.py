@@ -96,11 +96,15 @@ def test_python_observation_equals_encode_ts(clients):
         side = rng.randrange(2)
         c.reset(0, mode, num, side=side, first=rng.randrange(64))
         info = c.info(0)
-        for _ in range(25):
-            st = c.step([rng.randrange(64)], rng.randint(1, 4))[0]
-            mine, ts = c.observe(info, st, side), c.encode_ts(0)
-            assert np.array_equal(mine["grid"], ts["grid"]), (mode, num)
-            assert np.array_equal(mine["vec"], ts["vec"]), (mode, num, np.nonzero(mine["vec"] != ts["vec"]))
+        for i in range(25):
+            if i % 2:  # STEP_BOTH: both sides' records, each equal to encode.ts for that side
+                pairs = zip((side, 1 - side), c.step_both([rng.randrange(64)], rng.randint(0, 4))[0])
+            else:
+                pairs = [(side, c.step([rng.randrange(64)], rng.randint(1, 4))[0])]
+            for sd, st in pairs:
+                mine, ts = c.observe(info, st, sd), c.encode_ts(0, sd)
+                assert np.array_equal(mine["grid"], ts["grid"]), (mode, num)
+                assert np.array_equal(mine["vec"], ts["vec"]), (mode, num, np.nonzero(mine["vec"] != ts["vec"]))
 
 
 def test_delay_is_exact_and_reset_clears_it(clients):

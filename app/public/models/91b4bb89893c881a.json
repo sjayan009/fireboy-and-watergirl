@@ -24,7 +24,7 @@
     2
   ],
   "engine_version": "temple-ff69815ea9e5ebd50755b592d32e93b7",
-  "obs_schema": 9,
+  "obs_schema": 10,
   "untrained": true,
   "note": "UNTRAINED random weights, for runtime tests only. Never ship as the policy."
 }
