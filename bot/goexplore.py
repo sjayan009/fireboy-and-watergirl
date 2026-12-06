@@ -91,7 +91,7 @@ def frames_of(decisions: bytes, repeat: int) -> bytes:
     return np.repeat(np.frombuffer(decisions, np.uint8), repeat).tobytes()
 
 
-_LEVER_BYTES = slice(2 * len(_POS), 2 * (len(_POS) + LEVER_SLOTS))  # cell_key's rounded levers
+_LEVER_BYTES = slice(2 * len(_POS), 2 * (len(_POS) + LEVER_SLOTS + PUSHER_SLOTS))  # cell_key: levers, buttons down
 
 
 def lever_config(key: bytes) -> bytes:
@@ -660,7 +660,7 @@ def make_parser():
     p.add_argument("--mech-weight", type=float, default=0.0,
                    help="progress for nearing a lever still at its start (stuck levels; 0 = off)")
     p.add_argument("--stratify", action=argparse.BooleanOptionalAction, default=False,
-                   help="judge progress within each lever configuration (stuck levels)")
+                   help="judge progress within each lever-and-button configuration (stuck levels)")
     p.add_argument("--routes", type=int, default=10, help="routes.npz keeps up to this many wins with different paths")
     p.add_argument("--route-distance", type=float, default=0.25,
                    help="minimum Jaccard distance between kept routes' 4-tile footprints")

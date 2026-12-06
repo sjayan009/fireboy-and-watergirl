@@ -172,7 +172,7 @@ def test_stratified_selection_explores_a_new_lever_configuration():
     """--stratify: one cell in a lever configuration never seen before outweighs the old configuration's best,
     though its progress is far lower; restore_cfg rebuilds configurations for an archive saved without them."""
     def key(lever0):
-        k = np.zeros(4 + goexplore.LEVER_SLOTS, np.int16)
+        k = np.zeros(4 + goexplore.LEVER_SLOTS + goexplore.PUSHER_SLOTS, np.int16)
         k[4] = lever0
         return k.tobytes() + bytes([len(arch.prefix) % 256, len(arch.prefix) // 256])
     arch = goexplore.Archive()
