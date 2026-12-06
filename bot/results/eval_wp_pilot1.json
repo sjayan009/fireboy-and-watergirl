@@ -1,0 +1,1396 @@
+{
+ "actor": "C:\\Users\\jayan\\GeorgiaTech\\Research\\fireboy-and-watergirl\\.claude\\worktrees\\ai-rl-bot-nav\\bot\\runs\\wp_pilot1\\stage0\\seed1\\actor_100.pt",
+ "demos": "C:\\Users\\jayan\\GeorgiaTech\\Research\\fireboy-and-watergirl\\.claude\\worktrees\\ai-rl-bot-nav\\bot\\runs\\wp_pilot1\\goexplore",
+ "seeds": 4,
+ "wall_s": 3927.8,
+ "rows": [
+  {
+   "level": "adventure-1",
+   "group": "self",
+   "start": 0.9,
+   "wins": 4,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "partner-quick",
+   "start": 0.9,
+   "wins": 2,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "partner-slow",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "partner-hesitant",
+   "start": 0.9,
+   "wins": 1,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "partner-sloppy-jumper",
+   "start": 0.9,
+   "wins": 2,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "partner-heldout",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "delay2",
+   "start": 0.9,
+   "wins": 2,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "delay4",
+   "start": 0.9,
+   "wins": 4,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "delay6",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "self",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "partner-quick",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "partner-slow",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "partner-hesitant",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "partner-sloppy-jumper",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "partner-heldout",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "delay2",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "delay4",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "delay6",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "self",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "partner-quick",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "partner-slow",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "partner-hesitant",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "partner-sloppy-jumper",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "partner-heldout",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "delay2",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "delay4",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-1",
+   "group": "delay6",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "self",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "partner-quick",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "partner-slow",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "partner-hesitant",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "partner-sloppy-jumper",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "partner-heldout",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "delay2",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "delay4",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "delay6",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "self",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "partner-quick",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "partner-slow",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "partner-hesitant",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "partner-sloppy-jumper",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "partner-heldout",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "delay2",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "delay4",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "delay6",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "self",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "partner-quick",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "partner-slow",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "partner-hesitant",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "partner-sloppy-jumper",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "partner-heldout",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "delay2",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "delay4",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-2",
+   "group": "delay6",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "self",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "partner-quick",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "partner-slow",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "partner-hesitant",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "partner-sloppy-jumper",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "partner-heldout",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "delay2",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "delay4",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "delay6",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "self",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "partner-quick",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "partner-slow",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "partner-hesitant",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "partner-sloppy-jumper",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "partner-heldout",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "delay2",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "delay4",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "delay6",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "self",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "partner-quick",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "partner-slow",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "partner-hesitant",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "partner-sloppy-jumper",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "partner-heldout",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "delay2",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "delay4",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-3",
+   "group": "delay6",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "self",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "partner-quick",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "partner-slow",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "partner-hesitant",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "partner-sloppy-jumper",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "partner-heldout",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "delay2",
+   "start": 0.9,
+   "wins": 2,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "delay4",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "delay6",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "self",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "partner-quick",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "partner-slow",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "partner-hesitant",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "partner-sloppy-jumper",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "partner-heldout",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "delay2",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "delay4",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "delay6",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "self",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "partner-quick",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "partner-slow",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "partner-hesitant",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "partner-sloppy-jumper",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "partner-heldout",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "delay2",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "delay4",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-6",
+   "group": "delay6",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "self",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "partner-quick",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "partner-slow",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "partner-hesitant",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "partner-sloppy-jumper",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "partner-heldout",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "delay2",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "delay4",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "delay6",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "self",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "partner-quick",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "partner-slow",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "partner-hesitant",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "partner-sloppy-jumper",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "partner-heldout",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "delay2",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "delay4",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "delay6",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "self",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "partner-quick",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "partner-slow",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "partner-hesitant",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "partner-sloppy-jumper",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "partner-heldout",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "delay2",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "delay4",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-7",
+   "group": "delay6",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "self",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "partner-quick",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "partner-slow",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "partner-hesitant",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "partner-sloppy-jumper",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "partner-heldout",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "delay2",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "delay4",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "delay6",
+   "start": 0.9,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "self",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "partner-quick",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "partner-slow",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "partner-hesitant",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "partner-sloppy-jumper",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "partner-heldout",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "delay2",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "delay4",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "delay6",
+   "start": 0.5,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "self",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "partner-quick",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "partner-slow",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "partner-hesitant",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "partner-sloppy-jumper",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "partner-heldout",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "delay2",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "delay4",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  },
+  {
+   "level": "adventure-9",
+   "group": "delay6",
+   "start": 0.0,
+   "wins": 0,
+   "episodes": 4
+  }
+ ],
+ "summary": {
+  "adventure-1": {
+   "0.9": {
+    "self": 1.0,
+    "partner-quick": 0.5,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.25,
+    "partner-sloppy-jumper": 0.5,
+    "partner-heldout": 0.0,
+    "delay2": 0.5,
+    "delay4": 1.0,
+    "delay6": 0.0,
+    "mean": 0.4166666666666667
+   },
+   "0.5": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "0.0": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "spawn_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "adventure-2": {
+   "0.9": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "0.5": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "0.0": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "spawn_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "adventure-3": {
+   "0.9": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "0.5": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "0.0": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "spawn_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "adventure-6": {
+   "0.9": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.5,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.05555555555555555
+   },
+   "0.5": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "0.0": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "spawn_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "adventure-7": {
+   "0.9": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "0.5": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "0.0": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "spawn_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "adventure-9": {
+   "0.9": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "0.5": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "0.0": {
+    "self": 0.0,
+    "partner-quick": 0.0,
+    "partner-slow": 0.0,
+    "partner-hesitant": 0.0,
+    "partner-sloppy-jumper": 0.0,
+    "partner-heldout": 0.0,
+    "delay2": 0.0,
+    "delay4": 0.0,
+    "delay6": 0.0,
+    "mean": 0.0
+   },
+   "spawn_ci95": [
+    0.0,
+    0.0
+   ]
+  }
+ }
+}
