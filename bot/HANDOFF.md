@@ -7,7 +7,85 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
-## UPDATE 10:30 Dec 6 (day) — newest; read this first
+## UPDATE ~18:00 Dec 6 — session ending (usage); newest; read this first
+- RUNNING DETACHED (WMI, survives the session): ai-rl-bot-nav `bot/plan_all.py --levels all --procs 8 --seconds 900
+  --gems-seconds 300`, then navviz.js and a copy of mapviz.html into this worktree. Log:
+  ai-rl-bot-nav/bot/results/macrosearch/batch.log; results: bot/results/macrosearch/<level>.json (+ .gems.json),
+  summary.md (won / frames / moves / gems / refuted map moves / old-search referee). Wins are copied to
+  ai-rl-bot/bot/runs/planner/goexplore/<level>/demo.json. ~1.5-2 h from 17:55.
+- Planner state (ai-rl-bot-nav, all committed: b0b5c15, 885b276): joint moves; guide = jointPlan steps, each
+  character to its own next step; self-correcting guide (CEGAR): a "go" step with no new best distance for 400
+  expansions is refuted in the arrangement the plan assumed (incl. buttons the other holds), jointPlan re-plans
+  without it, search restarts (up to 3); novelty boost for new lever/button/loose-body combinations; gems goal
+  seeded from the win (keeps the better route); replay counts gems.
+- Known results before the batch: adventure 1 won (38 moves, 1498 frames, 7/8 gems), 4 won (769 frames; rank B
+  in the real game; the old search never won it), 6 won (1291 frames, 11/14 gems). Adventure 3: two correct
+  refutations (lever needs more than the start / button 0), then no plan: the pulley shaft (weight) is what the
+  abstract planner can't express; loose-body novelty is in the batch's build to help.
+- NEXT (in order): read summary.md; show the owner (dev server "app-demo", viewer at
+  http://localhost:5174/@fs/<ai-rl-bot path>/bot/results/viz/mapviz.html, demos __fbwgDemo(level, "planner"));
+  stop the dev server afterwards (owner's rule: only for findings or errors). Then: gems pass needs longer budgets
+  or a better gem guide (adv 6: no gain in 7 min); pulley/weight in the planner; Phase 3 (subgoals from planner
+  routes via waypoints.py, schema 12 goal-conditioned controller); Phase 1 async stepping (7.8k agent-steps/s now).
+
+## UPDATE ~15:30 Dec 6 — engine-state planner
+- search32 + rerun32 + route_watch STOPPED on the owner's word (14:00). Its 14 wins (adv 1,2,3,6,7,9,11,12,14;
+  puzzle 1,2,5,6,7) stay as REFEREES only (map checks, yardstick, fallback starts); nothing trains on them.
+- Phase 1 re-bench with the CPU free: 14 procs x 112 envs = 7.8k agent-steps/s (2.7k single-process); scaling
+  flattens (lockstep stalls + per-step pipe traffic): async stepping is the next speed lever.
+- NEW macrosearch.ts (nav worktree): a planner over real engine states. Moves = one character's key pattern
+  (walks, 65 jump patterns per side, waits) or joint pairs (each side's 3 best singles), run in the engine from a
+  snapshot; cells = both places + levers + buttons + every moving body (half tiles) + guide progress k (+ gem mask
+  in goal "gems"). Guide = navplan jointPlan steps; each character heads for its own next step, doors via navdist's
+  door field; door counts only on its sensor (finish flag), win needs both doors open (~21 frames).
+  Results: adventure 6 won (29 moves, 1291 frames, faster than the old 1332); adventure 1 won (46 moves, 1777);
+  adventure 4 won (769 frames, 101 s) — the old search never won adventure 4.
+- bot/plan_all.py runs it over levels (8 at once, FBWG_MS_SNAPS=1000), writes bot/results/macrosearch/summary.md,
+  and copies wins to <ai-rl-bot>/bot/runs/planner/goexplore/<level>/demo.json (dev demo viewer:
+  __fbwgDemo(level, "planner") on #/play with the app-demo dev server). RUNNING over all 32 levels (~1 h).
+- Goal "gems" (win first, improve after; owner decision): built in macrosearch.ts source, NOT yet in dist (the batch
+  uses dist; rebuild after it ends). Rank facts from game.ts Recuent: +1 under par (TimeTable by map node), +1 all
+  red+blue diamonds; C/B/A; single-green-diamond levels A or F. Bot-assisted games save no rank anyway.
+- Map viewer: bot/results/viz/mapviz.html (navviz.ts + mapviz.html template; copy in the ai-rl-bot worktree so the
+  browser pane can open it via the dev server's /@fs/ path). Pool-edge scan (poolscan.ts): winning routes never
+  overlap a deadly liquid; a death shows up at 0.09 tiles past the surface.
+- Owner asked: stop the app-demo dev server unless showing significant findings or errors.
+
+## UPDATE ~12:00 Dec 6 — REBUILD PLAN APPROVED
+- Plan: C:\Users\jayan\.claude\plans\i-want-you-to-inherited-sloth-of-f283dbd0-be5e-4e5b-a037-ceee5fd3e49e.md
+  (Phases 0-8: fast exact env, engine-checked map + self-correcting planner, goal-conditioned bot, human data,
+  GPU spike, plan-guided search, eval, cleanup). Owner decisions: stop training, keep search32; CPU pipeline
+  first then a 1-week JAX spike; build planner+controller AND pure policy, eval picks; human data = two-player
+  recordings within ~2 weeks.
+- Phase 0 done: seg_pilot1 stopped at 5.3M steps (segment success flat 4-11% from 1M on; spawn 0%); day_chain.py
+  was already gone, so seg_aux_pilot never ran. Baselines kept: eval_wp_pilot1.md, seg_pilot1 progress.csv.
+  navplan.ts ball rule committed (0afd09f). search32 + rerun32 still running: do not touch ai-rl-bot's dist or
+  bot/*.py while they live.
+- Work happens in ai-rl-bot-nav; its engine/dist is free to rebuild now (no pilot uses it).
+- Phase 1 findings (profiled): IPC is cheap (0.08-0.14 ms a round trip); a server step is 0.05-0.56 ms. The losses
+  were (a) navdist fields rebuilt per process: 460 ms a level build, again mid-episode at each new arrangement,
+  stalling lockstep envs (pilot mean rollout 703/s vs median 1332/s); (b) one Python process stepping every env.
+  Rollout was 88% of a pilot's wall time, the PPO update 11%.
+- Phase 1 committed (66b54ad, ai-rl-bot-nav): navstore.ts file store for fields (bot/cache/nav, keyed by a hash of
+  the map code + ENGINE_VERSION; bit-identical, test_navstore.py), SelfPlayEnv compact=True + selfplay --compact
+  (grids built on the GPU from per-level planes: selfplay.Compact, test_procvec.py), procvec.ProcVecEnv +
+  selfplay --env-procs (worker processes; refuses the shared curricula, Phase 3 must share curriculum stats
+  across processes). Bench with search32 holding ~11.6 cores: 1.6k -> 4.7k agent-steps/s (8 procs x 64 envs).
+  Re-bench after search32 ends (expected ~20-25k).
+- Phase 2 started: engine/src/bot/navcompile.ts (uncommitted) runs 132 key patterns from every standing place in
+  the real engine (teleport + 4 settle frames). Adventure 1 first run: 175/188 places placed; navdist claims
+  3716 one-move edges for Fireboy, the engine makes 1488 (60% of the map's moves not reproduced, 0.4% engine
+  moves missing from the map). Many are landing-column granularity, so compareRegions (reachability closure,
+  and "door promised but no engine way") was added; runs for adventure 1, 3, 6 in bot/results/navcompile/.
+- navcompile committed (17bf464). Regional results, first arrangement: adventure 1 16.7% of the map's reachable set
+  not reached by engine moves; door promised from 32 places the engine can't, ALL through one box-top place
+  (6,8) (navdist's "box may be here" top; the real route has Watergirl push the box there first). Adventure 3:
+  only 94/206 places placeable, the rest are box/pulley tops in poses they are not in. Adventure 6: 0.9% / 12.9%,
+  the disputes are one-column walks near x 31-36 row 17 (fan level: wind strength suspected, not yet checked).
+  => Next (Phase 2 part 2): boxes, balls and pulleys become STATE in the map (where they are, engine-simulated
+  pushes and settles) instead of everywhere-at-once optimism; check the adventure 6 wind walks.
+
+## UPDATE 10:30 Dec 6 (day)
 - Overnight result: wp_pilot1 (waypoint reward + jump-aware distances, backward curriculum) stalled near the doors
   (mean start 0.925, spawn 0%; eval bot/results/eval_wp_pilot1.md). wp_pilot2 stopped at ~60% on the owner's word.
 - Diagnosis (pilot 1 episodes.csv + replays): the frontier stops at the first hard movement skill. Adventure 1: a
