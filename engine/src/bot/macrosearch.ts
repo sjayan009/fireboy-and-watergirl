@@ -26,6 +26,7 @@ import { Snapshot } from "../net/snapshot.js";
 import type { Ported } from "../ported.js";
 import { type Built, buildLevel, firstFrame, frame } from "./frame.js";
 import { landing } from "./navdist.js";
+import { type JointStep, type Place, jointPlan, places } from "./navplan.js";
 import { useFileStore } from "./navstore.js";
 import { ENTITY_SLOTS, KIND, LEVER_SLOTS, PUSHER_SLOTS, PartnerHistory, STATE_FLOATS, STATE_NAMES, readState } from "./state.js";
 
@@ -34,6 +35,8 @@ const SETTLE = 12;
 /** Priority = G x frames so far + door distance: greedy toward the doors, a little cost so it prefers short routes. */
 const G = Number(process.env.FBWG_MS_G ?? 0.25);
 const SNAP_CAP = 1500;
+/** Per character, how many of its best single moves are paired into joint moves. */
+const JOINT_K = 3;
 const IDX = Object.fromEntries(STATE_NAMES.map((n, i) => [n, i]));
 const WHO = ["fire", "water"] as const;
 const MOVING = new Set<number>([KIND.slide, KIND.rot, KIND.hanging, KIND.pulley, KIND.seesaw, KIND.box, KIND.ball]);
@@ -61,7 +64,8 @@ const bits = (who: 0 | 1, h: number, up: boolean): number => {
   return who ? b << 3 : b;
 };
 
-interface State { id: number; parent: number; keys: Uint8Array; frames: number; cell: string; f: number; at: [number, number] }
+/** k: how many steps of the guiding joint plan this state has done (see search). */
+interface State { id: number; parent: number; keys: Uint8Array; frames: number; cell: string; f: number; at: [number, number]; k: number }
 
 class Heap {
   private a: State[] = [];
@@ -119,8 +123,36 @@ export function search(b: Built, seconds: number, log = (_: string): void => {})
   // A door counts only while its character touches the door's sensor (finish flag 1); navdist's door places
   // include the cells beside it. Standing off the sensor costs DOOR_OFF more, so the search steps onto it.
   const DOOR_OFF = 60;
-  const heuristic = (s: Float32Array): number => {
+  // The guide: navplan.ts's joint plan from the spawn (who goes where, flips which lever, brings a box onto which
+  // button), built on navdist's optimistic map. A state's progress k counts the plan's steps done, in order; the
+  // heuristic is the steps left x STEP_W plus the frames from the next step's character to that step's place,
+  // then the door distances once the plan is done. Without it, a level whose doors are shut at the start (lever
+  // off) scores every state the same, and the search goes blind (adventure 1: 2475 expansions, no win).
+  const STEP_W = 300;
+  const p1 = lv.pers1.GetPosition(), p2 = lv.pers2.GetPosition();
+  const plan: JointStep[] = jointPlan(lv, nav, [[p1.x, p1.y], [p2.x, p2.y]]) ?? [];
+  const byName = new Map<string, Place>(places(lv, nav).ps.map((q) => [q.name, q]));
+  // The lever value each flip leaves (the plan's own count of flips per lever).
+  const flipTo: number[] = [];
+  { const l: Record<number, number> = {}; plan.forEach((st, i) => { const q = byName.get(st.place)!; if (st.act === "flip") { l[q.lever!] = 1 - (l[q.lever!] ?? 0); flipTo[i] = l[q.lever!]; } }); }
+  log(`guide: ${plan.length ? plan.map((x) => `${WHO[x.who]} ${x.act} ${x.place}`).join(", ") : "none (no joint plan)"}`);
+  const done = (i: number, s: Float32Array): boolean => {
+    const st = plan[i], q = byName.get(st.place)!;
+    if (st.act === "flip") return Math.round(s[IDX[`lever${q.lever}`]]) === flipTo[i];
+    if (st.act === "box") return s[IDX[`pusher${q.button}`]] >= 0.5;
+    const p = bodies[st.who].GetPosition();
+    return Math.abs(p.x - q.x) < 1.3 && Math.abs(p.y - q.y) < 1.6;
+  };
+  const progress = (k: number, s: Float32Array): number => { while (k < plan.length && done(k, s)) k++; return k; };
+  const heuristic = (s: Float32Array, k = plan.length): number => {
     const a = `${nav.arrangement(lv)}|0`;
+    if (k < plan.length) {
+      const st = plan[k], q = byName.get(st.place)!;
+      const [tx, ty] = st.act === "box" && q.from?.length ? q.from[0] : [q.x, q.y];
+      const p = bodies[st.who].GetPosition();
+      const d = nav.framesTo(st.who, a, p.x, p.y, tx, ty);
+      return (plan.length - k) * STEP_W + (Number.isFinite(d) ? d : 8 * (Math.abs(p.x - tx) + Math.abs(p.y - ty)) + 200);
+    }
     let h = 0;
     for (const who of [0, 1] as const) {
       if (s[IDX[`finish${who + 1}`]] === 1) continue;
@@ -152,7 +184,9 @@ export function search(b: Built, seconds: number, log = (_: string): void => {})
 
   const t0 = performance.now();
   const s0 = read();
-  const root: State = { id: 0, parent: -1, keys: new Uint8Array(0), frames: 0, cell: cellOf(s0), f: 0, at: [place(0)[0], place(1)[0]] };
+  const k0 = progress(0, s0);
+  const root: State = { id: 0, parent: -1, keys: new Uint8Array(0), frames: 0, cell: `${k0}|${cellOf(s0)}`, f: 0,
+    at: [place(0)[0], place(1)[0]], k: k0 };
   states.push(root);
   keep(0);
   const seen = new Map<string, number>([[root.cell, 0]]);
@@ -165,62 +199,91 @@ export function search(b: Built, seconds: number, log = (_: string): void => {})
     for (let k = id; k > 0; k = states[k].parent) chain.unshift(states[k]);
     return { route: chain.flatMap((s) => [...s.keys]), moves: chain.map((s) => (s as State & { move?: string }).move ?? "") };
   };
+  /** From the live state: each character's move (null: idle) at once, until both finish (a jump lands, a walk
+   * runs its length), then idle until both stand still. The keys and final state, or null if anyone died. */
+  const simulate = (mvs: [Move | null, Move | null]): { keys: number[]; s: Float32Array } | null => {
+    const keys: number[] = [];
+    const done = [mvs[0] === null, mvs[1] === null], air = [false, false];
+    for (let t = 0; !(done[0] && done[1]); t++) {
+      let kb = 0;
+      for (const w of [0, 1] as const) {
+        const mv = mvs[w];
+        if (!mv || done[w]) continue;
+        if (t >= mv.len) { done[w] = true; continue; }
+        kb |= bits(w, mv.h(t), mv.up(t));
+      }
+      if (done[0] && done[1]) break;
+      frame(lv, kb);
+      keys.push(kb);
+      const s = read();
+      if (s[IDX.won]) return { keys, s };
+      if (s[IDX.dead_fire] || s[IDX.dead_water]) return null;
+      for (const w of [0, 1] as const) {
+        if (!mvs[w] || done[w]) continue;
+        if (!(s[IDX[`${WHO[w]}_grounded`]] > 0)) air[w] = true;
+        else if (mvs[w]!.jump && air[w]) done[w] = true;
+      }
+    }
+    for (let t = 0; t < SETTLE; t++) {
+      const s = read();
+      if (s[IDX.won]) return { keys, s };
+      if (s[IDX.dead_fire] || s[IDX.dead_water]) return null;
+      if ([0, 1].every((w) => s[IDX[`${WHO[w]}_grounded`]] > 0 && Math.abs(s[IDX[`${WHO[w]}_vx`]]) < 0.1)) break;
+      frame(lv, 0);
+      keys.push(0);
+    }
+    const s = read();
+    return s[IDX.dead_fire] || s[IDX.dead_water] ? null : { keys, s: s.slice() };
+  };
+  /** A new state from `cur` (unless its cell was seen); returns the result if it wins. A win is checked before the
+   * seen test: a wait that opens the doors ends in a cell like the one it started from. */
+  const add = (cur: State, r: { keys: number[]; s: Float32Array }, move: string): Found | null => {
+    const k = progress(cur.k, r.s);
+    const cell = r.s[IDX.won] ? `won|${states.length}` : `${k}|${cellOf(r.s)}`;
+    if (seen.has(cell)) return null;
+    const h = heuristic(r.s, k);
+    const frames = cur.frames + r.keys.length;
+    const node: State & { move?: string } = { id: states.length, parent: cur.id, keys: Uint8Array.from(r.keys), frames,
+      cell, f: G * frames + h, at: [place(0)[0], place(1)[0]], k, move };
+    states.push(node);
+    seen.set(cell, node.id);
+    if (r.s[IDX.won]) return { won: true, ...pathTo(node.id), expanded, states: states.length, seconds: (performance.now() - t0) / 1000 };
+    keep(node.id);
+    open.push(node);
+    return null;
+  };
   while (open.size && (performance.now() - t0) / 1000 < seconds) {
     const cur = open.pop();
     expanded++;
     bestH = Math.min(bestH, cur.f - G * cur.frames);
-    if (expanded % 200 === 0) log(`expanded ${expanded}, states ${states.length}, f ${cur.f.toFixed(0)}, best door distance ${bestH.toFixed(0)}, ${((performance.now() - t0) / 1000).toFixed(0)}s`);
+    if (expanded % 200 === 0) log(`expanded ${expanded}, states ${states.length}, plan step ${cur.k}/${plan.length}, f ${cur.f.toFixed(0)}, best h ${bestH.toFixed(0)}, ${((performance.now() - t0) / 1000).toFixed(0)}s`);
+    // Single moves (one character, the other idle), then joint ones: each character's JOINT_K best singles
+    // (nearest the goal afterwards), every pair run at once, so both can move together.
+    const best: [{ mi: number; h: number }[], { mi: number; h: number }[]] = [[], []];
     for (const who of [0, 1] as const) {
       const ukey = `${who}|${cur.at[who]}`;
       const known = useful.get(ukey);
-      const tryMoves = known ?? MOVES.map((_, i) => i);
       const outcomes = new Map<string, number>();
-      for (const mi of tryMoves) {
-        const mv = MOVES[mi];
+      for (const mi of known ?? MOVES.map((_, i) => i)) {
         restore(cur.id);
-        const keys: number[] = [];
-        let dead = false, airborne = false;
-        for (let t = 0; t < mv.len; t++) {
-          const kb = bits(who, mv.h(t), mv.up(t));
-          frame(lv, kb);
-          keys.push(kb);
-          const s = read();
-          if (s[IDX.won]) break;
-          if (s[IDX.dead_fire] || s[IDX.dead_water]) { dead = true; break; }
-          const g = s[IDX[`${WHO[who]}_grounded`]] > 0;
-          if (!g) airborne = true;
-          else if (mv.jump && airborne) break;
-        }
-        if (dead) continue;
-        // Settle: idle until both stand still (or SETTLE frames), so the state is one a plan can rest in.
-        for (let t = 0; t < SETTLE; t++) {
-          const s = read();
-          if (s[IDX.won] || s[IDX.dead_fire] || s[IDX.dead_water]) break;
-          const still = [0, 1].every((w) => s[IDX[`${WHO[w]}_grounded`]] > 0 && Math.abs(s[IDX[`${WHO[w]}_vx`]]) < 0.1);
-          if (still) break;
-          frame(lv, 0);
-          keys.push(0);
-        }
-        const s = read();
-        if (s[IDX.dead_fire] || s[IDX.dead_water]) continue;
-        // A win first: a wait that opens the doors ends in a state that looks like the one it started from (the
-        // cell has no door progress), so the seen check would throw it away.
-        const cell = s[IDX.won] ? `won|${states.length}` : cellOf(s);
+        const r = simulate(who === 0 ? [MOVES[mi], null] : [null, MOVES[mi]]);
+        if (!r) continue;
+        const cell = r.s[IDX.won] ? `won|${states.length}` : cellOf(r.s);
         if (!outcomes.has(cell)) outcomes.set(cell, mi);
-        if (seen.has(cell)) continue;
-        const frames = cur.frames + keys.length;
-        const node: State & { move?: string } = { id: states.length, parent: cur.id, keys: Uint8Array.from(keys), frames,
-          cell, f: G * frames + heuristic(s), at: [place(0)[0], place(1)[0]], move: `${WHO[who]}:${mv.name}` };
-        states.push(node);
-        seen.set(cell, node.id);
-        if (s[IDX.won]) {
-          const p = pathTo(node.id);
-          return { won: true, ...p, expanded, states: states.length, seconds: (performance.now() - t0) / 1000 };
-        }
-        keep(node.id);
-        open.push(node);
+        const h = heuristic(r.s, progress(cur.k, r.s));
+        if (MOVES[mi].h(0) !== 0 || MOVES[mi].up(0)) best[who].push({ mi, h });
+        const won = add(cur, r, `${WHO[who]}:${MOVES[mi].name}`);
+        if (won) return won;
       }
       if (!known) useful.set(ukey, [...new Set(outcomes.values())]);
+    }
+    const top = best.map((b) => b.sort((x, y) => x.h - y.h).slice(0, JOINT_K).map((x) => x.mi));
+    for (const a of top[0]) for (const c of top[1]) {
+      restore(cur.id);
+      const r = simulate([MOVES[a], MOVES[c]]);
+      if (!r) continue;
+      const won = add(cur, r, `both:${MOVES[a].name}+${MOVES[c].name}`);
+      if (won) return won;
     }
   }
   return { won: false, route: [], moves: [], expanded, states: states.length, seconds: (performance.now() - t0) / 1000 };

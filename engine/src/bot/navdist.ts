@@ -67,6 +67,8 @@ export interface FieldStore {
   put(key: string, nodes: number, edges: Int32Array, costs: Float64Array, dist: Float64Array): void;
 }
 let STORE: FieldStore | undefined;
+/** framesTo's searches back from a target place, by field key and target. */
+const TO = new Map<string, Float64Array>();
 export function setFieldStore(store: FieldStore | undefined): void { STORE = store; }
 
 export class NavDistance {
@@ -218,6 +220,30 @@ export class NavDistance {
       if (dx <= REACH_ACROSS && dy >= -REACH_UP && dy <= 1.6) best = Math.min(best, dist[m] + 3 * (dx + Math.abs(dy)));
     }
     return best;
+  }
+
+  /**
+   * Frames from (x, y) to the place nearest (tx, ty) in an arrangement, over the same moves as the door field
+   * (macrosearch.ts steers toward a plan's next lever or button by it); Infinity with no way. Per target, one
+   * search back from it, cached with the field.
+   */
+  framesTo(who: 0 | 1, arrangement: string, x: number, y: number, tx: number, ty: number): number {
+    const f = this.field(who, arrangement);
+    const t = landing(f.g, tx, ty), n = landing(f.g, x, y);
+    if (t < 0 || n < 0) return Infinity;
+    const key = `${this.key}|${who}|${arrangement}|to${t}`;
+    let dist = TO.get(key);
+    if (!dist) {
+      const back: number[][] = f.g.nodes.map(() => []);
+      f.next.forEach((es, from) => { for (const [to, cost] of es) back[to].push(from, cost); });
+      dist = new Float64Array(f.g.nodes.length);
+      dijkstra(f.g.nodes.length, [{ n: t, d: 0 }], (k, visit) => {
+        const b = back[k];
+        for (let i = 0; i < b.length; i += 2) visit(b[i], b[i + 1]);
+      }, dist);
+      TO.set(key, dist);
+    }
+    return dist[n];
   }
 
   /**

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot map vs the real engine</title>
+<style>
+  :root { color-scheme: dark; --bg: #14130f; --panel: #1f1d17; --line: #3a362b; --text: #ece6d6; --dim: #a39c88;
+          --ok: #4cc26a; --bad: #ef5a4f; --eng: #4fa3ef; --fire: #ff7a3d; --water: #59c4ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 12px 16px;
+           border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+  h1 { font-size: 15px; margin: 0 8px 0 0; letter-spacing: -0.01em; }
+  label { display: inline-flex; gap: 6px; align-items: center; color: var(--dim); }
+  select, button, input[type=range] { font: inherit; }
+  select, button { background: #2a2720; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; }
+  button[aria-pressed=true] { background: #3d3a2e; border-color: #6b654f; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; padding: 16px; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  canvas { width: 100%; height: auto; background: #0d0c09; border-radius: 10px; border: 1px solid var(--line); cursor: crosshair; }
+  aside { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; align-self: start; }
+  aside h2 { font-size: 13px; margin: 0 0 8px; color: var(--dim); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed #2c2921; }
+  .key { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .legend div { margin: 4px 0; color: var(--dim); }
+  .row { display: flex; gap: 10px; align-items: center; padding: 8px 16px; }
+  .row input[type=range] { flex: 1; }
+  .muted { color: var(--dim); }
+  ol { padding-left: 20px; margin: 6px 0; max-height: 220px; overflow: auto; color: var(--dim); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bot map vs the real engine</h1>
+  <label>Level <select id="level"></select></label>
+  <label>Character
+    <select id="who"><option value="0">Fireboy</option><option value="1">Watergirl</option></select></label>
+  <button id="tAll" aria-pressed="false" title="Draw every map move the engine could not make">All red moves</button>
+  <button id="tOld" aria-pressed="true">Old search route</button>
+  <button id="tPlan" aria-pressed="true">Planner route</button>
+</header>
+<div class="row">
+  <span class="muted">Route time</span>
+  <input id="time" type="range" min="0" max="1000" value="1000" aria-label="Route time">
+  <span id="tlabel" class="muted">end</span>
+  <button id="play">Play</button>
+</div>
+<main>
+  <canvas id="cv" width="1170" height="870" aria-label="Level map"></canvas>
+  <aside>
+    <h2>This level</h2>
+    <div id="stats"></div>
+    <h2 style="margin-top:14px">Selected place</h2>
+    <div id="sel" class="muted">Click a place on the map.</div>
+    <h2 style="margin-top:14px">Legend</h2>
+    <div class="legend">
+      <div><b>Liquids</b> in the game's colours: <span style="color:#ff5a36">lava</span>, <span style="color:#3d9bff">water</span>,
+        <span style="color:#6fd14a">goo</span>. Bright = deadly to the selected character, faded = safe for them.</div>
+      <div><b>Gems</b>: <span style="color:#ff4040">◆</span> red (Fireboy's), <span style="color:#40a0ff">◆</span> blue (Watergirl's),
+        <span style="color:#5fe05f">◆</span> green (either). Hollow once taken, as the route plays.</div>
+      <div><b>Doors</b>: <span style="color:#ff7a3d">▮</span> Fireboy's, <span style="color:#59c4ff">▮</span> Watergirl's.</div>
+      <div><b>Paths</b>: <span class="key" style="background:#ff7a3d"></span>Fireboy, <span class="key" style="background:#59c4ff"></span>Watergirl;
+        solid = planner, dashed = old search.</div>
+      <div><b>Dots</b>: standing places of the selected character's map. ○ hollow = the engine couldn't stand a character there.</div>
+      <div><b>Click a dot</b> for its moves: <span class="key" style="background:#7ee08a"></span>engine confirms ·
+        <span class="key" style="background:#ff5fd2"></span>map promises, engine never made (dashed) ·
+        <span class="key" style="background:#ffd23f"></span>engine makes, map lacks (dotted)</div>
+    </div>
+    <h2 style="margin-top:14px">Planner moves</h2>
+    <ol id="moves"></ol>
+  </aside>
+</main>
+<script>
+const DATA = /*DATA*/null;
+const $ = (id) => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d");
+const CELL = { FREE: 0, WALL: 1, SUP: 2, SDN: 3, POOL: 4, DEATH: 5, CR: 6, CL: 7 };
+let state = { li: 0, who: 0, sel: -1, t: 1, all: false, old: true, plan: true };
+
+for (const [i, d] of DATA.entries()) $("level").append(new Option(d.level, i));
+const S = () => cv.width / DATA[state.li].cols;
+
+function draw() {
+  const d = DATA[state.li], ch = d.chars[state.who], s = S();
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const [fc, wc] = [d.chars[0].cells, d.chars[1].cells];
+  // A liquid's kind from both characters' views: safe for Fireboy = lava, safe for Watergirl = water, deadly to both = goo.
+  const liquid = (i) => fc[i] === CELL.POOL ? "lava" : wc[i] === CELL.POOL ? "water" : (fc[i] === CELL.DEATH && wc[i] === CELL.DEATH) ? "goo" : null;
+  const COLOR = { lava: [255, 90, 54], water: [61, 155, 255], goo: [111, 209, 74] };
+  for (let r = 0; r < d.rows; r++) for (let c = 0; c < d.cols; c++) {
+    const i = r * d.cols + c, k = ch.cells[i], x = c * s, y = r * s;
+    if (k === CELL.WALL || k === CELL.CR || k === CELL.CL) { ctx.fillStyle = "#4a4433"; ctx.fillRect(x, y, s, s); }
+    else if (k === CELL.SUP || k === CELL.SDN) {
+      ctx.fillStyle = "#4a4433"; ctx.beginPath();
+      if (k === CELL.SUP) { ctx.moveTo(x, y + s); ctx.lineTo(x + s, y); ctx.lineTo(x + s, y + s); }
+      else { ctx.moveTo(x, y); ctx.lineTo(x + s, y + s); ctx.lineTo(x, y + s); }
+      ctx.fill();
+    }
+    const lq = liquid(i);
+    if (lq) {
+      const [R, G, B] = COLOR[lq], deadly = k === CELL.DEATH;
+      ctx.fillStyle = `rgba(${R},${G},${B},${deadly ? 0.95 : 0.3})`;
+      ctx.fillRect(x, y + s * 0.4, s, s * 0.6);
+    }
+  }
+  // Doors, both, where the game has them.
+  (d.doors ?? []).forEach((p, who) => {
+    if (!p) return;
+    const [x, y] = [p[0] * s + s / 2, p[1] * s + s / 2];
+    ctx.fillStyle = who ? "#59c4ff" : "#ff7a3d";
+    ctx.globalAlpha = who === state.who ? 1 : 0.55;
+    ctx.beginPath(); ctx.roundRect(x - s * 0.55, y - s * 1.6, s * 1.1, s * 1.9, [s * 0.5, s * 0.5, 2, 2]); ctx.fill();
+    ctx.globalAlpha = 1; ctx.fillStyle = "#14130f"; ctx.font = `bold ${Math.round(s * 0.6)}px system-ui`;
+    ctx.textAlign = "center"; ctx.fillText(who ? "W" : "F", x, y - s * 0.4);
+  });
+  const P = (i) => [ch.places[i][0] * s + s / 2, ch.places[i][1] * s + s / 2];
+  const eng = ch.engine;
+  const line = (a, b, color, dash = [], w = 2) => {
+    const [x1, y1] = P(a), [x2, y2] = P(b);
+    ctx.setLineDash(dash); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo((x1 + x2) / 2, Math.min(y1, y2) - s * 0.8, x2, y2); ctx.stroke(); ctx.setLineDash([]);
+  };
+  const MINT = "#7ee08a", PINK = "#ff5fd2", YELLOW = "#ffd23f";
+  if (state.all && eng) {
+    for (const [n, tos] of ch.model.entries()) {
+      if (!eng[n]) continue;
+      const e = new Set(eng[n]);
+      for (const m of tos) if (!e.has(m)) line(n, m, "rgba(255,95,210,0.18)", [], 1);
+    }
+  }
+  if (state.sel >= 0) {
+    const n = state.sel, model = new Set(ch.model[n]), e = new Set(eng?.[n] ?? []);
+    for (const m of model) {
+      if (!eng) line(n, m, "rgba(236,230,214,0.5)");
+      else if (e.has(m)) line(n, m, MINT);
+      else line(n, m, PINK, [6, 4]);
+    }
+    for (const m of e) if (!model.has(m)) line(n, m, YELLOW, [2, 4], 2.5);
+  }
+  for (const [i] of ch.places.entries()) {
+    const [x, y] = P(i), placed = !eng || eng[i] !== undefined;
+    ctx.beginPath();
+    ctx.arc(x, y, i === state.sel ? 6 : 3, 0, 7);
+    if (placed) { ctx.fillStyle = i === state.sel ? "#fff" : "#d8d0b8"; ctx.fill(); }
+    else { ctx.strokeStyle = "#8b8470"; ctx.lineWidth = 1.2; ctx.stroke(); }
+  }
+  // Gems: hollow once the shown route has taken them by the slider's time (the planner's route if shown).
+  const shown = state.plan && d.routes.planner ? d.routes.planner : state.old && d.routes.old ? d.routes.old : null;
+  const cut = shown ? Math.round(shown.fire.length * state.t) : -1;
+  const took = new Set(shown ? shown.taken.filter(([, at]) => at < cut).map(([g]) => g) : []);
+  const GEM = { rd: "#ff4040", bd: "#40a0ff", gd: "#5fe05f" };
+  (d.gems ?? []).forEach(([kind, c, r], gi) => {
+    const x = c * s + s / 2, y = r * s + s / 2, q = s * 0.38;
+    ctx.beginPath(); ctx.moveTo(x, y - q); ctx.lineTo(x + q, y); ctx.lineTo(x, y + q); ctx.lineTo(x - q, y); ctx.closePath();
+    if (took.has(gi)) { ctx.strokeStyle = GEM[kind]; ctx.lineWidth = 1.5; ctx.stroke(); }
+    else { ctx.fillStyle = GEM[kind]; ctx.fill(); }
+  });
+  for (const [key, on, dash] of [["old", state.old, [6, 5]], ["planner", state.plan, []]]) {
+    const r = d.routes[key];
+    if (!on || !r) continue;
+    for (const [who, color] of [["fire", "#ff7a3d"], ["water", "#59c4ff"]]) {
+      const pts = r[who], k = Math.max(1, Math.round(pts.length * state.t));
+      ctx.setLineDash(dash); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+      pts.slice(0, k).forEach(([x, y], i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, x * s + s / 2, y * s + s / 2));
+      ctx.stroke(); ctx.setLineDash([]);
+      const [x, y] = pts[k - 1];
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x * s + s / 2, y * s + s / 2, 7, 0, 7); ctx.fill();
+    }
+  }
+}
+
+function stats() {
+  const d = DATA[state.li], ch = d.chars[state.who], eng = ch.engine;
+  const rows = [["Places on the map", ch.places.length]];
+  if (eng) {
+    let model = 0, ok = 0, only = 0;
+    for (const [n, tos] of Object.entries(eng)) {
+      const e = new Set(tos), m = ch.model[n];
+      model += m.length; ok += m.filter((x) => e.has(x)).length;
+      only += [...e].filter((x) => !m.includes(x)).length;
+    }
+    rows.push(["Places the engine could stand on", Object.keys(eng).length],
+      ["Map moves the engine also makes", `${ok} of ${model} (${Math.round(100 * ok / Math.max(1, model))}%)`],
+      ["Engine moves the map lacks", only]);
+  } else rows.push(["Engine check", "not run for this level yet"]);
+  const gemTotal = (d.gems ?? []).length;
+  rows.push(["Gems in the level", gemTotal]);
+  for (const [k, label] of [["old", "Old search route"], ["planner", "Planner route"]]) {
+    const r = d.routes[k];
+    rows.push([label, r ? `${r.frames} frames (${(r.frames / 26).toFixed(1)} s), gems ${r.taken.length}/${gemTotal}` : "none"]);
+  }
+  $("stats").innerHTML = rows.map(([a, b]) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`).join("");
+  const mv = d.routes.planner?.moves ?? [];
+  $("moves").innerHTML = mv.length ? mv.map((m) => `<li>${m}</li>`).join("") : "<span class='muted'>No planner route yet.</span>";
+}
+
+function select(ev) {
+  const r = cv.getBoundingClientRect(), s = S(), sx = cv.width / r.width;
+  const x = (ev.clientX - r.left) * sx, y = (ev.clientY - r.top) * sx;
+  const ch = DATA[state.li].chars[state.who];
+  let best = -1, bd = (s * 0.9) ** 2;
+  ch.places.forEach(([c, py], i) => { const d2 = (c * s + s / 2 - x) ** 2 + (py * s + s / 2 - y) ** 2; if (d2 < bd) { bd = d2; best = i; } });
+  state.sel = best;
+  if (best >= 0) {
+    const eng = ch.engine, model = new Set(ch.model[best]), e = new Set(eng?.[best] ?? []);
+    const ok = [...model].filter((m) => e.has(m)).length;
+    $("sel").innerHTML = `Place (${ch.places[best][0]}, ${ch.places[best][1]})<br>` + (!eng ? "Engine check not run." :
+      eng[best] === undefined ? "The engine couldn't stand a character here (a box or pulley top in a pose it isn't in, or a spot that doesn't hold)." :
+      `${model.size} map moves: <b style="color:var(--ok)">${ok}</b> confirmed, <b style="color:var(--bad)">${model.size - ok}</b> never made; ` +
+      `<b style="color:var(--eng)">${[...e].filter((m) => !model.has(m)).length}</b> engine-only.`);
+  } else $("sel").textContent = "Click a place on the map.";
+  draw();
+}
+
+const toggle = (id, key) => $(id).addEventListener("click", () => {
+  state[key] = !state[key]; $(id).setAttribute("aria-pressed", state[key]); draw();
+});
+toggle("tAll", "all"); toggle("tOld", "old"); toggle("tPlan", "plan");
+$("level").addEventListener("change", (e) => { state.li = +e.target.value; state.sel = -1; stats(); draw(); $("sel").textContent = "Click a place on the map."; });
+$("who").addEventListener("change", (e) => { state.who = +e.target.value; state.sel = -1; stats(); draw(); });
+$("time").addEventListener("input", (e) => { state.t = e.target.value / 1000; $("tlabel").textContent = state.t >= 1 ? "end" : `${Math.round(state.t * 100)}%`; draw(); });
+cv.addEventListener("click", select);
+let playing = null;
+$("play").addEventListener("click", () => {
+  if (playing) { cancelAnimationFrame(playing); playing = null; $("play").textContent = "Play"; return; }
+  $("play").textContent = "Pause";
+  let t0 = performance.now(), from = state.t >= 1 ? 0 : state.t;
+  const step = (now) => {
+    const r = DATA[state.li].routes.planner ?? DATA[state.li].routes.old, secs = r ? r.frames / 26 : 30;
+    state.t = Math.min(1, from + (now - t0) / 1000 / secs);
+    $("time").value = state.t * 1000; $("tlabel").textContent = `${Math.round(state.t * 100)}%`; draw();
+    if (state.t < 1) playing = requestAnimationFrame(step); else { playing = null; $("play").textContent = "Play"; }
+  };
+  playing = requestAnimationFrame(step);
+});
+cv.width = DATA[0].cols * 30; cv.height = DATA[0].rows * 30;
+stats(); draw();
+</script>
+</body>
+</html>
