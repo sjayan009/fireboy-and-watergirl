@@ -149,12 +149,13 @@ export interface JointStep { who: 0 | 1; act: "go" | "flip" | "box"; place: stri
  * while it stands on it, and walks (navdist's field moves, any length) to a place only if that place is reachable
  * in the arrangement the levers and the other character's button ask for (it steps off its own). A flip happens
  * where the character stands at a lever. After any change of arrangement, a character on a driven platform is
- * carried (carry). Boxes are wherever pushing takes them (navdist's own optimism), so a character that reaches
+ * carried (carry). `forbid` ("who|place|arrangement"): walks the engine has refuted (macrosearch.ts found the
+ * map's promise false), never planned again. Boxes are wherever pushing takes them (navdist's own optimism), so a character that reaches
  * where a box or ball starts may push it onto a button its pushes reach ("box", one per box). Null: no plan within
  * `budget` expanded states.
  */
 export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number], [number, number]],
-  budget = 20000): JointStep[] | null {
+  budget = 20000, forbid?: Set<string>): JointStep[] | null {
   const { ps, boxes } = places(lv, nav);
   const { levers } = nav.counts;
   const bits = (n: number): number => { let c = 0; for (; n; n &= n - 1) c++; return c; };
@@ -217,6 +218,7 @@ export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number]
       const [f, set] = reachable(who, walk, ...base[who]);
       for (const p of ps) {
         if (p.door !== undefined && p.door !== who) continue;
+        if (forbid?.has(`${who}|${p.name}|${walk}`)) continue;  // refuted in the engine (macrosearch.ts)
         const n = landing(f.g, p.x, p.y);
         if (n < 0 || !set.has(n)) continue;
         const at = base.slice() as [number, number][];

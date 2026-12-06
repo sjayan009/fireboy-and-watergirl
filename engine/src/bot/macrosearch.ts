@@ -18,9 +18,11 @@
  * its keys from its nearest kept ancestor (deterministic). A found route is the joint keys of every frame from the
  * level's first frame on; it is replayed from a fresh build to check it wins.
  *
- *   node engine/dist/bot/macrosearch.js <level> [seconds=600] [out.json]
+ *   node engine/dist/bot/macrosearch.js <level> [seconds=600] [out.json] [win|gems] [seed.json: a won route]
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { getClock, setClock } from "../game/game.js";
 import { Snapshot } from "../net/snapshot.js";
 import type { Ported } from "../ported.js";
@@ -34,7 +36,8 @@ const HORIZON = 70;
 const SETTLE = 12;
 /** Priority = G x frames so far + door distance: greedy toward the doors, a little cost so it prefers short routes. */
 const G = Number(process.env.FBWG_MS_G ?? 0.25);
-const SNAP_CAP = 1500;
+/** Snapshots kept (~0.5 MB each); the rest are rebuilt by replay. FBWG_MS_SNAPS overrides (several planners at once). */
+const SNAP_CAP = Number(process.env.FBWG_MS_SNAPS ?? 1500);
 /** Per character, how many of its best single moves are paired into joint moves. */
 const JOINT_K = 3;
 const IDX = Object.fromEntries(STATE_NAMES.map((n, i) => [n, i]));
@@ -65,7 +68,11 @@ const bits = (who: 0 | 1, h: number, up: boolean): number => {
 };
 
 /** k: how many steps of the guiding joint plan this state has done (see search). */
-interface State { id: number; parent: number; keys: Uint8Array; frames: number; cell: string; f: number; at: [number, number]; k: number }
+interface State {
+  id: number; parent: number; keys: Uint8Array; frames: number; cell: string; f: number; at: [number, number]; k: number;
+  /** Goal "gems": bit i set once diamond i is taken. */
+  gems: bigint;
+}
 
 class Heap {
   private a: State[] = [];
@@ -93,9 +100,75 @@ class Heap {
   }
 }
 
-export interface Found { won: boolean; route: number[]; expanded: number; states: number; seconds: number; moves: string[] }
+export interface Found {
+  won: boolean; route: number[]; expanded: number; states: number; seconds: number; moves: string[];
+  /** Goal "gems": diamonds the route takes, of how many; complete = all of them. */
+  gems?: number; gemTotal?: number; complete?: boolean;
+}
 
-export function search(b: Built, seconds: number, log = (_: string): void => {}): Found {
+/** A level's diamonds from its extracted grid: [kind ("rd" Fireboy's, "bd" Watergirl's, "gd" either), x, y]. */
+function levelGems(key: string): [string, number, number][] {
+  const [m, n] = key.split("-");
+  const dir = process.env.FBWG_LEVELS_DIR ?? join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "extracted", "levels");
+  const path = join(dir, `${m}-${n.padStart(2, "0")}.json`);
+  const grid: unknown[][] = JSON.parse(readFileSync(path, "utf8")).grid;
+  const out: [string, number, number][] = [];
+  grid.forEach((row, r) => row.forEach((v, c) => { if (typeof v === "string") out.push([v, c, r]); }));
+  return out;
+}
+const popcount = (m: bigint): number => { let c = 0; for (; m; m &= m - 1n) c++; return c; };
+
+/**
+ * goal "win": both doors. goal "gems" (the improvement pass): both doors with every diamond taken; a win short of
+ * that is kept as a fallback (most diamonds, then fewest frames) and returned if the time runs out first.
+ * seedRoute (a known win, joint keys per frame): replayed first, and every place along it where both characters
+ * stand still (at least SEED_GAP frames apart) becomes a starting state, so the search looks for detours from the
+ * way home instead of solving the level again.
+ */
+/** A guide step the search could not do: who, the place, and the arrangement the plan assumed the walk in. */
+interface Stall { who: 0 | 1; place: string; arrangement: string; step: number }
+
+/** Expansions without getting any closer to the guide's next step (no new best distance, no step done) before
+ * that step counts as refuted: slow progress is not a stall. */
+const STALL = Number(process.env.FBWG_MS_STALL ?? 400);
+/** Refutations (re-plans) per search. */
+const REPLANS = 3;
+
+/**
+ * The search with the self-correcting guide (CEGAR): the guide is navdist's optimistic map's joint plan; when the
+ * engine can't do a "go" step (STALL expansions without it), that walk is refuted in the arrangement the plan
+ * assumed (jointPlan's forbid set), the plan is made again without it, and the search restarts from the level's
+ * first frame with the rest of the time, up to REPLANS times. Every refutation is logged: what the map got wrong.
+ */
+export function search(b: Built, seconds: number, log = (_: string): void => {}, goal: "win" | "gems" = "win",
+  seedRoute?: number[]): Found & { refuted: string[] } {
+  const start = new Snapshot().capture([b.host]);
+  const clock = getClock();
+  const forbid = new Set<string>();
+  const t0 = performance.now();
+  for (let round = 0; ; round++) {
+    start.restore();
+    setClock(clock);
+    const left = seconds - (performance.now() - t0) / 1000;
+    const r = attempt(b, left, log, goal, seedRoute, forbid, round < REPLANS);
+    if (!r.stall || left <= 0) return { ...r, seconds: (performance.now() - t0) / 1000, refuted: [...forbid] };
+    const key = `${r.stall.who}|${r.stall.place}|${r.stall.arrangement}`;
+    if (forbid.has(key)) {
+      // Refuted already and planned around, yet stuck at the same step: no new refutation to make. Search on
+      // without stall checks for the rest of the time.
+      start.restore();
+      setClock(clock);
+      const rest = attempt(b, seconds - (performance.now() - t0) / 1000, log, goal, seedRoute, forbid, false);
+      return { ...rest, seconds: (performance.now() - t0) / 1000, refuted: [...forbid] };
+    }
+    forbid.add(key);
+    log(`refuted: ${WHO[r.stall.who]} can't reach ${r.stall.place} in arrangement ${r.stall.arrangement} (plan step ` +
+      `${r.stall.step}); re-planning`);
+  }
+}
+
+function attempt(b: Built, seconds: number, log: (m: string) => void, goal: "win" | "gems",
+  seedRoute: number[] | undefined, forbid: Set<string>, mayStall: boolean): Found & { stall?: Stall } {
   const { lv, host, table, nav } = b;
   const st = new Float32Array(STATE_FLOATS);
   const hist = new PartnerHistory();
@@ -103,6 +176,30 @@ export function search(b: Built, seconds: number, log = (_: string): void => {})
   const arr0 = `${nav.arrangement(lv)}|0`;
   const graphs = [nav.field(0, arr0).g, nav.field(1, arr0).g];
   const bodies: Ported[] = [lv.pers1, lv.pers2];
+  const gemList = goal === "gems" ? levelGems(b.key) : [];
+  const ALL = gemList.reduce((m, _, i) => m | (1n << BigInt(i)), 0n);
+  const GEM_W = 150;
+  /** Goal "gems": how much the diamonds weigh against getting home (the doors always count). */
+  const GEM_SCALE = Number(process.env.FBWG_MS_GEMW ?? 0.4);
+  const cl = lv.myContactListener;
+  /** After a frame: each rise of a colour's count takes the nearest untaken diamond of that colour (green: to either). */
+  const takeGems = (mask: bigint, before: number[]): bigint => {
+    const now = [cl.RedCount, cl.BlueCount, cl.GreenCount];
+    ["rd", "bd", "gd"].forEach((kind, ki) => {
+      for (let c = before[ki]; c < now[ki]; c++) {
+        let best = -1, bd = Infinity;
+        gemList.forEach(([k, x, y], gi) => {
+          if (k !== kind || (mask >> BigInt(gi)) & 1n) return;
+          for (const who of kind === "rd" ? [0] : kind === "bd" ? [1] : [0, 1]) {
+            const p = bodies[who].GetPosition(), d = (p.x - x) ** 2 + (p.y - y) ** 2;
+            if (d < bd) { bd = d; best = gi; }
+          }
+        });
+        if (best >= 0) mask |= 1n << BigInt(best);
+      }
+    });
+    return mask;
+  };
   const place = (who: 0 | 1): [number, string] => {
     const p = bodies[who].GetPosition();
     const n = landing(graphs[who], p.x, p.y);
@@ -130,7 +227,7 @@ export function search(b: Built, seconds: number, log = (_: string): void => {})
   // off) scores every state the same, and the search goes blind (adventure 1: 2475 expansions, no win).
   const STEP_W = 300;
   const p1 = lv.pers1.GetPosition(), p2 = lv.pers2.GetPosition();
-  const plan: JointStep[] = jointPlan(lv, nav, [[p1.x, p1.y], [p2.x, p2.y]]) ?? [];
+  const plan: JointStep[] = jointPlan(lv, nav, [[p1.x, p1.y], [p2.x, p2.y]], 20000, forbid) ?? [];
   const byName = new Map<string, Place>(places(lv, nav).ps.map((q) => [q.name, q]));
   // The lever value each flip leaves (the plan's own count of flips per lever).
   const flipTo: number[] = [];
@@ -144,21 +241,42 @@ export function search(b: Built, seconds: number, log = (_: string): void => {})
     return Math.abs(p.x - q.x) < 1.3 && Math.abs(p.y - q.y) < 1.6;
   };
   const progress = (k: number, s: Float32Array): number => { while (k < plan.length && done(k, s)) k++; return k; };
-  const heuristic = (s: Float32Array, k = plan.length): number => {
+  const heuristic = (s: Float32Array, k = plan.length, mask = ALL): number => {
     const a = `${nav.arrangement(lv)}|0`;
-    if (k < plan.length) {
-      const st = plan[k], q = byName.get(st.place)!;
-      const [tx, ty] = st.act === "box" && q.from?.length ? q.from[0] : [q.x, q.y];
-      const p = bodies[st.who].GetPosition();
-      const d = nav.framesTo(st.who, a, p.x, p.y, tx, ty);
-      return (plan.length - k) * STEP_W + (Number.isFinite(d) ? d : 8 * (Math.abs(p.x - tx) + Math.abs(p.y - ty)) + 200);
-    }
-    let h = 0;
-    for (const who of [0, 1] as const) {
-      if (s[IDX[`finish${who + 1}`]] === 1) continue;
+    // Goal "gems": GEM_SCALE x (GEM_W per diamond left + each character's frames to its nearest diamond of its own
+    // colour or green), on top of the plan and door part, which always counts: diamonds are detours from the way
+    // home, not a new goal that never ends.
+    const left = popcount(ALL & ~mask);
+    let gemPart = left * GEM_W;
+    if (left) for (const who of [0, 1] as const) {
       const p = bodies[who].GetPosition();
-      const d = nav.frames(who, a, p.x, p.y);
-      h += (Number.isFinite(d) ? d : 4000) + DOOR_OFF;
+      let best = Infinity;
+      gemList.forEach(([kind, x, y], gi) => {
+        if ((mask >> BigInt(gi)) & 1n || (kind === "rd" && who) || (kind === "bd" && !who)) return;
+        const d = nav.framesTo(who, a, p.x, p.y, x, y);
+        best = Math.min(best, Number.isFinite(d) ? d : 8 * (Math.abs(p.x - x) + Math.abs(p.y - y)) + 200);
+      });
+      if (best < Infinity) gemPart += best;
+    }
+    gemPart *= GEM_SCALE;
+    // Steps left x STEP_W, plus, per character, the frames to its own next pending step (both progress at once):
+    // to that step's place (a box: where it starts), or to its door once it has no step left. Door distances come
+    // from navdist's door field; a character on its door's sensor costs nothing.
+    let h = (plan.length - k) * STEP_W + gemPart;
+    for (const who of [0, 1] as const) {
+      const p = bodies[who].GetPosition();
+      let i = k;
+      while (i < plan.length && plan[i].who !== who) i++;
+      const st = plan[i], q = st && byName.get(st.place);
+      if (!st || q?.door !== undefined) {
+        if (s[IDX[`finish${who + 1}`]] === 1) continue;
+        const d = nav.frames(who, a, p.x, p.y);
+        h += (Number.isFinite(d) ? d : 4000) + DOOR_OFF;
+        continue;
+      }
+      const [tx, ty] = st.act === "box" && q!.from?.length ? q!.from[0] : [q!.x, q!.y];
+      const d = nav.framesTo(who, a, p.x, p.y, tx, ty);
+      h += Number.isFinite(d) ? d : 8 * (Math.abs(p.x - tx) + Math.abs(p.y - ty)) + 200;
     }
     return h;
   };
@@ -182,11 +300,24 @@ export function search(b: Built, seconds: number, log = (_: string): void => {})
     for (let i = chain.length - 1; i >= 0; i--) for (const kb of states[chain[i]].keys) frame(lv, kb);
   };
 
+  // Novelty: the first state with a given combination of lever states and buttons held (with its plan progress)
+  // jumps the queue by NOVEL. The guide comes from navdist's optimistic map and can ask for the impossible
+  // (adventure 3: "Fireboy to lever 0", behind a bar only a button on Watergirl's side lifts); trying every new
+  // lever/button combination early is how the search finds what the map missed.
+  const NOVEL = 600;
+  const combos = new Set<string>();
+  const comboOf = (s: Float32Array, k: number): string => {
+    let lev = 0, push = 0;
+    for (let i = 0; i < LEVER_SLOTS; i++) if (Math.round(s[IDX[`lever${i}`]]) > 0) lev |= 1 << i;
+    for (let j = 0; j < PUSHER_SLOTS; j++) if (s[IDX[`pusher${j}`]] >= 0.5) push |= 1 << j;
+    return `${k}|${lev}|${push}`;
+  };
   const t0 = performance.now();
   const s0 = read();
   const k0 = progress(0, s0);
-  const root: State = { id: 0, parent: -1, keys: new Uint8Array(0), frames: 0, cell: `${k0}|${cellOf(s0)}`, f: 0,
-    at: [place(0)[0], place(1)[0]], k: k0 };
+  combos.add(comboOf(s0, k0));
+  const root: State = { id: 0, parent: -1, keys: new Uint8Array(0), frames: 0, cell: `${k0}|0|${cellOf(s0)}`,
+    f: heuristic(s0, k0, 0n), at: [place(0)[0], place(1)[0]], k: k0, gems: 0n };
   states.push(root);
   keep(0);
   const seen = new Map<string, number>([[root.cell, 0]]);
@@ -194,6 +325,8 @@ export function search(b: Built, seconds: number, log = (_: string): void => {})
   open.push(root);
   const useful = new Map<string, number[]>();  // `${who}|${place}` -> move indices with distinct outcomes
   let expanded = 0, bestH = Infinity;
+  let maxK = k0, gainAt = 0;  // the furthest plan step any state reached, and when it last got closer
+  let stepBest = Infinity;    // the best heuristic of any state at that step so far
   const pathTo = (id: number): { route: number[]; moves: string[] } => {
     const chain: State[] = [];
     for (let k = id; k > 0; k = states[k].parent) chain.unshift(states[k]);
@@ -201,7 +334,7 @@ export function search(b: Built, seconds: number, log = (_: string): void => {})
   };
   /** From the live state: each character's move (null: idle) at once, until both finish (a jump lands, a walk
    * runs its length), then idle until both stand still. The keys and final state, or null if anyone died. */
-  const simulate = (mvs: [Move | null, Move | null]): { keys: number[]; s: Float32Array } | null => {
+  const simulate = (mvs: [Move | null, Move | null], mask: bigint): { keys: number[]; s: Float32Array; mask: bigint } | null => {
     const keys: number[] = [];
     const done = [mvs[0] === null, mvs[1] === null], air = [false, false];
     for (let t = 0; !(done[0] && done[1]); t++) {
@@ -213,10 +346,12 @@ export function search(b: Built, seconds: number, log = (_: string): void => {})
         kb |= bits(w, mv.h(t), mv.up(t));
       }
       if (done[0] && done[1]) break;
+      const before = [cl.RedCount, cl.BlueCount, cl.GreenCount];
       frame(lv, kb);
       keys.push(kb);
+      if (gemList.length) mask = takeGems(mask, before);
       const s = read();
-      if (s[IDX.won]) return { keys, s };
+      if (s[IDX.won]) return { keys, s, mask };
       if (s[IDX.dead_fire] || s[IDX.dead_water]) return null;
       for (const w of [0, 1] as const) {
         if (!mvs[w] || done[w]) continue;
@@ -226,35 +361,98 @@ export function search(b: Built, seconds: number, log = (_: string): void => {})
     }
     for (let t = 0; t < SETTLE; t++) {
       const s = read();
-      if (s[IDX.won]) return { keys, s };
+      if (s[IDX.won]) return { keys, s, mask };
       if (s[IDX.dead_fire] || s[IDX.dead_water]) return null;
       if ([0, 1].every((w) => s[IDX[`${WHO[w]}_grounded`]] > 0 && Math.abs(s[IDX[`${WHO[w]}_vx`]]) < 0.1)) break;
+      const before = [cl.RedCount, cl.BlueCount, cl.GreenCount];
       frame(lv, 0);
       keys.push(0);
+      if (gemList.length) mask = takeGems(mask, before);
     }
     const s = read();
-    return s[IDX.dead_fire] || s[IDX.dead_water] ? null : { keys, s: s.slice() };
+    return s[IDX.dead_fire] || s[IDX.dead_water] ? null : { keys, s: s.slice(), mask };
   };
   /** A new state from `cur` (unless its cell was seen); returns the result if it wins. A win is checked before the
    * seen test: a wait that opens the doors ends in a cell like the one it started from. */
-  const add = (cur: State, r: { keys: number[]; s: Float32Array }, move: string): Found | null => {
+  let fallback: State | null = null;  // goal "gems": the best win short of every diamond
+  const add = (cur: State, r: { keys: number[]; s: Float32Array; mask: bigint }, move: string): Found | null => {
     const k = progress(cur.k, r.s);
-    const cell = r.s[IDX.won] ? `won|${states.length}` : `${k}|${cellOf(r.s)}`;
+    if (k > maxK) { maxK = k; gainAt = expanded; stepBest = Infinity; }
+    const cell = r.s[IDX.won] ? `won|${states.length}` : `${k}|${r.mask}|${cellOf(r.s)}`;
     if (seen.has(cell)) return null;
-    const h = heuristic(r.s, k);
+    const h = heuristic(r.s, k, r.mask);
+    if (k === maxK && h < stepBest - 1) { stepBest = h; gainAt = expanded; }
     const frames = cur.frames + r.keys.length;
     const node: State & { move?: string } = { id: states.length, parent: cur.id, keys: Uint8Array.from(r.keys), frames,
-      cell, f: G * frames + h, at: [place(0)[0], place(1)[0]], k, move };
+      cell, f: G * frames + h, at: [place(0)[0], place(1)[0]], k, gems: r.mask, move };
+    const combo = comboOf(r.s, k);
+    if (!combos.has(combo)) { combos.add(combo); node.f -= NOVEL; }
     states.push(node);
     seen.set(cell, node.id);
-    if (r.s[IDX.won]) return { won: true, ...pathTo(node.id), expanded, states: states.length, seconds: (performance.now() - t0) / 1000 };
+    if (r.s[IDX.won]) {
+      const result = (n: State): Found => ({ won: true, ...pathTo(n.id), expanded, states: states.length,
+        seconds: (performance.now() - t0) / 1000, gems: popcount(n.gems), gemTotal: gemList.length, complete: n.gems === ALL });
+      if (goal === "win" || r.mask === ALL) return result(node);
+      if (!fallback || popcount(r.mask) > popcount(fallback.gems) || (popcount(r.mask) === popcount(fallback.gems) && frames < fallback.frames)) {
+        fallback = node;
+        log(`fallback win: ${popcount(r.mask)}/${gemList.length} diamonds, ${frames} frames`);
+      }
+      return null;  // a finished level can't go on to more diamonds
+    }
     keep(node.id);
     open.push(node);
     return null;
   };
+  if (seedRoute) {
+    const SEED_GAP = 20;
+    let prev = root, mask = 0n, since: number[] = [], seeded = 0;
+    for (let t = 0; t < seedRoute.length; t++) {
+      const before = [cl.RedCount, cl.BlueCount, cl.GreenCount];
+      frame(lv, seedRoute[t]);
+      since.push(seedRoute[t]);
+      if (gemList.length) mask = takeGems(mask, before);
+      const s = read();
+      if (s[IDX.won] || s[IDX.dead_fire] || s[IDX.dead_water]) break;
+      const still = [0, 1].every((w) => s[IDX[`${WHO[w]}_grounded`]] > 0 && Math.abs(s[IDX[`${WHO[w]}_vx`]]) < 0.1);
+      if (!still || since.length < SEED_GAP) continue;
+      const k = progress(prev.k, s);
+      const cell = `${k}|${mask}|${cellOf(s)}`;
+      const node: State & { move?: string } = { id: states.length, parent: prev.id, keys: Uint8Array.from(since),
+        frames: prev.frames + since.length, cell, f: 0, at: [place(0)[0], place(1)[0]], k, gems: mask, move: "seed" };
+      node.f = G * node.frames + heuristic(s, k, mask);
+      since = [];
+      prev = node;
+      states.push(node);
+      if (!seen.has(cell)) { seen.set(cell, node.id); open.push(node); seeded++; }
+      keep(node.id);
+    }
+    log(`seeded ${seeded} starts along the known route (${seedRoute.length} frames)`);
+  }
   while (open.size && (performance.now() - t0) / 1000 < seconds) {
+    const step = plan[maxK];
+    if (mayStall && step?.act === "go" && expanded - gainAt > STALL) {
+      // The arrangement the plan assumed for this walk (jointPlan's `walk`): its lever flips so far, and the buttons
+      // the other character stands on (its last place, if a button) or a box holds.
+      let l = 0, held = 0;
+      const lastAt: (Place | undefined)[] = [undefined, undefined];
+      for (let i = 0; i < maxK; i++) {
+        const q = byName.get(plan[i].place)!;
+        if (plan[i].act === "flip") l ^= 1 << q.lever!;
+        else if (plan[i].act === "box") held |= 1 << q.button!;
+        else lastAt[plan[i].who] = q;
+      }
+      const other = lastAt[1 - step.who];
+      if (other?.button !== undefined) {
+        for (const q of byName.values()) if (q.button !== undefined && Math.abs(q.x - other.x) < 0.8 && Math.abs(q.y - other.y) < 1.2) held |= 1 << q.button;
+      }
+      return { won: false, route: [], moves: [], expanded, states: states.length, seconds: (performance.now() - t0) / 1000,
+        stall: { who: step.who, place: step.place, arrangement: `${nav.arrangementOf(l, held)}|0`, step: maxK } };
+    }
     const cur = open.pop();
     expanded++;
+    // Every move below starts with restore(cur): rebuild cur once (if its snapshot was dropped) and snapshot it, or
+    // each of its ~150 moves would replay the whole chain from a kept ancestor again.
+    if (!snaps.has(cur.id)) { restore(cur.id); keep(cur.id); }
     bestH = Math.min(bestH, cur.f - G * cur.frames);
     if (expanded % 200 === 0) log(`expanded ${expanded}, states ${states.length}, plan step ${cur.k}/${plan.length}, f ${cur.f.toFixed(0)}, best h ${bestH.toFixed(0)}, ${((performance.now() - t0) / 1000).toFixed(0)}s`);
     // Single moves (one character, the other idle), then joint ones: each character's JOINT_K best singles
@@ -266,11 +464,11 @@ export function search(b: Built, seconds: number, log = (_: string): void => {})
       const outcomes = new Map<string, number>();
       for (const mi of known ?? MOVES.map((_, i) => i)) {
         restore(cur.id);
-        const r = simulate(who === 0 ? [MOVES[mi], null] : [null, MOVES[mi]]);
+        const r = simulate(who === 0 ? [MOVES[mi], null] : [null, MOVES[mi]], cur.gems);
         if (!r) continue;
         const cell = r.s[IDX.won] ? `won|${states.length}` : cellOf(r.s);
         if (!outcomes.has(cell)) outcomes.set(cell, mi);
-        const h = heuristic(r.s, progress(cur.k, r.s));
+        const h = heuristic(r.s, progress(cur.k, r.s), r.mask);
         if (MOVES[mi].h(0) !== 0 || MOVES[mi].up(0)) best[who].push({ mi, h });
         const won = add(cur, r, `${WHO[who]}:${MOVES[mi].name}`);
         if (won) return won;
@@ -280,27 +478,33 @@ export function search(b: Built, seconds: number, log = (_: string): void => {})
     const top = best.map((b) => b.sort((x, y) => x.h - y.h).slice(0, JOINT_K).map((x) => x.mi));
     for (const a of top[0]) for (const c of top[1]) {
       restore(cur.id);
-      const r = simulate([MOVES[a], MOVES[c]]);
+      const r = simulate([MOVES[a], MOVES[c]], cur.gems);
       if (!r) continue;
       const won = add(cur, r, `both:${MOVES[a].name}+${MOVES[c].name}`);
       if (won) return won;
     }
+    if (cur.id !== 0) snaps.delete(cur.id);  // expanded: its children hold their own snapshots
   }
+  const fb = fallback as State | null;
+  if (fb) return { won: true, ...pathTo(fb.id), expanded, states: states.length, seconds: (performance.now() - t0) / 1000,
+    gems: popcount(fb.gems), gemTotal: gemList.length, complete: false };
   return { won: false, route: [], moves: [], expanded, states: states.length, seconds: (performance.now() - t0) / 1000 };
 }
 
-/** Replays a route from a fresh build of the level: does it win? */
-export function replayWins(mode: string, num: number, route: number[]): boolean {
+/** Replays a route from a fresh build of the level: does it win, and how many diamonds does it take (the game's
+ * own red + blue + green counts)? */
+export function replay(mode: string, num: number, route: number[]): { won: boolean; gems: number } {
   const b = buildLevel(mode, num);
   firstFrame(b, 0);
   const st = new Float32Array(STATE_FLOATS);
   const hist = new PartnerHistory();
+  const cl = b.lv.myContactListener;
   for (const kb of route) {
     frame(b.lv, kb);
     readState(b.lv, b.host, b.table, 0, hist, b.nav, st);
-    if (st[IDX.won]) return true;
+    if (st[IDX.won]) break;
   }
-  return false;
+  return { won: st[IDX.won] > 0, gems: cl.RedCount + cl.BlueCount + cl.GreenCount };
 }
 
 if (process.argv[1]?.endsWith("macrosearch.js")) {
@@ -309,9 +513,12 @@ if (process.argv[1]?.endsWith("macrosearch.js")) {
   const seconds = Number(process.argv[3] ?? 600);
   const b = buildLevel(mode, Number(num));
   firstFrame(b, 0);
-  const r = search(b, seconds, (m) => console.log(m));
-  const verified = r.won ? replayWins(mode, Number(num), r.route) : false;
-  const out = { level: `${mode}-${num}`, ...r, verified, routeFrames: r.route.length };
+  const goal = process.argv[5] === "gems" ? "gems" : "win";
+  const seed = process.argv[6] ? JSON.parse(readFileSync(process.argv[6], "utf8")) : null;
+  const r = search(b, seconds, (m) => console.log(m), goal, seed ? (seed.route ?? seed.frames) : undefined);
+  const v = r.won ? replay(mode, Number(num), r.route) : { won: false, gems: 0 };
+  const out = { level: `${mode}-${num}`, ...r, verified: v.won, routeFrames: r.route.length, gems: v.gems,
+    gemTotal: levelGems(`${mode}-${num}`).length };
   console.log(JSON.stringify({ ...out, route: undefined, moves: r.moves.length }));
   if (process.argv[4]) writeFileSync(process.argv[4], JSON.stringify(out));
 }
