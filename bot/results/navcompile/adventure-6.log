@@ -1,0 +1,2 @@
+adventure-6 fire: placed 126/127; one-move generous 0.319, strict 0.019; regions: model-only 117/12586 (0.009), engine-only 226; door promised but engine has no way from 1 places (both: 111); 60.5s
+adventure-6 water: placed 143/144; one-move generous 0.357, strict 0.024; regions: model-only 2261/17588 (0.129), engine-only 0; door promised but engine has no way from 12 places (both: 121); 67.1s
