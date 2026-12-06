@@ -7,7 +7,19 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
-## UPDATE 23:00 Dec 5 — newest; read this first
+## UPDATE 00:30 Dec 6 — newest; read this first
+- Stall-watchdog bug (fixed, bf119cb): shortening/picking routes after a level's search wrote no status for
+  >20 min, so run_all.ps1 killed and retried it forever. rescan12 had FAILED this way at 20:34; search32 was on
+  its 3rd retry of adventure 9 (which it WON, first win at 16 min). Both restarted 00:05 with the fix; the
+  rerun32 waiter was relaunched around the restart.
+- Waypoint plan step 1 DONE: bot/waypoints.py (extract + Tracker, tests/test_waypoints.py). Wrote
+  waypoints.json for search32 adventure 1, 2, 3, 6, 7 (24-67 waypoints per character; each route reaches 100%
+  of its own, idle 0%). Watergirl 2 frames late: adventure 7 still wins; 1, 2, 3, 6 fail but reach 18%, 6%,
+  43%, 56% of the waypoints. Every level has only 1 route so far (rescan12 should add adventure 1-2 routes);
+  re-run waypoints.py when routes.npz files land. Next: step 2, jump-aware distances + the tracker in TS
+  (encode.ts, schema bump).
+
+## UPDATE 23:00 Dec 5
 - Adventure 3 SOLVED: stuck_a3b route, verified and shortened 1807 -> 921 frames (35.4 s). Copied into
   bot/runs/search32/goexplore/adventure-3 (demo.npz, demo.json, route_found.json; done.json now won, source
   stuck_a3b). search32 wins so far: adventure 1, 2, 3, 6, 7. Not won: 4, 5, 8.
