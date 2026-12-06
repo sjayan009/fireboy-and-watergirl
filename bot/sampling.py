@@ -481,6 +481,20 @@ def load_demos(root: str, level_set: str) -> dict[str, bytes]:
     return out
 
 
+def load_waypoints(root: str, level_set: str) -> dict[str, list]:
+    """bot/waypoints.py's waypoints.json under `root` (<root>/<mode>-<num>/) for the levels that have one: per level,
+    its routes, each [fire waypoints, water waypoints]."""
+    import json
+    import os
+    out = {}
+    for mode, num in levels(level_set):
+        p = os.path.join(root, f"{mode}-{num}", "waypoints.json")
+        if os.path.exists(p):
+            with open(p) as f:
+                out[f"{mode}-{num}"] = [[r["fire"], r["water"]] for r in json.load(f)["routes"]]
+    return out
+
+
 class SelfPlayEnv(gymnasium.Env):
     """Stage 0: one policy plays both characters. Each step takes both actions (index 0 Fireboy, 1 Watergirl) and
     returns both sides' observations, stacked on a leading axis of 2, each exactly what that side would see
@@ -494,6 +508,16 @@ class SelfPlayEnv(gymnasium.Env):
 
     backward: a BackwardCurriculum; resets without options then start from its demo states (and report back), and
     the episode end adds start (t / L, -1 for a spawn start) to info. Resets with options start at the spawn.
+
+    waypoints (load_waypoints) with waypoint_scale > 0: a team term, waypoint_scale x the rise in waypoint progress
+    (bot/waypoints.py Tracker: both characters' waypoints reached, best route), added to both rewards each step.
+    The tracker never goes back, so the term is at most waypoint_scale an episode and nothing pays twice. A start
+    from a route frame t counts route 0's waypoints before t as reached (no reward for walking back to them).
+    The episode end adds waypoints (the progress) to info.
+
+    Timing variety (both characters): sticky, the chance each character's executed action is its previous one
+    instead of the new one (sticky actions, Machado et al. 2018: noise of the environment, the sampled action is
+    what trains); start_jitter, route starts moved up to that many frames earlier, off the route's frame grid.
     """
 
     metadata = {"render_modes": []}
@@ -502,10 +526,14 @@ class SelfPlayEnv(gymnasium.Env):
                  shaping: bool = True, gamma: float = 0.99, p_unconstrained: float = 0.2,
                  delays: tuple[int, ...] = DELAYS, seed: int | None = None, cache: int = 4,
                  shaping_scale: float = 1.0, shaping_progress: bool = False,
-                 backward: BackwardCurriculum | None = None, door_shaping: float = 0.0):
+                 backward: BackwardCurriculum | None = None, door_shaping: float = 0.0,
+                 waypoints: dict[str, list] | None = None, waypoint_scale: float = 0.0, sticky: float = 0.0,
+                 start_jitter: int = 0):
         from fbwg_env import EnvClient
         self.shaping_scale, self.shaping_progress = shaping_scale, shaping_progress
         self.backward, self.door_shaping = backward, door_shaping
+        self.waypoints, self.waypoint_scale = waypoints or {}, waypoint_scale
+        self.sticky, self.start_jitter = sticky, start_jitter
         self.levels = levels(level_set)
         if level_set == "train" and set(self.levels) & set(HELD_OUT):
             raise AssertionError("a held-out level is in the training set")
@@ -544,6 +572,9 @@ class SelfPlayEnv(gymnasium.Env):
         if self.backward is not None and (options is None or o.get("route")):
             prefix, frames, t = self.backward.sample(f"{mode}-{num}", self.rng)
             self.bc = (f"{mode}-{num}", t)
+            if t is not None and self.start_jitter > 0 and len(prefix) > 0:
+                j = int(self.rng.integers(0, self.start_jitter + 1))
+                prefix, frames = prefix[:len(prefix) - min(j, len(prefix))], frames + min(j, len(prefix))
             if t is not None:
                 self.limit = min(self.time_limit, len(prefix) + frames)
         self.client.reset(0, mode, int(num), delay, side=self.k, seed=int(self.rng.integers(2**31)), prefix=prefix)
@@ -568,10 +599,25 @@ class SelfPlayEnv(gymnasium.Env):
         self.frames = len(prefix)  # a demo start has used that much of the time limit
         self.start_bfs = np.array([self.states[0]["fire_bfs"], self.states[0]["water_bfs"]])
         self.best_bfs = self.start_bfs.copy()
+        self.last_a = [0, 0]
+        self.tracker, self.wp = None, 0.0
+        routes = self.waypoints.get(key) if self.waypoint_scale > 0 else None
+        if routes:
+            from waypoints import Tracker
+            if len(prefix):
+                # Started along route 0 (the curriculum's demo): its waypoints before this frame count as reached.
+                self.tracker = Tracker([routes[0]])
+                self.tracker.next[0] = [sum(w["frame"] <= len(prefix) for w in routes[0][c]) for c in (0, 1)]
+            else:
+                self.tracker = Tracker(routes)
+            self.wp = self.tracker.update(self.states[0].vec.astype(np.float64))
         return self._obs(), {}
 
     def step(self, action):
         a = [int(action[0]), int(action[1])]
+        if self.sticky > 0:
+            a = [self.last_a[i] if self.rng.random() < self.sticky else a[i] for i in (0, 1)]
+        self.last_a = list(a)
         a[self.k] = self.constraints(a[self.k], self.states[self.k], self.k)
         prev = self.states
         (both,) = self.client.step_both([joint(0, ACTIONS[a[0]]) | joint(1, ACTIONS[a[1]])], self.repeat)
@@ -581,6 +627,9 @@ class SelfPlayEnv(gymnasium.Env):
         term = terminated(s)
         trunc = not term and self.frames >= self.limit
         r = np.array([self.rewards[i](prev[i], self.states[i], self.repeat, trunc) for i in (0, 1)])
+        if self.tracker is not None:
+            was, self.wp = self.wp, self.tracker.update(s.vec.astype(np.float64))
+            r += self.waypoint_scale * (self.wp - was)
         self.base_return += [self.base[i](prev[i], self.states[i], self.repeat, trunc) for i in (0, 1)]
         info = {"rewards": r, "mask": self.mask.copy()}
         self.best_bfs = np.minimum(self.best_bfs, [s["fire_bfs"], s["water_bfs"]])
@@ -591,7 +640,8 @@ class SelfPlayEnv(gymnasium.Env):
                         level=self.level_id, constrained=self.k, style=self.constraints.style_id,
                         frames=self.frames, progress_fire=float(progress[0]), progress_water=float(progress[1]),
                         doors=float(s["finish1"] > 0) + float(s["finish2"] > 0),
-                        base_fire=float(self.base_return[0]), base_water=float(self.base_return[1]))
+                        base_fire=float(self.base_return[0]), base_water=float(self.base_return[1]),
+                        waypoints=float(self.wp))
             if self.bc is not None:
                 level, t = self.bc
                 d = self.backward.demos.get(level)

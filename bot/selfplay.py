@@ -58,6 +58,10 @@ def parse_args(argv=None):
     p.add_argument("--bc-retreat", action="store_true", help="move the start one step toward the door when the "
                    "frontier's win rate stays under half --bc-threshold for 3 windows")
     p.add_argument("--bc-time-mult", type=float, default=3.0, help="a demo start may run this x the demo's rest")
+    p.add_argument("--waypoint-scale", type=float, default=0.0, help="team reward for waypoint progress (0-1 an "
+                   "episode, bot/waypoints.py), from the waypoints.json files under --demos")
+    p.add_argument("--sticky", type=float, default=0.0, help="chance each character repeats its last action")
+    p.add_argument("--start-jitter", type=int, default=0, help="route starts up to this many frames earlier")
     p.add_argument("--plot-backward", default=None, help="only plot this train.py run dir's Go-Explore and "
                    "backward-curriculum curves to --plot")
     p.add_argument("--plot-run", default=None, help="only plot this run dir (or label=dir,label=dir) to --plot")
@@ -79,7 +83,20 @@ def flat(obs):
 def env_kwargs(args, backward=None):
     return dict(level_set=args.levels, action_repeat=args.action_repeat, time_limit=args.time_limit, shaping=True,
                 gamma=args.gamma, p_unconstrained=args.p_unconstrained, shaping_scale=args.shaping_scale,
-                shaping_progress=args.progress_shaping, backward=backward, door_shaping=args.door_shaping)
+                shaping_progress=args.progress_shaping, backward=backward, door_shaping=args.door_shaping,
+                waypoints=waypoints_of(args), waypoint_scale=args.waypoint_scale, sticky=args.sticky,
+                start_jitter=args.start_jitter)
+
+
+def waypoints_of(args):
+    """The waypoints.json files under --demos, when --waypoint-scale asks for them."""
+    if not (args.demos and args.waypoint_scale > 0):
+        return None
+    from sampling import load_waypoints
+    w = load_waypoints(args.demos, args.levels)
+    if not w:
+        raise SystemExit(f"--waypoint-scale needs waypoints.json under {args.demos} (python bot/waypoints.py)")
+    return w
 
 
 def backward_curriculum(args):
