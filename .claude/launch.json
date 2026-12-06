@@ -11,6 +11,15 @@
       "port": 5174
     },
     {
+      "name": "app-demo",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FBWG_PLACEHOLDER_ENV=1&& npm run dev"
+      ],
+      "port": 5174
+    },
+    {
       "name": "engine",
       "runtimeExecutable": "node",
       "runtimeArgs": [

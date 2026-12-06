@@ -195,6 +195,8 @@ export default defineConfig(({ command }) => ({
   define: {
     ...publicEnv(command === "serve"),
     __ASSETS__: JSON.stringify(assetBase(command === "serve")),
+    // Dev-only demo viewer (app/src/bot/demo.ts) reads bot/runs through /@fs/; empty in a build.
+    __REPO_ROOT__: JSON.stringify(command === "serve" ? resolve(HERE, "..").replace(/\\/g, "/") : ""),
   },
   resolve: {
     // The compiled engine, so the app gets its types as well as its code.

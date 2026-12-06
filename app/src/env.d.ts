@@ -2,6 +2,8 @@
  * Injected by vite.config.ts, which names the two public values explicitly so
  * that a secret cannot reach the bundle by being mis-prefixed.
  */
+/** The repo root on disk, for the dev-only demo viewer; "" in a build. */
+declare const __REPO_ROOT__: string;
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_KEY__: string;
 /** Cloudflare Turnstile's public site key; empty means no widget. */

@@ -1154,6 +1154,9 @@ export function playScreen(host: HTMLElement,
     (window as unknown as Record<string, unknown>).__fbwg = {
       view, progress, drainOutbox, get lobby() { return lobby; },
     };
+    // __fbwgDemo("adventure-2") in the console: watch a Go-Explore winning route (app/src/bot/demo.ts).
+    (window as unknown as Record<string, unknown>).__fbwgDemo = (level = "adventure-1", run = "goexplore_pilot") =>
+      import("../bot/demo.js").then((m) => m.playDemo(view, hideCards, level, run));
   }
 
   // ---- the banner --------------------------------------------------------
