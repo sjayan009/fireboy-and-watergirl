@@ -22,6 +22,12 @@ attribution in commits).
   in the real game; the old search never won it), 6 won (1291 frames, 11/14 gems). Adventure 3: two correct
   refutations (lever needs more than the start / button 0), then no plan: the pulley shaft (weight) is what the
   abstract planner can't express; loose-body novelty is in the batch's build to help.
+- 15:37 partial batch: WON adventure 6 (1187 frames, 11/14 gems; best route yet) and 7 (987 frames, 8/12). NOT won:
+  adventure 1, 2, 3, 4, 5, 8. REGRESSION: adventure 1 and 4 won earlier today (b0b5c15 build: 272 s, 101 s); this
+  batch's build adds loose-body novelty (885b276), suspected (every box push / pulley wiggle counts as novel).
+  AUTOMATED (detached, pid 64964): ai-rl-bot-nav/bot/runs/rerun_failed.py waits for the batch, saves
+  summary_batch1.md, rebuilds, re-runs every unsolved level with FBWG_MS_LOOSE=0 (summary_rerun.md), refreshes the
+  viewer. Log: bot/results/macrosearch/rerun.log. Compare the two summaries to settle the regression.
 - NEXT (in order): read summary.md; show the owner (dev server "app-demo", viewer at
   http://localhost:5174/@fs/<ai-rl-bot path>/bot/results/viz/mapviz.html, demos __fbwgDemo(level, "planner"));
   stop the dev server afterwards (owner's rule: only for findings or errors). Then: gems pass needs longer budgets
