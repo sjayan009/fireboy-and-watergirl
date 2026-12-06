@@ -18,7 +18,9 @@ attribution in commits).
 - RUNNING: wp_pilot1 in the nav worktree (bot/runs/wp_pilot1; GPU; adventure 1,2,3,6,7,9; waypoint scale 10;
   12M steps, ETA ~05:25). Do not rebuild the nav worktree's engine/dist while it runs.
 - RUNNING: route_watch.py (detached, nav worktree): bot/results/route_watch.jsonl in the ai-rl-bot worktree.
-- search32 won adventure 9 (2595 frames); rescan12 finished (adventure 1-2: one distinct route each).
+- search32 won adventure 9 (2595 frames) and 11; not 10. rescan12 finished (adventure 1-2: one route each).
+- RUNNING: nav worktree bot/runs/overnight_chain.py (detached): wp_pilot1 -> eval -> wp_pilot2 -> eval, numbers
+  appended to bot/results/overnight_2026-12-06.md. Causal plans: bot/results/navplan.md (6bcdb14).
 
 ## UPDATE 00:30 Dec 6
 - Stall-watchdog bug (fixed, bf119cb): shortening/picking routes after a level's search wrote no status for
