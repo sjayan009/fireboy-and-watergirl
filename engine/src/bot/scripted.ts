@@ -95,9 +95,9 @@ export type FsmState = typeof FSM[number];
 
 // ---- the level model -------------------------------------------------------
 
-interface Pose { x: number; y: number; a: number }
+export interface Pose { x: number; y: number; a: number }
 
-interface Mover {
+export interface Mover {
   slot: number;
   body: Ported;
   joint: Ported;
@@ -110,11 +110,11 @@ interface Mover {
   trig: number;
 }
 
-interface Box { body: Ported; hh: number; places: Pose[] }
+export interface Box { body: Ported; hh: number; places: Pose[] }
 
-const enum K { Door, Lever, Button, Top, Push, After, Here }
+export const enum K { Door, Lever, Button, Top, Push, After, Here }
 
-interface Key {
+export interface Key {
   kind: K;
   /** Cell indices any of which counts as being at the key. */
   cells: number[];
@@ -126,7 +126,7 @@ interface Key {
   x?: number;
 }
 
-interface Model {
+export interface Model {
   table: Table;
   base: [Uint8Array, Uint8Array];
   movers: Mover[];
@@ -172,7 +172,7 @@ function moverValues(joint: Ported, rot: boolean, byLever: boolean): [number, nu
 const jointValue = (m: Mover): number => (m.rot ? m.joint.GetJointAngle() : m.joint.GetJointTranslation());
 
 /** The pose a mover's body takes at joint value v (translation counts against the axis: body 1 is the platform). */
-function poseAt(m: Mover, v: number): Pose {
+export function poseAt(m: Mover, v: number): Pose {
   const p = m.body.GetPosition();
   const a = m.body.GetAngle();
   if (!m.rot) {
@@ -187,12 +187,12 @@ function poseAt(m: Mover, v: number): Pose {
   return { x: q.x + cs * rx - sn * ry, y: q.y + sn * rx + cs * ry, a: a + d };
 }
 
-const livePose = (b: Ported): Pose => ({ x: b.GetPosition().x, y: b.GetPosition().y, a: b.GetAngle() });
+export const livePose = (b: Ported): Pose => ({ x: b.GetPosition().x, y: b.GetPosition().y, a: b.GetAngle() });
 
 const SAMPLES: [number, number][] = [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]];
 
 /** Cells a body covers at a pose: at least two of four sample points per cell inside a shape. */
-function raster(body: Ported, pose: Pose, out: Set<number>): void {
+export function raster(body: Ported, pose: Pose, out: Set<number>): void {
   const cs = Math.cos(pose.a), sn = Math.sin(pose.a);
   for (let s = body.GetShapeList(); s; s = s.GetNext()) {
     if (s.IsSensor()) continue;
@@ -262,7 +262,7 @@ function halfSize(body: Ported): [number, number] {
  * the place it stops against a wall, each way. (A box stopped just past a
  * drop sits against the drop's wall with no room behind it to push again.)
  */
-function boxPlaces(cells: Uint8Array, body: Ported): Pose[] {
+export function boxPlaces(cells: Uint8Array, body: Ported, trail?: (pose: Pose) => void): Pose[] {
   const p = body.GetPosition();
   const [hw, hh] = halfSize(body);
   const kind = (x: number, y: number): number => {
@@ -295,6 +295,7 @@ function boxPlaces(cells: Uint8Array, body: Ported): Pose[] {
       const s = supportAt(x, y + hh);
       if (s === Infinity) break;
       if (s > y + hh + 0.3) y = s - hh;
+      trail?.({ x, y, a: 0 });
     }
   }
   return out.filter((q) => Math.abs(q.x - p.x) > 1.5);
@@ -304,7 +305,7 @@ function boxPlaces(cells: Uint8Array, body: Ported): Pose[] {
 const pushCell = (q: Pose, hh: number, d: number, extra = 0): number =>
   cellOf(Math.round(q.y + hh + 0.5) - 1, Math.round(q.x - d * (1.5 + extra)));
 
-function buildModel(lv: Ported): Model {
+export function buildModel(lv: Ported): Model {
   const table = buildTable(lv);
   const info = levelStatic(lv);
   const base: [Uint8Array, Uint8Array] = [
@@ -405,9 +406,9 @@ function buildModel(lv: Ported): Model {
 // ---- arrangements and graphs ----------------------------------------------
 
 /** One arrangement of the level: lever states, which buttons are held, where each box is (0 live, k place k). */
-interface Config { levers: number; held: number; boxes: number[] }
+export interface Config { levers: number; held: number; boxes: number[] }
 
-function moverTriggered(m: Mover, cfg: Config): boolean {
+export function moverTriggered(m: Mover, cfg: Config): boolean {
   if (m.levers.length) return ((cfg.levers >> m.levers[m.levers.length - 1]) & 1) === 1;
   return m.buttons.some((b) => ((cfg.held >> b) & 1) === 1);
 }
@@ -445,7 +446,7 @@ function graphFor(md: Model, who: number, cfg: Config): NavGraph {
 }
 
 /** Rasterise the bodies nobody drives (balls, seesaws, pulleys, loose platforms) as they are now. */
-function refreshOthers(md: Model): void {
+export function refreshOthers(md: Model): void {
   const cov = new Set<number>();
   for (const o of md.others) {
     if (!md.hanging.includes(o)) { raster(o, livePose(o), cov); continue; }
@@ -677,11 +678,11 @@ const grounded = (stack: Ported[]): boolean => {
   return y < -0.2;
 };
 
-const leverOn = (j: Ported): boolean => {
+export const leverOn = (j: Ported): boolean => {
   const onis = j.GetUserData().GetUserData().onis;
   return onis === "l" ? j.GetJointAngle() > 0 : j.GetJointAngle() < 0;
 };
-const buttonDown = (j: Ported): boolean => {
+export const buttonDown = (j: Ported): boolean => {
   const b = j.GetUserData();
   return b.GetPosition().y - b.GetUserData().originy > 0.25;
 };

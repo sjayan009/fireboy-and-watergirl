@@ -81,7 +81,7 @@ function rnd(): number {
 interface Ends { recuents: number; gameOvers: number }
 
 /** A Game on this level after its first frame, run with `first`, its ending calls counted. */
-function liveGame(mode: string, num: number, clock = 0, first = 0): { game: Ported; gh: GameHost; ends: Ends; bfs: Built["bfs"] } {
+function liveGame(mode: string, num: number, clock = 0, first = 0): { game: Ported; gh: GameHost; ends: Ends; nav: Built["nav"] } {
   const game: Ported = new (Game as Ported)();
   const gh = new GameHost(game);
   const ends: Ends = { recuents: 0, gameOvers: 0 };
@@ -96,15 +96,15 @@ function liveGame(mode: string, num: number, clock = 0, first = 0): { game: Port
   hists.set(lv, new PartnerHistory());
   gh.step(first);
   pushed(lv, first);
-  // The BFS fields are static: take the env's own for the same level.
-  return { game, gh, ends, bfs: bfsOf(mode, num) };
+  // The distances depend only on the level and its lever and button states: the env's own serve the live game.
+  return { game, gh, ends, nav: navOf(mode, num) };
 }
 
-const bfsCache = new Map<string, Built["bfs"]>();
-function bfsOf(mode: string, num: number): Built["bfs"] {
+const navCache = new Map<string, Built["nav"]>();
+function navOf(mode: string, num: number): Built["nav"] {
   const k = `${mode}-${num}`;
-  if (!bfsCache.has(k)) bfsCache.set(k, buildLevel(mode, num).bfs);
-  return bfsCache.get(k)!;
+  if (!navCache.has(k)) navCache.set(k, buildLevel(mode, num).nav);
+  return navCache.get(k)!;
 }
 
 /** The env's level, built or restored, after its first frame, run with `first`. */
@@ -119,10 +119,10 @@ function envLevel(built: Built, first: number): Built {
 const ended = (e: Ends): boolean => e.recuents + e.gameOvers > 0;
 
 /** What differs between the two levels after a frame run with `keys`, or "". */
-function differ(a: Ported, aEnds: Ends, b: Ported, bEnds: Ends, keys: number, bfs: Built["bfs"]): string {
+function differ(a: Ported, aEnds: Ends, b: Ported, bEnds: Ends, keys: number, nav: Built["nav"]): string {
   if (hashLevel(a) !== hashLevel(b)) return "hash";
-  const sa = readState(a, aEnds, tables.get(a)!, keys, hists.get(a)!, bfs);
-  const sb = readState(b, bEnds, tables.get(b)!, keys, hists.get(b)!, bfs);
+  const sa = readState(a, aEnds, tables.get(a)!, keys, hists.get(a)!, nav);
+  const sb = readState(b, bEnds, tables.get(b)!, keys, hists.get(b)!, nav);
   const k = sa.findIndex((x, i) => !Object.is(x, sb[i]));
   if (k >= 0) return `${STATE_NAMES[k]} ${sa[k]} vs ${sb[k]}`;
   const da = readDyn(a);
@@ -151,7 +151,7 @@ let poked = 0;
  */
 function race(live: ReturnType<typeof liveGame>, env: Built, first: number, bits: number[]): string {
   const glv = live.game.m_level;
-  let what = differ(glv, live.ends, env.lv, env.host, first, env.bfs);
+  let what = differ(glv, live.ends, env.lv, env.host, first, env.nav);
   if (what) return `at reset: ${what}`;
   for (let f = 0; f < bits.length && !ended(live.ends) && !ended(env.host); f++) {
     live.gh.step(bits[f]);
@@ -162,7 +162,7 @@ function race(live: ReturnType<typeof liveGame>, env: Built, first: number, bits
     if (SoundBus.queue.length) SoundBus.drain();
     press(live.game);
     if (flags(glv) !== bits[f]) poked++;
-    what = differ(glv, live.ends, env.lv, env.host, bits[f], env.bfs);
+    what = differ(glv, live.ends, env.lv, env.host, bits[f], env.nav);
     if (what) return `frame ${f + 1}: ${what}`;
   }
   return "";
@@ -225,14 +225,14 @@ for (const [mode, num] of LEVELS) {
         else put(lv.pers2, poolCell(lv, POOLS.lava)!, -0.6);
       }
     }
-    let what = differ(glv, live.ends, env.lv, env.host, 0, env.bfs);
+    let what = differ(glv, live.ends, env.lv, env.host, 0, env.nav);
     let f = 0;
     for (; !what && f < ENDING_FRAMES && !(ended(live.ends) && ended(env.host)); f++) {
       live.gh.step(0);
       pushed(glv, 0);
       frame(env.lv, 0);
       pushed(env.lv, 0);
-      what = differ(glv, live.ends, env.lv, env.host, 0, env.bfs);
+      what = differ(glv, live.ends, env.lv, env.host, 0, env.nav);
     }
     const want = ending === "win" ? "recuents" : "gameOvers";
     expect(!what && live.ends[want] === 1 && env.host[want] === 1,

@@ -596,7 +596,7 @@ export class NavGraph {
 }
 
 /** A min-heap of node ids keyed by a float distance array. */
-function dijkstra(count: number, sources: { n: number; d: number }[], next: (n: number, visit: (m: number, w: number) => void) => void,
+export function dijkstra(count: number, sources: { n: number; d: number }[], next: (n: number, visit: (m: number, w: number) => void) => void,
   dist: Float64Array, prev?: Int32Array): void {
   dist.fill(Infinity);
   prev?.fill(-1);

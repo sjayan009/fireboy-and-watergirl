@@ -2,14 +2,14 @@
 entity table, the trigger links, the BFS planes, and a settled start."""
 from __future__ import annotations
 
-from collections import Counter, deque
+from collections import Counter
 
 import numpy as np
 import pytest
 
 from envtools import LEVELS, EnvClient, entities, level_file, rand_bits, run, same
 from fbwg_env import (
-    COLS, DYN_BLUE, DYN_GREEN, DYN_RED, ENTITY_SLOTS, F, FIRE_HAZARDS, KIND, LEVER_SLOTS, PUSHER_SLOTS, ROWS,
+    DYN_BLUE, DYN_GREEN, DYN_RED, ENTITY_SLOTS, F, FIRE_HAZARDS, KIND, LEVER_SLOTS, PUSHER_SLOTS,
     SOLID, WATER_HAZARDS, cell,
 )
 
@@ -116,20 +116,6 @@ def test_trigger_links_match_extracted(levels, mode, num):
             assert kinds[t] in (KIND["slide"], KIND["rot"]), (t, kinds[t])
 
 
-def python_bfs(grid, door, hazards, walls):
-    dist = np.full(grid.shape, -1)
-    dist[door] = 0
-    q = deque([door])
-    ok = (grid != SOLID) & ~np.isin(grid, hazards) & ~walls
-    while q:
-        r, c = q.popleft()
-        for rr, cc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
-            if 0 <= rr < ROWS and 0 <= cc < COLS and dist[rr, cc] < 0 and ok[rr, cc]:
-                dist[rr, cc] = dist[r, c] + 1
-                q.append((rr, cc))
-    return np.where(dist >= 0, dist / (dist.max() + 1), 1.0).astype(np.float32)
-
-
 @pytest.mark.parametrize("mode,num", LEVELS)
 def test_planes_and_bfs(levels, mode, num):
     info, st = levels[mode, num]
@@ -141,13 +127,15 @@ def test_planes_and_bfs(levels, mode, num):
         assert np.array_equal(p[5 + k], np.isin(g, codes).astype(np.float32))
     for k, door in enumerate((info.fire_door, info.water_door)):
         assert p[8 + k].sum() == 1 and p[8 + k][door] == 1
-    assert np.array_equal(p[10], python_bfs(g, info.fire_door, FIRE_HAZARDS, info.obstacles))
-    assert np.array_equal(p[11], python_bfs(g, info.water_door, WATER_HAZARDS, info.obstacles))
-    for k, who in enumerate(("fire", "water")):
-        assert st[f"{who}_bfs"] == p[10 + k][cell(st[f"{who}_x"], st[f"{who}_y"])]
-    # The seesaw bases are the only obstacles, never grid-solid, walls to the BFS.
+    # The distance planes (navdist.ts, schema 11; engine/src/bot/navcheck.ts checks them on every level): in
+    # [0, 1], each door 0 for its own character, and the state's distances in [0, 1] too.
+    for k, door in enumerate((info.fire_door, info.water_door)):
+        assert np.all((p[10 + k] >= 0) & (p[10 + k] <= 1)) and p[10 + k][door] == 0
+    for who in ("fire", "water"):
+        assert 0 <= st[f"{who}_bfs"] <= 1
+    # The seesaw bases are the only obstacles, never grid-solid.
     assert info.obstacles.any() == ((mode, num) in (("adventure", 10), ("speed", 5)))
-    assert not (g[info.obstacles] == SOLID).any() and np.all(p[10:, info.obstacles] == 1)
+    assert not (g[info.obstacles] == SOLID).any()
 
 
 def test_reset_fields_and_settled_start():

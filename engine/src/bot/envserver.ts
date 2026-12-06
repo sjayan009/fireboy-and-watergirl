@@ -229,8 +229,8 @@ class Env {
   get lastBrainBits(): number { return this.brainBits; }
 
   private read(side = this.side): void {
-    const { lv, host, table, bfs } = this.level;
-    readState(lv, host, table, this.keys, this.hists[side], bfs, this.state);
+    const { lv, host, table, nav } = this.level;
+    readState(lv, host, table, this.keys, this.hists[side], nav, this.state);
     readDyn(lv, this.dyn);
   }
 

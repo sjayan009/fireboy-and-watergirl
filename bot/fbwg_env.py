@@ -29,7 +29,7 @@ SERVER = ROOT / "engine" / "dist" / "bot" / "envserver.js"
 VERSION_TS = ROOT / "engine" / "src" / "version.ts"
 
 # Bump with engine/src/bot/state.ts; the client refuses any other server.
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 ROWS, COLS = 29, 39
 LEVER_SLOTS = PUSHER_SLOTS = 12
 ENTITY_SLOTS = 24
