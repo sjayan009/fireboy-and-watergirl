@@ -15,6 +15,14 @@ Selection: weight 1/sqrt(times chosen + 1) * exp(--beta * (progress - best progr
 progress = mean over both characters of (1 - own-door BFS distance) + a quarter of each door's open playhead
 + --hold-bonus per character pressing a button (cooperation: one holds, the other goes).
 
+Mechanics (stuck levels; both off by default): --mech-weight adds to progress, while some lever is still where the
+level started it, mech-weight x (1 - path distance of the nearer character to the nearest such lever's tile or the
+tile beside it), the BFS of encode.ts over the static grid with that character's hazards. Adventure 3 shows why:
+its gate opens from a lever on a ledge in the top-left corner, far from the doors, so door distance alone steers
+every rollout away from it. --stratify judges progress within each lever configuration (exp(beta x (progress -
+the best in the cell's configuration)) and divides by sqrt(cells in it)), so a configuration reached for the
+first time is explored at once instead of losing to the old one's best cells.
+
 Exploration: from the cell's state, up to --explore-steps decisions of random joint actions (6 x 6), each held for
 --repeat frames; each character keeps its last action with probability --sticky. With probability --p-freeze one
 character (either) stays idle for the whole rollout; from a cell where a character presses a button, that
@@ -47,8 +55,8 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fbwg_env import (ACTIONS, ENTITY_SLOTS, KIND, LEVER_SLOTS, PUSHER_SLOTS, TIME_LIMIT, WHO, EnvClient,  # noqa: E402
-                      F, State, joint)
+from fbwg_env import (ACTIONS, ENTITY_SLOTS, FIRE_HAZARDS, KIND, LEVER_SLOTS, PUSHER_SLOTS, SOLID, TIME_LIMIT,  # noqa: E402
+                      WATER_HAZARDS, WHO, EnvClient, F, State, joint)
 
 _POS = np.array([F["fire_y"], F["fire_x"], F["water_y"], F["water_x"]])
 _LEV = np.array([F[f"lever{i}"] for i in range(LEVER_SLOTS)])
@@ -83,14 +91,84 @@ def frames_of(decisions: bytes, repeat: int) -> bytes:
     return np.repeat(np.frombuffer(decisions, np.uint8), repeat).tobytes()
 
 
+_LEVER_BYTES = slice(2 * len(_POS), 2 * (len(_POS) + LEVER_SLOTS))  # cell_key's rounded levers
+
+
+def lever_config(key: bytes) -> bytes:
+    """The lever part of a cell key: the configuration --stratify groups cells by."""
+    return key[_LEVER_BYTES]
+
+
+def bfs_field(grid: np.ndarray, walls: np.ndarray, sources: list[tuple[int, int]], hazards) -> np.ndarray:
+    """encode.ts bfsField from several sources: 4-connected steps through tiles that are neither solid, nor one
+    of `hazards`, nor walls; distance / (farthest + 1), 1 where unreachable."""
+    rows, cols = grid.shape
+    open_ = (grid != SOLID) & ~np.isin(grid, hazards) & ~walls
+    dist = np.full(grid.shape, -1, np.int32)
+    queue = [(r, c) for r, c in sources if 0 <= r < rows and 0 <= c < cols]
+    for r, c in queue:
+        dist[r, c] = 0
+    head, far = 0, 0
+    while head < len(queue):
+        r, c = queue[head]
+        head += 1
+        for rr, cc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
+            if 0 <= rr < rows and 0 <= cc < cols and dist[rr, cc] < 0 and open_[rr, cc]:
+                dist[rr, cc] = dist[r, c] + 1
+                far = max(far, dist[rr, cc])
+                queue.append((rr, cc))
+    return np.where(dist >= 0, dist / (far + 1), 1.0).astype(np.float32)
+
+
+class Mechanics:
+    """Per lever of a level: its index, the value it starts at, and each character's distance field to it (see
+    the module doc). Levers are entities of kind lever in myLevers order, as lever<i> are."""
+
+    def __init__(self, s: State, info):
+        self.levers = []
+        kinds = [int(s[f"ent{k}_kind"]) for k in range(ENTITY_SLOTS)]
+        lever_ents = [k for k, kind in enumerate(kinds) if kind == KIND["lever"]]
+        for i, k in enumerate(lever_ents):
+            r, c = int(math.floor(s[f"ent{k}_y"])), int(math.floor(s[f"ent{k}_x"]))
+            src = [(r, c), (r, c - 1), (r, c + 1)]
+            fields = [bfs_field(info.grid, info.obstacles, src, h) for h in (FIRE_HAZARDS, WATER_HAZARDS)]
+            self.levers.append((i, round(s[f"lever{i}"]), fields))
+
+    def proximity(self, s: State) -> float:
+        """1 - the nearer character's distance to the nearest lever still at its start value; 0 if none is."""
+        best = 1.0
+        for i, start, (ff, wf) in self.levers:
+            if round(s[f"lever{i}"]) != start:
+                continue
+            for who, f in (("fire", ff), ("water", wf)):
+                r, c = int(math.floor(s[f"{who}_y"] + 0.5)), int(math.floor(s[f"{who}_x"] + 0.5))
+                if 0 <= r < f.shape[0] and 0 <= c < f.shape[1]:
+                    best = min(best, float(f[r, c]))
+        return 1.0 - best if any(round(s[f"lever{i}"]) == start for i, start, _ in self.levers) else 0.0
+
+
 class Archive:
-    """Cells in discovery order: key -> index, and per index the shortest decision prefix, times chosen, progress."""
+    """Cells in discovery order: key -> index, and per index the shortest decision prefix, times chosen, progress,
+    and lever configuration (an id into cfgs)."""
 
     def __init__(self):
         self.index: dict[bytes, int] = {}
         self.prefix: list[bytes] = []
         self.chosen: list[int] = []
         self.prog: list[float] = []
+        self.cfg: list[int] = []
+        self.cfgs: dict[bytes, int] = {}
+
+    def restore_cfg(self) -> None:
+        """Lever configurations for an archive saved before they were kept (derived from the keys)."""
+        if len(self.cfg) == len(self.prefix):
+            return
+        keys = [b""] * len(self.prefix)
+        for k, i in self.index.items():
+            keys[i] = k
+        self.cfg, self.cfgs = [], {}
+        for k in keys:
+            self.cfg.append(self.cfgs.setdefault(lever_config(k), len(self.cfgs)))
 
     def __len__(self):
         return len(self.prefix)
@@ -108,12 +186,20 @@ class Archive:
             self.prefix.append(prefix)
             self.chosen.append(0)
             self.prog.append(prog)
+            self.cfg.append(self.cfgs.setdefault(lever_config(key), len(self.cfgs)))
         else:
             self.prefix[i], self.prog[i] = prefix, prog
 
-    def weights(self, beta: float) -> np.ndarray:
+    def weights(self, beta: float, stratify: bool = False) -> np.ndarray:
         prog = np.array(self.prog)
-        w = np.exp(beta * (prog - prog.max())) / np.sqrt(np.array(self.chosen) + 1.0)
+        if not stratify:
+            w = np.exp(beta * (prog - prog.max())) / np.sqrt(np.array(self.chosen) + 1.0)
+            return w / w.sum()
+        cfg = np.array(self.cfg)
+        best = np.full(len(self.cfgs), -np.inf)
+        np.maximum.at(best, cfg, prog)
+        count = np.bincount(cfg, minlength=len(self.cfgs))
+        w = np.exp(beta * (prog - best[cfg])) / np.sqrt(np.array(self.chosen) + 1.0) / np.sqrt(count[cfg])
         return w / w.sum()
 
 
@@ -138,11 +224,13 @@ class GoExplore:
             with open(path, "rb") as f:
                 d = pickle.load(f)
             self.arch.__dict__.update(d["arch"])  # plain lists: the pickle must not name this module
+            self.arch.restore_cfg()
             self.win, self.elapsed = d["win"], d["elapsed"]
             self.wins = d.get("wins", [self.win] if self.win else [])  # archives from before routes.npz
             self.first_win_s, self.best_win_s = d["first_win_s"], d["best_win_s"]
             self.counts, self.history, self.starts = d["counts"], d["history"], d["starts"] + 1
         self._picks: list[int] = []
+        self.mech: Mechanics | None = None
 
     # ---- selection ------------------------------------------------------------------------------
 
@@ -150,7 +238,7 @@ class GoExplore:
         """A cell index; called under the lock. Weights are recomputed once per batch of picks."""
         if not self._picks:
             n = 4 * self.a.servers * self.a.envs_per_server
-            self._picks = list(rng.choice(len(self.arch), n, p=self.arch.weights(self.a.beta)))
+            self._picks = list(rng.choice(len(self.arch), n, p=self.arch.weights(self.a.beta, self.a.stratify)))
         i = int(self._picks.pop())
         self.arch.chosen[i] += 1
         return i
@@ -202,7 +290,10 @@ class GoExplore:
                     restart.append(j)
                 else:
                     held = (s["fire_button"] >= 0) + (s["water_button"] >= 0)
-                    found.append((j, cell_key(s, a.cell_size), n, progress(s) + a.hold_bonus * held))
+                    prog = progress(s) + a.hold_bonus * held
+                    if self.mech is not None:
+                        prog += a.mech_weight * self.mech.proximity(s)
+                    found.append((j, cell_key(s, a.cell_size), n, prog))
                     if steps[j] >= a.explore_steps:
                         restart.append(j)
             with self.lock:
@@ -266,9 +357,12 @@ class GoExplore:
             no_throttle()
             for c in clients:
                 no_throttle(c.proc._handle)
+            s = clients[0].reset(0, self.mode, self.num)
+            if a.mech_weight > 0:
+                self.mech = Mechanics(s, clients[0].info(0))
             if not len(self.arch):
-                s = clients[0].reset(0, self.mode, self.num)
-                self.arch.put(-1, cell_key(s, a.cell_size), b"", progress(s))
+                prog = progress(s) + (a.mech_weight * self.mech.proximity(s) if self.mech else 0.0)
+                self.arch.put(-1, cell_key(s, a.cell_size), b"", prog)
             self._t0 = time.time()
             base = dict(self.counts)
             seed = a.seed + 7919 * self.starts
@@ -563,6 +657,10 @@ def make_parser():
                    "presses a button keeps that character idle (holding it)")
     p.add_argument("--hold-bonus", type=float, default=0.1, help="selection progress added per character on a button")
     p.add_argument("--cell-size", type=int, default=2, help="tiles per cell side")
+    p.add_argument("--mech-weight", type=float, default=0.0,
+                   help="progress for nearing a lever still at its start (stuck levels; 0 = off)")
+    p.add_argument("--stratify", action=argparse.BooleanOptionalAction, default=False,
+                   help="judge progress within each lever configuration (stuck levels)")
     p.add_argument("--routes", type=int, default=10, help="routes.npz keeps up to this many wins with different paths")
     p.add_argument("--route-distance", type=float, default=0.25,
                    help="minimum Jaccard distance between kept routes' 4-tile footprints")

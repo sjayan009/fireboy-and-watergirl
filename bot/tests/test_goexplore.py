@@ -145,6 +145,47 @@ def test_diverse_routes_drop_copies_of_the_same_path(server, tmp_path):
     r = np.load(tmp_path / "routes.npz")
     assert sorted(r.files) == ["r0", "r1"] and [len(r[f]) for f in ("r0", "r1")] == lens
 
+
+def test_bfs_field_is_encode_ts_and_levers_pull(client):
+    """bfs_field from a door reproduces the server's BFS plane; on adventure 3 (its gate opens from a lever in the
+    far corner) the lever term grows as Fireboy nears the lever and is 0 once the lever has moved."""
+    from fbwg_env import FIRE_HAZARDS
+    c = EnvClient(1, cache=1)
+    try:
+        s = c.reset(0, "adventure", 3)
+        info = c.info(0)
+        assert np.array_equal(goexplore.bfs_field(info.grid, info.obstacles, [info.fire_door], FIRE_HAZARDS),
+                              info.planes[-2])
+        m = goexplore.Mechanics(s, info)
+        assert [(i, start) for i, start, _ in m.levers] == [(0, -1)]
+        near = s.vec.copy()
+        near[goexplore.F["fire_x"]], near[goexplore.F["fire_y"]] = 3.9, 5.5   # under the lever's ledge
+        moved = near.copy()
+        moved[goexplore.F["lever0"]] = 1.0
+        as_state = lambda v: type(s)(v, s.hash, s.dyn)
+        assert m.proximity(as_state(near)) > m.proximity(s) > 0 and m.proximity(as_state(moved)) == 0.0
+    finally:
+        c.close()
+
+
+def test_stratified_selection_explores_a_new_lever_configuration():
+    """--stratify: one cell in a lever configuration never seen before outweighs the old configuration's best,
+    though its progress is far lower; restore_cfg rebuilds configurations for an archive saved without them."""
+    def key(lever0):
+        k = np.zeros(4 + goexplore.LEVER_SLOTS, np.int16)
+        k[4] = lever0
+        return k.tobytes() + bytes([len(arch.prefix) % 256, len(arch.prefix) // 256])
+    arch = goexplore.Archive()
+    for i in range(500):
+        arch.put(-1, key(-1), b"", 0.9 if i == 0 else 0.5)
+    arch.put(-1, key(1), b"", 0.2)  # the lever flipped, far from the doors
+    plain, strat = arch.weights(4.0), arch.weights(4.0, stratify=True)
+    assert strat[-1] > strat[0] and plain[-1] < plain[0]
+    saved = goexplore.Archive()
+    saved.__dict__.update({k: v for k, v in arch.__dict__.items() if k not in ("cfg", "cfgs")})
+    saved.restore_cfg()
+    assert saved.cfg == arch.cfg
+
 # ---- the backward curriculum --------------------------------------------------
 
 def test_backward_curriculum_starts_and_moves_back():
