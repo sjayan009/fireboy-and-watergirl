@@ -7,7 +7,28 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
-## UPDATE 02:25 Dec 6 (overnight) — newest; read this first
+## UPDATE 10:30 Dec 6 (day) — newest; read this first
+- Overnight result: wp_pilot1 (waypoint reward + jump-aware distances, backward curriculum) stalled near the doors
+  (mean start 0.925, spawn 0%; eval bot/results/eval_wp_pilot1.md). wp_pilot2 stopped at ~60% on the owner's word.
+- Diagnosis (pilot 1 episodes.csv + replays): the frontier stops at the first hard movement skill. Adventure 1: a
+  3-row climb at 87% of the route (Fireboy (4,5.7) -> (9.3,2.8); greedy 0/20, sampled 9/20), another climb at 80%;
+  adventures 2/3/7/9: pool jumps (deaths ~90-100% one bin before the frontier). The rest of each route never
+  trains.
+- NAV WORKTREE (ai-rl-bot-nav), uncommitted until tests pass: sampling.SegmentCurriculum (selfplay
+  --segment-frames N: starts all along each route, success = the next N route frames' waypoints; needs
+  --waypoint-scale) and selfplay.RouteAux (--bc-aux routes.npz: route imitation beside PPO, own Adam, lr fades to
+  0 at --bc-aux-frac). Tests: test_waypoint_reward.py (3 new), test_route_aux.py.
+- RUNNING (nav worktree): seg_pilot1 (6 levels as wp_pilot1, segment 240, 12M steps, ETA ~16:00). day_chain.py
+  (detached, log bot/runs/day_chain.log) then starts seg_aux_pilot (+ --bc-aux bot/runs/routes6.npz) and evaluates
+  both (bot/results/eval_seg_pilot1.*, eval_seg_aux_pilot.*; numbers appended to the overnight report). One pilot
+  at a time: ~3.5 GB RAM free beside search32.
+- Joint planner: navplan.ts jointPlan (who goes where, who flips, box/ball onto a button), on navdist fields.
+  Built to a scratch outDir only (the nav dist is in use by seg_pilot1: rebuild it only when no pilot runs).
+- search32: 11/32 won (adv 1-3, 6, 7, 9, 11, 12, 14; puzzle 1-2); not 4, 5, 8, 10, 13, 15, 16, 17; ~13 h left,
+  then rerun32. Committed here: demo viewer 0cec6a9, results 18b6f77. bot/levelgraph.py: an older untracked
+  Python causal map, superseded by navplan.ts (left untracked).
+
+## UPDATE 02:25 Dec 6 (overnight)
 - Overnight plan + log: bot/results/overnight_2026-12-06.md. Resume rules: bot/runs/overnight/RESUME.md
   (scheduled sessions at 06:15 and 09:30 take over only if bot/runs/overnight/heartbeat.txt is >60 min old).
 - NEW WORKTREE .claude/worktrees/ai-rl-bot-nav, branch ai-rl-bot-nav (from 46574c8), schema 11:
