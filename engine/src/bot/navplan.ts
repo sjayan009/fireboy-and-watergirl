@@ -14,9 +14,10 @@
  */
 import { writeFileSync } from "node:fs";
 import { buildLevel, firstFrame } from "./frame.js";
-import { type NavDistance, landing } from "./navdist.js";
-import { raster } from "./scripted.js";
-import { COLS } from "./state.js";
+import type { Ported } from "../ported.js";
+import { type Field, type NavDistance, landing } from "./navdist.js";
+import { type Pose, boxPlaces, buildModel, livePose, raster } from "./scripted.js";
+import { COLS, KIND } from "./state.js";
 
 const LEVELS: [string, number][] = [
   ...Array.from({ length: 17 }, (_, i) => ["adventure", i + 1] as [string, number]),
@@ -28,7 +29,7 @@ const bits = (n: number): number => { let c = 0; for (; n; n &= n - 1) c++; retu
 
 /** Fewest switches from (x, y) to the door, and the arrangements passed through; null if none, undefined if too many states. */
 export function plan(nav: NavDistance, who: 0 | 1, x: number, y: number): { switches: number; path: string[] } | null | undefined {
-  const { levers, buttons, movers } = nav.counts;
+  const { levers, buttons } = nav.counts;
   if (levers + buttons > 10) return undefined;
   const name = new Map<string, string>();
   const rank = new Map<string, number>();
@@ -75,15 +76,160 @@ export function plan(nav: NavDistance, who: 0 | 1, x: number, y: number): { swit
     const o = f.g.nodes[n];
     for (let bi = 0; bi < arrs.length; bi++) {
       if (bi === ai) continue;
-      let dx = 0, dy = 0;
-      for (let i = 0; i < movers; i++) {
-        const pa = nav.moverPose(i, arrs[ai]), pb = nav.moverPose(i, arrs[bi]);
-        if (pa === pb) continue;
-        const cov = new Set<number>();
-        raster(nav.moverBody(i), pa, cov);
-        if (cov.has((o.r + 1) * COLS + o.c)) { dx = pb.x - pa.x; dy = pb.y - pa.y; }
+      const [x2, y2] = carry(nav, arrs[ai], arrs[bi], o.c, o.y);
+      push(bi, landing(fields[bi].g, x2, y2), d + 1, ai * 100000 + n, false);
+    }
+  }
+  return null;
+}
+
+/** Where a character standing at (x, y) is after the arrangement changes from `a` to `b`: carried along by a driven
+ * platform it stands on (the cell under its feet covered by the platform in `a`), else where it was. */
+export function carry(nav: NavDistance, a: string, b: string, x: number, y: number): [number, number] {
+  const under = (Math.round(y) + 1) * COLS + Math.round(x);
+  for (let i = 0; i < nav.counts.movers; i++) {
+    const pa = nav.moverPose(i, a), pb = nav.moverPose(i, b);
+    if (pa === pb) continue;
+    const cov = new Set<number>();
+    raster(nav.moverBody(i), pa, cov);
+    if (cov.has(under)) return [x + pb.x - pa.x, y + pb.y - pa.y];
+  }
+  return [x, y];
+}
+
+/** A place the joint plan moves a character to. boxable: a box or ball can be pushed onto this button. */
+export interface Place { name: string; x: number; y: number; lever?: number; button?: number; door?: 0 | 1; boxable?: boolean }
+
+/** The places a joint plan uses: each lever and button, each door, and the top of each driven platform in both
+ * poses (where a character waits to be carried). Read from the live level (lever and button order as
+ * NavDistance.arrangementOf's bits). */
+export function places(lv: Ported, nav: NavDistance): { ps: Place[]; boxes: number } {
+  const out: Place[] = [];
+  (lv.myLevers as Ported[]).forEach((j, i) => {
+    const p = j.GetUserData().GetPosition();
+    out.push({ name: `lever ${i}`, x: p.x, y: p.y, lever: i });
+  });
+  // Where pushing can leave each box and ball (scripted.ts boxPlaces, as navdist sweeps them).
+  const md = buildModel(lv);
+  const loose = [...md.boxes.map((b) => b.body), ...md.table.ents.filter((e) => e?.kind === KIND.ball).map((e) => e!.body)];
+  const rests: Pose[] = [];
+  for (const body of loose) { rests.push(livePose(body)); boxPlaces(md.base[0], body, (q) => rests.push(q)); }
+  (lv.myPushers as Ported[]).forEach((j, i) => {
+    const p = j.GetUserData().GetPosition();
+    const boxable = rests.some((q) => Math.abs(q.x - p.x) < 0.9 && Math.abs(q.y - p.y) < 1.5);
+    out.push({ name: `button ${i}`, x: p.x, y: p.y - 0.5, button: i, boxable });
+  });
+  for (let b = lv.m_world.GetBodyList(); b; b = b.GetNext()) {
+    const n = b.GetUserData()?.name;
+    if (n === "finish1" || n === "finish2") {
+      const p = b.GetPosition();
+      out.push({ name: n === "finish1" ? "fire door" : "water door", x: p.x, y: p.y, door: n === "finish1" ? 0 : 1 });
+    }
+  }
+  for (let i = 0; i < nav.counts.movers; i++) {
+    for (const pose of [0, 1]) {
+      const q = nav.moverPose(i, String(pose << i));  // the key's first part: the triggered platforms' bits
+      out.push({ name: `platform ${i} ${pose ? "moved" : "rest"}`, x: q.x, y: q.y - 1 });
+    }
+  }
+  return { ps: out, boxes: loose.length };
+}
+
+/** One step of a joint plan. */
+export interface JointStep { who: 0 | 1; act: "go" | "flip" | "box"; place: string }
+
+/**
+ * The fewest-step joint plan from the characters at `start` to both in their doors: who goes where, and who flips
+ * which lever, in order. A state is the lever bits and both characters' positions; a character holds a button
+ * while it stands on it, and walks (navdist's field moves, any length) to a place only if that place is reachable
+ * in the arrangement the levers and the other character's button ask for (it steps off its own). A flip happens
+ * where the character stands at a lever. After any change of arrangement, a character on a driven platform is
+ * carried (carry). Boxes are wherever pushing takes them (navdist's own optimism), so a character that reaches a
+ * button some box or ball can be pushed onto may leave one holding it ("box", one per box). Null: no plan within
+ * `budget` expanded states.
+ */
+export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number], [number, number]],
+  budget = 20000): JointStep[] | null {
+  const { ps, boxes } = places(lv, nav);
+  const { levers } = nav.counts;
+  const bits = (n: number): number => { let c = 0; for (; n; n &= n - 1) c++; return c; };
+  const heldBy = (x: number, y: number): number => {
+    let h = 0;
+    for (const p of ps) if (p.button !== undefined && Math.abs(p.x - x) < 0.8 && Math.abs(p.y - y) < 1.2) h |= 1 << p.button;
+    return h;
+  };
+  const arr = (l: number, h: number): string => `${nav.arrangementOf(l, h)}|0`;
+  const reach = new Map<string, Set<number>>();
+  const reachable = (who: 0 | 1, a: string, x: number, y: number): [Field, Set<number>] => {
+    const f = nav.field(who, a);
+    const n0 = landing(f.g, x, y);
+    const key = `${who}|${a}|${n0}`;
+    let set = reach.get(key);
+    if (!set) {
+      set = new Set<number>();
+      if (n0 >= 0) {
+        const todo = [n0];
+        set.add(n0);
+        while (todo.length) for (const [m] of f.next[todo.pop()!]) if (!set.has(m)) { set.add(m); todo.push(m); }
       }
-      push(bi, landing(fields[bi].g, o.c + dx, o.y + dy), d + 1, ai * 100000 + n, false);
+      reach.set(key, set);
+    }
+    return [f, set];
+  };
+  // bx: the buttons a pushed box or ball holds down (one each, at most as many as there are).
+  type S = { l: number; bx: number; at: [number, number][] };
+  const sid = (s: S): string =>
+    `${s.l}|${s.bx}|${s.at.map(([x, y]) => `${Math.round(x * 2)},${Math.round(y * 2)}`).join("|")}`;
+  const held = (s: S): number => heldBy(...s.at[0]) | heldBy(...s.at[1]) | s.bx;
+  const atDoor = (s: S, who: 0 | 1): boolean => {
+    const f = nav.field(who, arr(s.l, held(s)));
+    const n = landing(f.g, ...s.at[who]);
+    return n >= 0 && f.dist[n] === 0;
+  };
+  /** Both characters carried from arrangement a to b. */
+  const moved = (s: S, a: string, b: string): [number, number][] => s.at.map(([x, y]) => carry(nav, a, b, x, y));
+  const s0: S = { l: 0, bx: 0, at: [start[0], start[1]] };
+  const prev = new Map<string, [string, JointStep] | null>([[sid(s0), null]]);
+  const queue: S[] = [s0];
+  for (let qi = 0; qi < queue.length && qi < budget; qi++) {
+    const s = queue[qi];
+    if (atDoor(s, 0) && atDoor(s, 1)) {
+      const steps: JointStep[] = [];
+      for (let k = sid(s), p = prev.get(k); p; k = p[0], p = prev.get(k)) steps.unshift(p[1]);
+      return steps;
+    }
+    const visit = (n: S, step: JointStep): void => {
+      const k = sid(n);
+      if (prev.has(k)) return;
+      prev.set(k, [sid(s), step]);
+      queue.push(n);
+    };
+    const now = arr(s.l, held(s));
+    for (const who of [0, 1] as const) {
+      const other = 1 - who;
+      const walk = arr(s.l, heldBy(...s.at[other]) | s.bx);
+      const base = moved(s, now, walk);  // stepping off its button: the other may be carried
+      const [f, set] = reachable(who, walk, ...base[who]);
+      for (const p of ps) {
+        if (p.door !== undefined && p.door !== who) continue;
+        const n = landing(f.g, p.x, p.y);
+        if (n < 0 || !set.has(n)) continue;
+        const at = base.slice() as [number, number][];
+        at[who] = [p.x, p.y];
+        const go: S = { l: s.l, bx: s.bx, at };
+        visit({ ...go, at: moved(go, walk, arr(s.l, held(go))) }, { who, act: "go", place: p.name });
+        // Optimistic, as navdist: a box or ball that can end on this button is brought there by whoever reaches it.
+        if (p.boxable && !((s.bx >> p.button!) & 1) && bits(s.bx) < boxes) {
+          const bx: S = { l: s.l, bx: s.bx | (1 << p.button!), at };
+          visit({ ...bx, at: moved(bx, walk, arr(s.l, held(bx))) }, { who, act: "box", place: p.name });
+        }
+      }
+      for (const p of ps) {
+        if (p.lever === undefined || p.lever >= levers) continue;
+        if (Math.abs(p.x - s.at[who][0]) > 1.2 || Math.abs(p.y - s.at[who][1]) > 1.2) continue;
+        const l = s.l ^ (1 << p.lever);
+        visit({ l, bx: s.bx, at: moved(s, now, arr(l, held(s))) }, { who, act: "flip", place: p.name });
+      }
     }
   }
   return null;
@@ -94,7 +240,9 @@ if (process.argv[1]?.endsWith("navplan.js")) {
     "Per level and character: the fewest changes of lever/button settings from spawn to door, and the settings on",
     "the way. Each character alone, anyone may set the levers and stand on the buttons (not checked that anyone",
     "can reach them), and one change may set several at once: which settings open the way, not who works them.", "",
-    "| level | Fireboy | Watergirl |", "|---|---|---|"];
+    "Joint plan (jointPlan): who goes where and who flips which lever, fewest steps, both characters together",
+    "(F Fireboy, W Watergirl; a character on a button holds it; \"go\" is any walk or jump navdist finds).", "",
+    "| level | Fireboy | Watergirl | joint plan |", "|---|---|---|---|"];
   for (const [mode, num] of LEVELS) {
     const b = buildLevel(mode, num);
     firstFrame(b, 0);
@@ -105,7 +253,12 @@ if (process.argv[1]?.endsWith("navplan.js")) {
       if (r === null) return "**no way found**";
       return `${r.switches}: ${r.path.join(" → ")}`;
     };
-    lines.push(`| ${mode}-${num} | ${cell(0)} | ${cell(1)} |`);
+    const p1 = b.lv.pers1.GetPosition(), p2 = b.lv.pers2.GetPosition();
+    const jp = jointPlan(b.lv, b.nav, [[p1.x, p1.y], [p2.x, p2.y]]);
+    const verb = { go: "→", flip: "flips", box: "brings a box/ball onto" };
+    const joint = jp ? jp.map((s) => `${"FW"[s.who]} ${verb[s.act]} ${s.place}`).join(", ")
+      : "**no joint plan found**";
+    lines.push(`| ${mode}-${num} | ${cell(0)} | ${cell(1)} | ${joint} |`);
     console.log(lines[lines.length - 1]);
   }
   writeFileSync(process.argv[2] ?? "bot/results/navplan.md", lines.join("\n") + "\n");
