@@ -304,13 +304,17 @@ class EnvClient:
         grid[:s] = info.planes[:s]
         grid[s:s + 8] = (state.dyn[None] >> np.arange(8, dtype=np.uint8)[:, None, None]) & 1
         grid[s + 8:] = info.planes[s:]
+        return {"grid": grid, "vec": self.observe_vec(state, side)}
+
+    def observe_vec(self, state: State, side: int) -> np.ndarray:
+        """observe()'s vec alone. The grid is the level's planes around state.dyn, the same for both sides, so a
+        trainer holding the planes on the GPU builds it there (selfplay.Compact)."""
         v = state.vec.astype(np.float64)
         out = (v + self._offset) / self._scale
         out[self._angles] = np.remainder(v[self._angles] + math.pi, 2 * math.pi) / math.pi - 1
         t = float(v[self._time])
         out[self._time] = min(t / self._scale[self._time], 1.0)
-        vec = np.concatenate([out, [math.sin((t + 1) / 10), math.cos((t + 1) / 10), side]]).astype(np.float32)
-        return {"grid": grid, "vec": vec}
+        return np.concatenate([out, [math.sin((t + 1) / 10), math.cos((t + 1) / 10), side]]).astype(np.float32)
 
     def close(self) -> None:
         if self.proc.poll() is None:

@@ -617,8 +617,9 @@ class SelfPlayEnv(gymnasium.Env):
                  shaping_scale: float = 1.0, shaping_progress: bool = False,
                  backward: BackwardCurriculum | None = None, door_shaping: float = 0.0,
                  waypoints: dict[str, list] | None = None, waypoint_scale: float = 0.0, sticky: float = 0.0,
-                 start_jitter: int = 0):
+                 start_jitter: int = 0, compact: bool = False):
         from fbwg_env import EnvClient
+        self.compact = compact
         self.shaping_scale, self.shaping_progress = shaping_scale, shaping_progress
         self.backward, self.door_shaping = backward, door_shaping
         self.waypoints, self.waypoint_scale = waypoints or {}, waypoint_scale
@@ -632,11 +633,22 @@ class SelfPlayEnv(gymnasium.Env):
         self.rng = np.random.default_rng(seed)
         self._infos: dict = {}
         c, v = len(self.client.channels), self.client.vec_floats
-        self.observation_space = spaces.Dict({"grid": spaces.Box(0.0, 1.0, (2, c, ROWS, COLS), np.float32),
-                                              "vec": spaces.Box(-np.inf, np.inf, (2, v), np.float32)})
+        if compact:
+            # The grid is the level's planes around the dyn bits, the same for both characters: the trainer builds
+            # it on the GPU from these (selfplay.Compact), so only ~1 KB an env crosses each step, not ~200 KB.
+            self.observation_space = spaces.Dict({
+                "dyn": spaces.Box(0, 255, (ROWS, COLS), np.uint8),
+                "level": spaces.Box(0, len(LEVELS) - 1, (), np.int64),
+                "vec": spaces.Box(-np.inf, np.inf, (2, v), np.float32)})
+        else:
+            self.observation_space = spaces.Dict({"grid": spaces.Box(0.0, 1.0, (2, c, ROWS, COLS), np.float32),
+                                                  "vec": spaces.Box(-np.inf, np.inf, (2, v), np.float32)})
         self.action_space = spaces.MultiDiscrete([len(ACTIONS), len(ACTIONS)])
 
     def _obs(self) -> dict[str, np.ndarray]:
+        if self.compact:
+            return {"dyn": self.states[0].dyn, "level": np.int64(self.level_id),
+                    "vec": np.stack([self.client.observe_vec(self.states[i], i) for i in (0, 1)])}
         o = [self.client.observe(self.level, self.states[i], i) for i in (0, 1)]
         return {"grid": np.stack([x["grid"] for x in o]), "vec": np.stack([x["vec"] for x in o])}
 

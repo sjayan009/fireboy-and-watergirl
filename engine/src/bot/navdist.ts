@@ -55,6 +55,20 @@ export interface Field { g: NavGraph; dist: Float64Array; next: [number, number]
 /** Every field built in this process, by level, character and arrangement: pure functions of those three. */
 const FIELDS = new Map<string, Field>();
 
+/**
+ * Finished fields kept between processes: each place's moves and its frames to the door, per level, character
+ * and arrangement. Building them (the flight simulations in moves()) is ~0.3 s per field, paid by every process
+ * on every level build and mid-episode at every new arrangement; a store makes that once per machine. The env
+ * server sets a file store (navstore.ts); the browser sets none. A stored field is used only if its place count
+ * matches the graph rebuilt here.
+ */
+export interface FieldStore {
+  get(key: string): { nodes: number; edges: Int32Array; costs: Float64Array; dist: Float64Array } | undefined;
+  put(key: string, nodes: number, edges: Int32Array, costs: Float64Array, dist: Float64Array): void;
+}
+let STORE: FieldStore | undefined;
+export function setFieldStore(store: FieldStore | undefined): void { STORE = store; }
+
 export class NavDistance {
   private readonly md: Model;
   /** Per driven platform, its rest and triggered poses. */
@@ -157,18 +171,33 @@ export class NavDistance {
           }
         }
       }
-      const back: number[][] = g.nodes.map(() => []);
       const next: [number, number][][] = g.nodes.map(() => []);
-      for (let n = 0; n < g.nodes.length; n++) for (const [to, cost] of moves(g, n, winds)) { back[to].push(n, cost); next[n].push([to, cost]); }
-      for (const [a, b2, cost] of rides) { back[b2].push(a, cost); next[a].push([b2, cost]); }
-      const door = md.keys[md.doors[who]];
-      if (door.kind !== K.Door) throw new Error("navdist: the model's door key is not a door");
-      const sources = door.cells.map((c) => ({ n: g.nodeAt[c], d: 0 })).filter((s) => s.n >= 0);
-      const dist = new Float64Array(g.nodes.length);
-      dijkstra(g.nodes.length, sources, (n, visit) => {
-        const b = back[n];
-        for (let i = 0; i < b.length; i += 2) visit(b[i], b[i + 1]);
-      }, dist);
+      const store = this.key ? STORE : undefined;  // unnamed levels would share keys
+      const stored = store?.get(key);
+      let dist: Float64Array;
+      if (stored && stored.nodes === g.nodes.length) {
+        for (let i = 0; i < stored.costs.length; i++) next[stored.edges[2 * i]].push([stored.edges[2 * i + 1], stored.costs[i]]);
+        dist = stored.dist;
+      } else {
+        const back: number[][] = g.nodes.map(() => []);
+        for (let n = 0; n < g.nodes.length; n++) for (const [to, cost] of moves(g, n, winds)) { back[to].push(n, cost); next[n].push([to, cost]); }
+        for (const [a, b2, cost] of rides) { back[b2].push(a, cost); next[a].push([b2, cost]); }
+        const door = md.keys[md.doors[who]];
+        if (door.kind !== K.Door) throw new Error("navdist: the model's door key is not a door");
+        const sources = door.cells.map((c) => ({ n: g.nodeAt[c], d: 0 })).filter((s) => s.n >= 0);
+        dist = new Float64Array(g.nodes.length);
+        dijkstra(g.nodes.length, sources, (n, visit) => {
+          const b = back[n];
+          for (let i = 0; i < b.length; i += 2) visit(b[i], b[i + 1]);
+        }, dist);
+        if (store) {
+          const m = next.reduce((s, e) => s + e.length, 0);
+          const edges = new Int32Array(2 * m), costs = new Float64Array(m);
+          let i = 0;
+          next.forEach((es, from) => { for (const [to, cost] of es) { edges[2 * i] = from; edges[2 * i + 1] = to; costs[i++] = cost; } });
+          store.put(key, g.nodes.length, edges, costs, dist);
+        }
+      }
       const f = { g, dist, next };
       this.cache.set(key, f);
       return f;

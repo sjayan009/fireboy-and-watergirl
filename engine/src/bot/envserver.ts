@@ -55,6 +55,7 @@ import {
   PartnerHistory, PUSHER_SLOTS, ROWS, SCHEMA_VERSION, STATE_FLOATS, STATE_NAMES, pushPartner, readDyn, readState,
 } from "./state.js";
 import { ANGLES, CHANNELS, OFFSET, SCALE, STATIC_CHANNELS, TIME_INDEX, VEC_FLOATS, encode } from "./encode.js";
+import { useFileStore } from "./navstore.js";
 
 export const STATE_BYTES = STATE_FLOATS * 4 + 4 + ROWS * COLS;
 export const OP_RESET = 1;
@@ -65,6 +66,9 @@ export const OP_ENCODE = 5;
 export const OP_TRACE = 6;
 export const OP_BRAIN = 7;
 export const OP_STEP_BOTH = 8;
+
+// Finished distance fields come from (and go to) the shared file store: one build per machine, not per process.
+useFileStore();
 
 const CACHE = Number(process.argv[3] ?? 4);
 if (!(CACHE >= 1)) throw new Error(`cache must be at least 1, got ${process.argv[3]}`);
