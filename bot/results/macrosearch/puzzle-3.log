@@ -1,0 +1,4 @@
+guide: none (no joint plan)
+expanded 200, states 665, plan step 0/0, f 8141, best h 8120, 336s
+expanded 400, states 1008, plan step 0/0, f 8150, best h 7520, 685s
+{"level":"puzzle-3","won":false,"moves":0,"expanded":532,"states":1199,"seconds":900.5456069,"refuted":[],"verified":false,"routeFrames":0,"gems":0,"gemTotal":1}

@@ -1,0 +1,10 @@
+guide: water go button 0, fire go button 1, water go platform 2 rest, fire go button 1, water flip lever 0, water go button 0, fire go fire door, water go water door
+expanded 200, states 355, plan step 0/8, f 2971, best h 2858, 136s
+expanded 400, states 565, plan step 0/8, f 3007, best h 2858, 220s
+refuted: water can't reach button 0 in arrangement 0|0|0 (plan step 0); re-planning
+guide: fire go button 0, water go button 0, fire go button 1, water go platform 2 rest, fire go button 1, water flip lever 0, water go button 0, fire go fire door, water go water door
+expanded 200, states 377, plan step 0/9, f 2898, best h 2776, 216s
+expanded 400, states 708, plan step 0/9, f 2946, best h 2776, 363s
+refuted: fire can't reach button 0 in arrangement 0|0|0 (plan step 0); re-planning
+guide: none (no joint plan)
+{"level":"puzzle-6","won":false,"moves":0,"expanded":189,"states":735,"seconds":902.4092833,"refuted":["1|button 0|0|0|0","0|button 0|0|0|0"],"verified":false,"routeFrames":0,"gems":0,"gemTotal":1}

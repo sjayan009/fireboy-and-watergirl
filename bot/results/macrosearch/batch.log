@@ -1,0 +1,104 @@
+adventure-7: won=True verified=True frames=987 gems=8/12 refuted=0 (516s)
+adventure-2: won=False verified=False frames=0 gems=0/16 refuted=0 (903s)
+adventure-5: won=False verified=False frames=0 gems=0/10 refuted=0 (903s)
+adventure-8: won=False verified=False frames=0 gems=0/8 refuted=0 (903s)
+adventure-1: won=False verified=False frames=0 gems=0/8 refuted=0 (903s)
+adventure-4: won=False verified=False frames=0 gems=0/14 refuted=0 (903s)
+adventure-3: won=False verified=False frames=0 gems=0/12 refuted=0 (974s)
+adventure-6: won=True verified=True frames=1187 gems=11/14 refuted=0 (997s)
+adventure-9: won=False verified=False frames=0 gems=0/14 refuted=0 (905s)
+adventure-10: won=False verified=False frames=0 gems=0/14 refuted=0 (904s)
+adventure-11: won=False verified=False frames=0 gems=0/12 refuted=0 (904s)
+adventure-13: won=False verified=False frames=0 gems=0/16 refuted=0 (907s)
+adventure-14: won=False verified=False frames=0 gems=0/10 refuted=0 (916s)
+adventure-12: won=False verified=False frames=0 gems=0/18 refuted=1 (916s)
+adventure-15: won=False verified=False frames=0 gems=0/10 refuted=0 (912s)
+adventure-16: won=False verified=False frames=0 gems=0/14 refuted=0 (912s)
+adventure-17: won=False verified=False frames=0 gems=0/12 refuted=0 (904s)
+puzzle-1: won=True verified=True frames=461 gems=0/1 refuted=0 (575s)
+puzzle-2: won=False verified=False frames=0 gems=0/1 refuted=1 (902s)
+puzzle-3: won=False verified=False frames=0 gems=0/1 refuted=0 (956s)
+puzzle-6: won=False verified=False frames=0 gems=0/1 refuted=2 (903s)
+puzzle-5: won=False verified=False frames=0 gems=0/1 refuted=0 (1034s)
+puzzle-7: won=False verified=False frames=0 gems=0/1 refuted=1 (981s)
+speed-1: won=True verified=True frames=812 gems=22/22 refuted=0 (258s)
+speed-3: won=True verified=True frames=401 gems=7/20 refuted=0 (314s)
+speed-2: won=True verified=True frames=552 gems=13/16 refuted=0 (359s)
+puzzle-8: won=False verified=False frames=0 gems=0/1 refuted=0 (904s)
+speed-4: won=True verified=True frames=647 gems=24/26 refuted=0 (424s)
+puzzle-9: won=False verified=False frames=0 gems=0/1 refuted=0 (906s)
+speed-6: won=True verified=True frames=2208 gems=11/12 refuted=0 (601s)
+speed-5: won=True verified=True frames=1701 gems=15/16 refuted=0 (946s)
+puzzle-4: won=False verified=False frames=0 gems=0/1 refuted=0 (2066s)
+# Engine-state planner over the levels (engine/src/bot/macrosearch.ts)
+
+9 of 32 levels won and replay-verified; 900 s budget each, 8 at once.
+
+| level | planner | route frames | moves | gems | search s | map moves refuted | old search (referee) |
+|---|---|---|---|---|---|---|---|
+| adventure-1 | not solved |  |  | 0/8 | 902 |  | won (1719 frames) |
+| adventure-2 | not solved |  |  | 0/16 | 901 |  | won (1676 frames) |
+| adventure-3 | not solved |  |  | 0/12 | 964 |  | won (921 frames) |
+| adventure-4 | not solved |  |  | 0/14 | 902 |  | lost |
+| adventure-5 | not solved |  |  | 0/10 | 902 |  | lost |
+| adventure-6 | won | 1187 | 28 | 11/14 | 667 |  | won (1332 frames) |
+| adventure-7 | won | 987 | 30 | 8/12 | 212 |  | won (789 frames) |
+| adventure-8 | not solved |  |  | 0/8 | 902 |  | lost |
+| adventure-9 | not solved |  |  | 0/14 | 903 |  | won (2595 frames) |
+| adventure-10 | not solved |  |  | 0/14 | 901 |  | lost |
+| adventure-11 | not solved |  |  | 0/12 | 901 |  | won (2268 frames) |
+| adventure-12 | not solved |  |  | 0/18 | 913 | 0|lever 1|0|0|0 | won (1099 frames) |
+| adventure-13 | not solved |  |  | 0/16 | 903 |  | lost |
+| adventure-14 | not solved |  |  | 0/10 | 908 |  | won (411 frames) |
+| adventure-15 | not solved |  |  | 0/10 | 902 |  | lost |
+| adventure-16 | not solved |  |  | 0/14 | 903 |  | lost |
+| adventure-17 | not solved |  |  | 0/12 | 902 |  | lost |
+| puzzle-1 | won | 461 | 9 | 0/1 | 269 |  | won (640 frames) |
+| puzzle-2 | not solved |  |  | 0/1 | 901 | 1|button 0|0|0|0 | won (1704 frames) |
+| puzzle-3 | not solved |  |  | 0/1 | 953 |  | lost |
+| puzzle-4 | not solved |  |  | 0/1 | 2064 |  | lost |
+| puzzle-5 | not solved |  |  | 0/1 | 1022 |  | won (1087 frames) |
+| puzzle-6 | not solved |  |  | 0/1 | 901 | 1|button 0|0|0|0; 0|button 0|0|0|0 | won (2538 frames) |
+| puzzle-7 | not solved |  |  | 0/1 | 974 | 0|fire door|0|0|0 | won (1137 frames) |
+| puzzle-8 | not solved |  |  | 0/1 | 902 |  | not searched |
+| puzzle-9 | not solved |  |  | 0/1 | 904 |  | not searched |
+| speed-1 | won | 812 | 20 | 22/22 | 211 |  | not searched |
+| speed-2 | won | 552 | 13 | 13/16 | 55 |  | not searched |
+| speed-3 | won | 401 | 11 | 7/20 | 301 |  | not searched |
+| speed-4 | won | 647 | 12 | 24/26 | 117 |  | not searched |
+| speed-5 | won | 1701 | 22 | 15/16 | 304 |  | not searched |
+| speed-6 | won | 2208 | 55 | 11/12 | 295 |  | not searched |
+adventure-1
+adventure-2
+adventure-3
+adventure-4
+adventure-5
+adventure-6
+adventure-7
+adventure-8
+adventure-9
+adventure-10
+adventure-11
+adventure-12
+adventure-13
+adventure-14
+adventure-15
+adventure-16
+adventure-17
+puzzle-1
+puzzle-2
+puzzle-3
+puzzle-4
+puzzle-5
+puzzle-6
+puzzle-7
+puzzle-8
+puzzle-9
+speed-1
+speed-2
+speed-3
+speed-4
+speed-5
+speed-6
+wrote C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot-nav\bot\results\viz\mapviz.html (1.2 MB, 32 levels)
+        1 file(s) copied.

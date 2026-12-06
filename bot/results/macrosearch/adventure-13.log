@@ -1,0 +1,4 @@
+guide: fire go lever 0, fire flip lever 1, water go lever 2, fire flip lever 0, water flip lever 2, water go lever 3, fire flip lever 0, water flip lever 3, water go button 0, fire flip lever 1, fire go platform 5 rest, water go button 4, fire go button 1, water go button 5, fire go platform 8 rest, water go lever 4, water flip lever 4, fire go fire door, water flip lever 4, water go water door
+expanded 200, states 2087, plan step 9/20, f 3567, best h 2700, 484s
+expanded 400, states 3202, plan step 9/20, f 3570, best h 2700, 860s
+{"level":"adventure-13","won":false,"moves":0,"expanded":419,"states":3287,"seconds":902.8484529,"refuted":[],"verified":false,"routeFrames":0,"gems":0,"gemTotal":16}

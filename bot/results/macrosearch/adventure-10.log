@@ -1,0 +1,5 @@
+guide: none (no joint plan)
+expanded 200, states 1104, plan step 0/0, f 8132, best h 8120, 242s
+expanded 400, states 1695, plan step 0/0, f 8135, best h 8120, 449s
+expanded 600, states 2144, plan step 0/0, f 8136, best h 8120, 779s
+{"level":"adventure-10","won":false,"moves":0,"expanded":720,"states":2338,"seconds":900.8322226,"refuted":[],"verified":false,"routeFrames":0,"gems":0,"gemTotal":14}

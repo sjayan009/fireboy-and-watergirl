@@ -1,0 +1,6 @@
+guide: fire go fire door, water go water door
+expanded 200, states 994, plan step 0/2, f 8737, best h 8720, 395s
+expanded 400, states 1564, plan step 0/2, f 8740, best h 8720, 672s
+refuted: fire can't reach fire door in arrangement 0|0|0 (plan step 0); re-planning
+guide: water go button 0, fire go fire door, water go water door
+{"level":"adventure-14","won":false,"moves":0,"expanded":117,"states":358,"seconds":905.1412204999999,"refuted":["0|fire door|0|0|0"],"verified":false,"routeFrames":0,"gems":0,"gemTotal":10}

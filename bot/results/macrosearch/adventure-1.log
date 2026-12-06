@@ -1,0 +1,3 @@
+guide: fire go lever 0, fire flip lever 0, fire go button 1, water go button 0, fire go fire door, water go water door
+expanded 200, states 2693, plan step 3/6, f 1527, best h 778, 677s
+{"level":"adventure-1","won":false,"moves":0,"expanded":284,"states":3437,"seconds":901.3704495,"refuted":[],"verified":false,"routeFrames":0,"gems":0,"gemTotal":8}

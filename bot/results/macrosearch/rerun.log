@@ -1,0 +1,5 @@
+15:38:05 waiting for the batch
+16:19:31 failed in batch 1: ['adventure-1', 'adventure-2', 'adventure-3', 'adventure-4', 'adventure-5', 'adventure-8', 'adventure-9', 'adventure-10', 'adventure-11', 'adventure-12', 'adventure-13', 'adventure-14', 'adventure-15', 'adventure-16', 'adventure-17', 'puzzle-2', 'puzzle-3', 'puzzle-4', 'puzzle-5', 'puzzle-6', 'puzzle-7', 'puzzle-8', 'puzzle-9']
+16:19:39 rebuild exit 0 
+17:05:20 rerun done: summary_rerun.md
+17:05:45 viewer refreshed; done

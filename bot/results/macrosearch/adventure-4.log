@@ -1,0 +1,2 @@
+guide: fire go lever 0, fire flip lever 0, water go lever 1, water flip lever 1, fire go lever 2, fire flip lever 2, fire go fire door, water go water door
+{"level":"adventure-4","won":true,"moves":31,"expanded":84,"states":1017,"seconds":202.2509855,"gems":8,"gemTotal":14,"complete":true,"refuted":[],"verified":true,"routeFrames":769}

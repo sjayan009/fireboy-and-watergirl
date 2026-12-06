@@ -1,0 +1,4 @@
+guide: fire go fire door, water go water door
+seeded 8 starts along the known route (647 frames)
+fallback win: 24/26 diamonds, 647 frames
+{"level":"speed-4","won":true,"moves":10,"expanded":133,"states":644,"seconds":302.02059369999995,"gems":24,"gemTotal":26,"complete":false,"refuted":[],"verified":true,"routeFrames":647}
