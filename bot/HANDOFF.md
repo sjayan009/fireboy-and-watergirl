@@ -7,7 +7,7 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
-## UPDATE 02:45 Dec 6 (overnight) — newest; read this first
+## UPDATE 02:25 Dec 6 (overnight) — newest; read this first
 - Overnight plan + log: bot/results/overnight_2026-12-06.md. Resume rules: bot/runs/overnight/RESUME.md
   (scheduled sessions at 06:15 and 09:30 take over only if bot/runs/overnight/heartbeat.txt is >60 min old).
 - NEW WORKTREE .claude/worktrees/ai-rl-bot-nav, branch ai-rl-bot-nav (from 46574c8), schema 11:
@@ -16,7 +16,7 @@ attribution in commits).
   start_run -Python, 277cd9f lint. Not merged into ai-rl-bot: its searches run schema 10 from its own dist;
   merge (fast-forward) only after search32/rerun32 end, then rebuild.
 - RUNNING: wp_pilot1 in the nav worktree (bot/runs/wp_pilot1; GPU; adventure 1,2,3,6,7,9; waypoint scale 10;
-  12M steps, ETA ~06:45). Do not rebuild the nav worktree's engine/dist while it runs.
+  12M steps, ETA ~05:25). Do not rebuild the nav worktree's engine/dist while it runs.
 - RUNNING: route_watch.py (detached, nav worktree): bot/results/route_watch.jsonl in the ai-rl-bot worktree.
 - search32 won adventure 9 (2595 frames); rescan12 finished (adventure 1-2: one distinct route each).
 
