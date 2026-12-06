@@ -577,6 +577,9 @@ def load_demo(path: str) -> bytes:
     return np.load(path)["frames"].tobytes()
 
 
+HEARTBEAT_S = 60.0
+
+
 def explore_levels(args) -> dict:
     """Every level of --levels in turn; returns {level: summary}. Levels with done.json are skipped on --resume."""
     from sampling import levels
@@ -609,34 +612,51 @@ def explore_levels(args) -> dict:
         ge = GoExplore(mode, num, d, args, resume=args.resume)
         print(f"{mode}-{num}: exploring ({len(ge.arch)} cells archived)", flush=True)
         ge.run(lambda g: tick(g, used))
-        st = ge.stats()
-        write_json(st, os.path.join(d, "stats.json"))
-        res = {k: v for k, v in st.items() if k != "history"}
-        res["won"] = ge.win is not None
-        if ge.win is not None:
-            v = verify(mode, num, ge.win, args.repeat)
-            raw = np.frombuffer(v["frames"], np.uint8)
-            fr = raw
-            if args.shorten:
-                fr = np.frombuffer(shorten(mode, num, v["frames"], args.repeat), np.uint8)
-                print(f"{mode}-{num}: route shortened {len(raw)} -> {len(fr)} frames", flush=True)
-            np.savez(os.path.join(d, "demo.npz"), frames=fr, raw_frames=raw,
-                     decisions=np.frombuffer(ge.win, np.uint8), repeat=args.repeat)
-            res.update(demo_frames=len(fr), raw_frames=len(raw), demo_seconds=round(len(fr) / 26, 1), raw_hash=v["hash"],
-                       verified=True)
-            write_json({**res, "frames": fr.tolist()}, os.path.join(d, "demo.json"))
-            if args.routes > 1:
-                picked = diverse(mode, num, [ge.win] + [w for w in ge.wins if w != ge.win], args.repeat, args.routes,
-                                 args.route_distance)
-                lens = save_routes(d, mode, num, picked, args.repeat, args.extra_shorten_min_chunk, fr.tobytes())
-                res.update(routes=len(lens), route_frames=lens, wins_kept=len(ge.wins))
-                print(f"{mode}-{num}: {len(lens)} diverse routes of {len(ge.wins)} wins kept: {lens}", flush=True)
-        write_json(res, done_path)
+        # Shortening and picking routes after the search can take longer than run_all.ps1's 20-minute stall
+        # watchdog, which then kills and retries forever: keep status.json fresh until this level is written.
+        beat = threading.Event()
+
+        def heartbeat():
+            while not beat.wait(HEARTBEAT_S):
+                tick(ge, used)
+        threading.Thread(target=heartbeat, daemon=True).start()
+        try:
+            res = finish_level(mode, num, d, ge, args)
+        finally:
+            beat.set()
         summary[f"{mode}-{num}"] = res
         print(json.dumps(res), flush=True)
         used += 60 * args.minutes
     write_json(summary, os.path.join(args.out, "summary.json"))
     return summary
+
+
+def finish_level(mode: str, num: int, d: str, ge, args) -> dict:
+    """After a level's search: stats.json; on a win, verify, shorten, demo.npz/.json and routes.npz; done.json."""
+    st = ge.stats()
+    write_json(st, os.path.join(d, "stats.json"))
+    res = {k: v for k, v in st.items() if k != "history"}
+    res["won"] = ge.win is not None
+    if ge.win is not None:
+        v = verify(mode, num, ge.win, args.repeat)
+        raw = np.frombuffer(v["frames"], np.uint8)
+        fr = raw
+        if args.shorten:
+            fr = np.frombuffer(shorten(mode, num, v["frames"], args.repeat), np.uint8)
+            print(f"{mode}-{num}: route shortened {len(raw)} -> {len(fr)} frames", flush=True)
+        np.savez(os.path.join(d, "demo.npz"), frames=fr, raw_frames=raw,
+                 decisions=np.frombuffer(ge.win, np.uint8), repeat=args.repeat)
+        res.update(demo_frames=len(fr), raw_frames=len(raw), demo_seconds=round(len(fr) / 26, 1), raw_hash=v["hash"],
+                   verified=True)
+        write_json({**res, "frames": fr.tolist()}, os.path.join(d, "demo.json"))
+        if args.routes > 1:
+            picked = diverse(mode, num, [ge.win] + [w for w in ge.wins if w != ge.win], args.repeat, args.routes,
+                             args.route_distance)
+            lens = save_routes(d, mode, num, picked, args.repeat, args.extra_shorten_min_chunk, fr.tobytes())
+            res.update(routes=len(lens), route_frames=lens, wins_kept=len(ge.wins))
+            print(f"{mode}-{num}: {len(lens)} diverse routes of {len(ge.wins)} wins kept: {lens}", flush=True)
+    write_json(res, os.path.join(d, "done.json"))
+    return res
 
 
 def make_parser():

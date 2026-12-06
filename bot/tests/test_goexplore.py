@@ -332,3 +332,36 @@ def test_pipeline_explore_then_backward_stage0(tmp_path, server):
     assert "start_adventure-1" in (run / "progress.csv").read_text().splitlines()[0].split(",")
     state = torch.load(run / "resume.pt", weights_only=False)
     assert state["backward"]["t"]["adventure-1"] > 0
+
+
+def test_status_heartbeat_while_finishing_a_level(tmp_path, monkeypatch):
+    """Shortening a win after the search writes no progress; status.json must keep moving through it, or
+    run_all.ps1's stall watchdog kills the stage and every retry repeats the same work."""
+    import json
+    import threading
+    import time
+    import types
+
+    class Arch(list):
+        prog = [0.5]
+
+    status = tmp_path / "status.json"
+    beats = []
+
+    def slow_finish(mode, num, d, ge, args):
+        t0 = time.time()
+        while time.time() - t0 < 1.0:
+            if status.exists():
+                beats.append(json.loads(status.read_text())["time"])
+                status.unlink()
+            time.sleep(0.02)
+        return {"won": False}
+
+    monkeypatch.setattr(goexplore, "HEARTBEAT_S", 0.1)
+    monkeypatch.setattr(goexplore, "finish_level", slow_finish)
+    monkeypatch.setattr(goexplore, "GoExplore", lambda *a, **k: types.SimpleNamespace(
+        mode="adventure", num=1, lock=threading.Lock(), history=[], arch=Arch(), win=None, first_win_s=None,
+        run=lambda tick: None, elapsed_now=lambda: 0.0))
+    args = goexplore.make_parser().parse_args(["--out", str(tmp_path), "--levels", "adventure-1", "--minutes", "1"])
+    goexplore.explore_levels(args)
+    assert len(beats) >= 5
