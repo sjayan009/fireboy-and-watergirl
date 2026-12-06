@@ -7,7 +7,18 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
-## UPDATE 15:40 Dec 5 (coordinator) — read this first
+## UPDATE 23:00 Dec 5 — newest; read this first
+- Adventure 3 SOLVED: stuck_a3b route, verified and shortened 1807 -> 921 frames (35.4 s). Copied into
+  bot/runs/search32/goexplore/adventure-3 (demo.npz, demo.json, route_found.json; done.json now won, source
+  stuck_a3b). search32 wins so far: adventure 1, 2, 3, 6, 7. Not won: 4, 5, 8.
+- search32 RESTARTED 22:58 with --explore "--stratify --mech-weight 1.0" (run.json), resumed adventure 9's
+  archive; levels 10-32 run on the new settings. ~23 h left.
+- rerun32 QUEUED: bot/queue_rerun.ps1 -After search32 -Run rerun32 (detached waiter, log
+  bot/runs/rerun32/queue.log). When search32 ends it re-searches every level search32 left unwon (now
+  4, 5, 8), fresh archives, 80 min each, same flags. The waiter does not survive a reboot: if the machine
+  restarts before search32 ends, relaunch it (search32 itself auto-resumes).
+
+## UPDATE 15:40 Dec 5 (coordinator)
 - goexplore_pilot: explore won adventure 1 (3300 frames) and 2 (2387); none on 3 in 75 min. Its stage 0
   (curriculum from 10% back) got 0 wins in 5M steps: entropy stayed near uniform, nothing learned.
 - bc_pilot2 (start 1.5% back, steps of 1.5%, threshold 0.2, p_unconstrained 0.5, adventure 1-2, 5M): FINISHED.
@@ -31,6 +42,70 @@ attribution in commits).
   bot/runs/bc_pilot3/chain.log) starts bot/runs/search32 (explore stage, --levels all, 60 min/level, adventure
   1-2 short demos pre-copied so --resume skips them). The watcher does not survive a reboot: if the PC
   restarted before ~18:15, start it by hand with start_run.ps1 -Run search32 -AutoResume.
+
+## UPDATE 21:00 Dec 5 (coordinator) — adventure 3 lever cracked
+- stuck_a3 (lever-only --stratify, --mech-weight 1.0, 40 min): lever never moved. Full diagnosis: the bar at
+  (7,3.5) closing the lever ledge lifts only while Watergirl holds the button at (32.5,13).
+- 2949057: --stratify groups by levers AND buttons. stuck_a3b (40 min): lever flipped (21k cells), Fireboy AT
+  his door with Watergirl a few tiles from hers; resumed to 80 min total (ends ~21:40).
+- Causal map (owner chose it): bot/levelgraph.py UNCOMMITTED. Findings: (1) the project's door BFS (encode.ts)
+  floods through air, so it calls doors near behind unjumpable bars; it feeds search progress, RL shaping and
+  two observation channels; owner chose "jump-aware distances for search first, then TS everywhere in the
+  waypoint schema change". (2) jump-aware nav (JUMP_UP 2, JUMP_ACROSS 5, slopes solid) works, but platforms that
+  carry you (elevators on adventure 1, pulleys, seesaws) must become transport links, not walls: unbuilt,
+  multi-day. If stuck_a3b wins, propose deferring the full map and using --stratify + --mech-weight for stuck
+  levels.
+- rescan12: adventure 1 found 49 wins total (34 candidates kept), choosing diverse routes; adventure 2 next.
+
+## UPDATE 19:10 Dec 5 (coordinator) — plan approved and started
+- 00d2ed6 goexplore keeps every win (60 shortest) and saves up to 10 diverse routes per level (routes.npz).
+  search32 restarted on it at 18:40 (resumed adventure 3, 206k cells).
+- rescan12 RUNNING: adventure 1-2 archives resumed (4 servers, 75-min total budget) to collect more wins ->
+  bot/runs/rescan12/goexplore/<level>/routes.npz.
+- 6826b32 evalselfplay.py (one policy on both characters; self / 4 training styles / held-out / delay 2,4,6;
+  route starts 0.9, 0.5 and spawn). eval_pilot3 RUNNING detached (log bot/runs/eval_pilot3/log.txt, output
+  bot/results/eval_pilot3.{json,md}); slow (CPU shared), hours.
+- Stuck-level diagnosis, adventure 3: gate at (10,22) between the doors and where the characters stall opens
+  from a lever at (4,3) on a ledge in the top-left; the ledge is reached up the pulley shaft at x=2 (the other
+  pulley side near Watergirl's spawn, crate at (33,4)). In 270k cells the lever never moved; the scripted bot
+  also fails (0/20). ab97b58: --mech-weight (progress for nearing an untouched lever) and --stratify (per lever
+  configuration selection), off by default. stuck_a3 RUNNING: fresh 40-min adventure 3 search with
+  --mech-weight 1.0 --stratify --servers 4.
+
+## UPDATE 18:40 Dec 5 (coordinator) — method audit; owner decisions
+- Key-by-key cloning of routes (bc.py routes): 93% held-out accuracy, 0 wins from any start, on- or off-grid.
+  Even the route's own keys win only from starts on its 3-frame grid (233a57b snaps curriculum starts there).
+- Owner decisions: (1) WAYPOINTS: turn routes into milestones (positions, levers/buttons, doors) and train a
+  policy to reach the next one, timing-free; (2) timing: snap starts to the route grid until it wins, then
+  random start frames + random key delays + sticky keys on both characters; (3) keep up to 10 DIVERSE winning
+  routes per level (goexplore keeps only the shortest today; rescan adventure 1-2 archives); (4) human data:
+  calibrate HumanConstraints AND build a human partner model (BC of real players).
+- Plan awaiting go-ahead in chat: multi-route search -> baseline eval harness -> milestone extraction ->
+  milestone tracker in TS (env + browser, schema bump) -> milestone shaping -> timing schedule -> pilot vs
+  pilot-3 baseline on adventure 1-2.
+
+## UPDATE 17:45 Dec 5 (coordinator)
+- Committed locally: a995f8a on ai-rl-bot (Go-Explore, review/retreat curriculum, door shaping, shorten).
+  Still uncommitted here: the dev demo viewer (app/src/bot/demo.ts, engine/src/bot/demoplayer.ts, play.ts
+  hook, vite __REPO_ROOT__, launch.json app-demo).
+- bc_pilot3 at 2.0M steps: wins rising every fifth of the run (93 -> 303 per ~1400 episodes), no forgetting,
+  curriculum adv-1 0.898, adv-2 0.955. Ends ~18:16; search32 then starts by itself.
+- Human data: branch feat/contribute-play-data (worktree .claude/worktrees/human-data, off origin/main
+  0cb096c), commit fe27684, NOT pushed. #/contribute consent page, guest = anonymous Supabase user on its own
+  client, migration 20261205000000_play_contributions.sql, privacy policy section. Verified: engine suite
+  (+ recordtest), lint, docs, build check, contributetest + rlstest on a scratch local stack, and a browser
+  run where two real Local Play recordings replayed in Node to their stored hash. NOT verified live: the
+  online path (needs two accounts). LIVE since ~18:00 Dec 5: PR #75 merged (CI green), migration in the
+  production ledger with a matching checksum, anonymous sign-ins on (auth settings read back true), and
+  /#/contribute plus the new privacy section served by the Workers deploy.
+- Speed (18:05): 9f8d64e route checkpoints in envserver.ts (FBWG_ROUTE_CHECKPOINTS=1, set by selfplay --demos):
+  curriculum resets 165 -> 10 ms, stage-0 rollouts ~880 -> ~1,660 agent-steps/s, records bit-identical
+  (test_contract). The saved env-speed.patch (level pool, resetBoth, observe(out=)) measured NO gain on the
+  self-play setup (builds are already rare) and was not applied. Go-Explore unchanged (checkpoints off).
+- The stopped agents' patches (env-speed, release-plumbing, scripted, install-policy.mjs) now live in
+  bot/runs/_saved_patches/ (git-ignored, survives temp cleanup), not only in the session scratchpad.
+- MERGE HAZARD: when ai-rl-bot (Solo + AI) lands, GameView.onLocalAttempt would record Solo + AI games; the
+  owner said record Online + Local Two Players only. Skip recording while a SoloBot is set.
 
 ## UPDATE 09:40 Dec 5 (Go-Explore agent)
 - Why: pilot_v3 (audited code) reached 0 doors in 3,016 episodes; the bots learned to stand still. New chain:
