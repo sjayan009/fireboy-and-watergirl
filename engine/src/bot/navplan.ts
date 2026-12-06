@@ -10,7 +10,7 @@
  * check that anyone can reach them); a button "held" means someone stands on it. So: which settings open each
  * character's way, and in what order; a switch may change several settings at once.
  *
- *   node engine/dist/bot/navplan.js [out.md]      (default bot/results/navplan.md under the current directory)
+ *   node engine/dist/bot/navplan.js [out.md [level,level]]   (default bot/results/navplan.md, every level)
  */
 import { writeFileSync } from "node:fs";
 import { buildLevel, firstFrame } from "./frame.js";
@@ -97,8 +97,9 @@ export function carry(nav: NavDistance, a: string, b: string, x: number, y: numb
   return [x, y];
 }
 
-/** A place the joint plan moves a character to. boxable: a box or ball can be pushed onto this button. */
-export interface Place { name: string; x: number; y: number; lever?: number; button?: number; door?: 0 | 1; boxable?: boolean }
+/** A place the joint plan moves a character to. from: where the boxes and balls that pushing can bring onto this
+ * button start (a character pushes one from there; it need not reach the button itself). */
+export interface Place { name: string; x: number; y: number; lever?: number; button?: number; door?: 0 | 1; from?: [number, number][] }
 
 /** The places a joint plan uses: each lever and button, each door, and the top of each driven platform in both
  * poses (where a character waits to be carried). Read from the live level (lever and button order as
@@ -112,12 +113,16 @@ export function places(lv: Ported, nav: NavDistance): { ps: Place[]; boxes: numb
   // Where pushing can leave each box and ball (scripted.ts boxPlaces, as navdist sweeps them).
   const md = buildModel(lv);
   const loose = [...md.boxes.map((b) => b.body), ...md.table.ents.filter((e) => e?.kind === KIND.ball).map((e) => e!.body)];
-  const rests: Pose[] = [];
-  for (const body of loose) { rests.push(livePose(body)); boxPlaces(md.base[0], body, (q) => rests.push(q)); }
+  const trails = loose.map((body) => {
+    const qs: Pose[] = [livePose(body)];
+    boxPlaces(md.base[0], body, (q) => qs.push(q));
+    return qs;
+  });
   (lv.myPushers as Ported[]).forEach((j, i) => {
     const p = j.GetUserData().GetPosition();
-    const boxable = rests.some((q) => Math.abs(q.x - p.x) < 0.9 && Math.abs(q.y - p.y) < 1.5);
-    out.push({ name: `button ${i}`, x: p.x, y: p.y - 0.5, button: i, boxable });
+    const from = trails.filter((qs) => qs.some((q) => Math.abs(q.x - p.x) < 0.9 && Math.abs(q.y - p.y) < 1.5))
+      .map((qs) => [qs[0].x, qs[0].y] as [number, number]);
+    out.push({ name: `button ${i}`, x: p.x, y: p.y - 0.5, button: i, from });
   });
   for (let b = lv.m_world.GetBodyList(); b; b = b.GetNext()) {
     const n = b.GetUserData()?.name;
@@ -144,8 +149,8 @@ export interface JointStep { who: 0 | 1; act: "go" | "flip" | "box"; place: stri
  * while it stands on it, and walks (navdist's field moves, any length) to a place only if that place is reachable
  * in the arrangement the levers and the other character's button ask for (it steps off its own). A flip happens
  * where the character stands at a lever. After any change of arrangement, a character on a driven platform is
- * carried (carry). Boxes are wherever pushing takes them (navdist's own optimism), so a character that reaches a
- * button some box or ball can be pushed onto may leave one holding it ("box", one per box). Null: no plan within
+ * carried (carry). Boxes are wherever pushing takes them (navdist's own optimism), so a character that reaches
+ * where a box or ball starts may push it onto a button its pushes reach ("box", one per box). Null: no plan within
  * `budget` expanded states.
  */
 export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number], [number, number]],
@@ -218,11 +223,17 @@ export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number]
         at[who] = [p.x, p.y];
         const go: S = { l: s.l, bx: s.bx, at };
         visit({ ...go, at: moved(go, walk, arr(s.l, held(go))) }, { who, act: "go", place: p.name });
-        // Optimistic, as navdist: a box or ball that can end on this button is brought there by whoever reaches it.
-        if (p.boxable && !((s.bx >> p.button!) & 1) && bits(s.bx) < boxes) {
-          const bx: S = { l: s.l, bx: s.bx | (1 << p.button!), at };
-          visit({ ...bx, at: moved(bx, walk, arr(s.l, held(bx))) }, { who, act: "box", place: p.name });
-        }
+      }
+      // Optimistic, as navdist: whoever reaches where a box or ball starts can push it onto a button its pushes reach
+      // (one button per box or ball); the character stays where it pushed from.
+      for (const p of ps) {
+        if (!p.from?.length || (s.bx >> p.button!) & 1 || bits(s.bx) >= boxes) continue;
+        const src = p.from.find(([x, y]) => set.has(landing(f.g, x, y)));
+        if (!src) continue;
+        const at = base.slice() as [number, number][];
+        at[who] = src;
+        const bx: S = { l: s.l, bx: s.bx | (1 << p.button!), at };
+        visit({ ...bx, at: moved(bx, walk, arr(s.l, held(bx))) }, { who, act: "box", place: p.name });
       }
       for (const p of ps) {
         if (p.lever === undefined || p.lever >= levers) continue;
@@ -243,7 +254,9 @@ if (process.argv[1]?.endsWith("navplan.js")) {
     "Joint plan (jointPlan): who goes where and who flips which lever, fewest steps, both characters together",
     "(F Fireboy, W Watergirl; a character on a button holds it; \"go\" is any walk or jump navdist finds).", "",
     "| level | Fireboy | Watergirl | joint plan |", "|---|---|---|---|"];
+  const only = process.argv[3]?.split(",");  // optional: just these levels, e.g. adventure-5,puzzle-3
   for (const [mode, num] of LEVELS) {
+    if (only && !only.includes(`${mode}-${num}`)) continue;
     const b = buildLevel(mode, num);
     firstFrame(b, 0);
     const cell = (who: 0 | 1): string => {
