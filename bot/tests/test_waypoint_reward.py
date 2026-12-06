@@ -88,6 +88,71 @@ def test_route_start_counts_the_waypoints_behind_it(root):
         e.close()
 
 
+def test_segment_starts_cover_the_route_on_its_grid():
+    d = {"lv": bytes(range(200)) * 3}  # 600 frames
+    sc = sampling.SegmentCurriculum(d, seg_frames=60, bins=10, p_spawn=0.2, repeat=3)
+    rng = np.random.default_rng(0)
+    ts, spawns = [], 0
+    for _ in range(2000):
+        prefix, frames, t = sc.sample("lv", rng)
+        if t is None:
+            spawns += 1
+            assert prefix == b"" and frames == 0
+            continue
+        assert prefix == d["lv"][:t] and frames == 180 and 0 <= t < 600
+        assert t < 3 or (t - sc.phase["lv"]) % 3 == 0
+        ts.append(t)
+    assert 300 < spawns < 500
+    assert len({t * 10 // 600 for t in ts}) == 10  # every part of the route
+
+
+def test_segment_summary_is_the_solved_tail():
+    sc = sampling.SegmentCurriculum({"lv": bytes(100)}, bins=4, window=4, threshold=0.5)
+    assert sc.summary()["lv"]["start"] == 1.0
+    for t, ok in ((99, 1), (99, 1), (60, 1), (60, 0), (30, 0), (5, 1)):
+        sc.report("lv", t, bool(ok))
+    sc.report("lv", None, True)
+    s = sc.summary()["lv"]
+    assert s["start"] == 0.5 and s["spawn"] == 1.0  # parts 2-3 hold, part 1 fails: solved from the middle
+    assert s["success"] == pytest.approx((1 + 0.5 + 0 + 1) / 4)
+    sc2 = sampling.SegmentCurriculum({"lv": bytes(100)}, bins=4, window=4)
+    sc2.load_state_dict(sc.state_dict())
+    assert sc2.summary() == sc.summary()
+
+
+def test_segment_success_is_its_waypoints(root):
+    demos = sampling.load_demos(str(root), "adventure-1")
+    L = len(demos["adventure-1"])
+    keys = np.frombuffer(demos["adventure-1"], np.uint8)
+
+    def run(follow: bool) -> dict:
+        sc = sampling.SegmentCurriculum(demos, seg_frames=150, bins=4, p_spawn=0.0, time_mult=1.0, repeat=1)
+        e = sampling.SelfPlayEnv(level_set="adventure-1", action_repeat=1, seed=0, p_unconstrained=1.0,
+                                 waypoints=sampling.load_waypoints(str(root), "adventure-1"), waypoint_scale=1.0,
+                                 backward=sc)
+        try:
+            for seed in range(20):  # a start in the middle part, where both characters have waypoints ahead
+                e.reset(seed=seed)
+                t = e.bc[1]
+                if t is not None and L // 4 <= t < L // 2 and sum(e.goal) > sum(e.tracker.next[0]):
+                    break
+            else:
+                raise AssertionError("no middle start")
+            info = {}
+            for i in range(t, t + 150):
+                b = int(keys[i]) if follow and i < L else 0
+                _, _, term, trunc, info = e.step(actions(b))
+                if term or trunc:
+                    break
+            assert trunc or term
+            return {"ok": info["segment_ok"], "results": sum(map(len, sc.results["adventure-1"]))}
+        finally:
+            e.close()
+
+    assert run(True) == {"ok": 1.0, "results": 1}   # the route's own keys reach the segment's waypoints
+    assert run(False)["ok"] == 0.0                 # standing still does not
+
+
 def test_sticky_one_keeps_the_first_action(root):
     e = env(root, sticky=1.0)
     try:

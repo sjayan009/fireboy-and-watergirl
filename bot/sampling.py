@@ -461,6 +461,95 @@ class BackwardCurriculum:
         raise TypeError("BackwardCurriculum is shared in-process; use --envs-per-server (FireboyVecEnv)")
 
 
+class SegmentCurriculum:
+    """Segment starts along one winning route per level, all at once (waypoint plan step 3): the backward curriculum
+    trains only at its frontier, so one hard spot near the door (a pool jump) blocks every earlier part of the
+    route (pilot wp_pilot1: 12M steps, never past 87% of any route).
+
+    The route is cut into `bins` equal parts. An episode starts from the route's state at a frame t drawn in a
+    part chosen with weight 1 - success / 2 (unsolved parts a little more often, solved ones never starved), on
+    the route's frame grid as BackwardCurriculum; with probability `p_spawn` from the spawn with the full time
+    limit instead. A segment episode runs time_mult x seg_frames frames and is cut there (a time-limit
+    truncation: the critic bootstraps, so what lies past the segment still counts). It succeeds when it wins, or
+    when both characters have reached their waypoints of route frames (t, t + seg_frames] (SelfPlayEnv's tracker:
+    needs waypoints); report() takes that, per part, over the last `window` episodes.
+
+    summary() per level: start, the earliest part from which every later part succeeds at least `threshold` of
+    the time (the route solved piecewise from there; 1 if the last part is not), success over all parts, and
+    the spawn win rate. Same interface as BackwardCurriculum (sample, report, summary, state_dict).
+    """
+
+    segment = True
+
+    def __init__(self, demos: dict[str, bytes], seg_frames: int = 240, bins: int = 20, p_spawn: float = 0.1,
+                 time_mult: float = 3.0, window: int = 20, threshold: float = 0.5, repeat: int = 1):
+        import threading
+        self.demos = dict(demos)
+        self.seg_frames, self.bins, self.p_spawn, self.time_mult = seg_frames, bins, p_spawn, time_mult
+        self.window, self.threshold, self.repeat = window, threshold, repeat
+        self.phase = {k: route_phase(d, repeat) for k, d in self.demos.items()}
+        self.results: dict[str, list[list[float]]] = {k: [[] for _ in range(bins)] for k in self.demos}
+        self.spawn_wins: dict[str, list[float]] = {k: [] for k in self.demos}
+        self.lock = threading.Lock()
+
+    def _success(self, level: str) -> np.ndarray:
+        return np.array([np.mean(r) if r else 0.0 for r in self.results[level]])
+
+    def sample(self, level: str, rng: np.random.Generator) -> tuple[bytes, int, int | None]:
+        d = self.demos.get(level)
+        if d is None or rng.random() < self.p_spawn:
+            return b"", 0, None
+        with self.lock:
+            w = 1.0 - self._success(level) / 2
+        b = int(rng.choice(self.bins, p=w / w.sum()))
+        L = len(d)
+        t = int(rng.integers(b * L // self.bins, max(b * L // self.bins + 1, (b + 1) * L // self.bins)))
+        t = min(t, L - 1)  # never the whole route: its last frame wins
+        if t >= self.repeat:
+            t -= (t - self.phase[level]) % self.repeat
+        return d[:t], int(self.time_mult * self.seg_frames), t
+
+    def goal(self, route: list[list[dict]], t: int) -> list[int]:
+        """Per character, how many of the route's waypoints a start at frame t must have reached to succeed."""
+        return [sum(w["frame"] <= t + self.seg_frames for w in route[c]) for c in (0, 1)]
+
+    def report(self, level: str, t: int | None, ok: bool) -> None:
+        if level not in self.demos:
+            return
+        with self.lock:
+            if t is None:
+                self.spawn_wins[level] = (self.spawn_wins[level] + [float(ok)])[-self.window:]
+                return
+            b = min(self.bins - 1, t * self.bins // len(self.demos[level]))
+            self.results[level][b] = (self.results[level][b] + [float(ok)])[-self.window:]
+
+    def summary(self) -> dict[str, dict]:
+        out = {}
+        with self.lock:
+            for k in self.demos:
+                s = self._success(k)
+                first = self.bins
+                while first > 0 and len(self.results[k][first - 1]) and s[first - 1] >= self.threshold:
+                    first -= 1
+                out[k] = {"start": first / self.bins, "success": float(s.mean()),
+                          "spawn": float(np.mean(self.spawn_wins[k])) if self.spawn_wins[k] else None}
+        return out
+
+    def state_dict(self) -> dict:
+        with self.lock:
+            return {"segments": {k: [list(r) for r in v] for k, v in self.results.items()},
+                    "spawn_wins": {k: list(v) for k, v in self.spawn_wins.items()}}
+
+    def load_state_dict(self, s: dict) -> None:
+        with self.lock:
+            for k in self.demos:
+                if k in s.get("segments", {}):
+                    self.results[k], self.spawn_wins[k] = s["segments"][k], s["spawn_wins"][k]
+
+    def __getstate__(self):
+        raise TypeError("SegmentCurriculum is shared in-process; use --envs-per-server (FireboyVecEnv)")
+
+
 def route_phase(frames: bytes, repeat: int) -> int:
     """The phase (t mod repeat) on which a route changes keys: where most of its changes fall; 0 for repeat 1."""
     if repeat <= 1 or len(frames) < 2:
@@ -611,6 +700,11 @@ class SelfPlayEnv(gymnasium.Env):
             else:
                 self.tracker = Tracker(routes)
             self.wp = self.tracker.update(self.states[0].vec.astype(np.float64))
+        self.goal = None
+        if getattr(self.backward, "segment", False) and self.bc is not None and self.bc[1] is not None:
+            if not routes:
+                raise ValueError(f"the segment curriculum needs waypoints for {key} (waypoint_scale > 0)")
+            self.goal = self.backward.goal(routes[0], self.bc[1])
         return self._obs(), {}
 
     def step(self, action):
@@ -646,7 +740,11 @@ class SelfPlayEnv(gymnasium.Env):
                 level, t = self.bc
                 d = self.backward.demos.get(level)
                 info["start"] = -1.0 if t is None else t / len(d)
-                self.backward.report(level, t, bool(s["won"]))
+                ok = bool(s["won"])
+                if self.goal is not None:  # a segment start: its waypoints reached also counts
+                    ok = ok or all(self.tracker.next[0][c] >= self.goal[c] for c in (0, 1))
+                    info["segment_ok"] = float(ok)
+                self.backward.report(level, t, ok)
         return self._obs(), float(r.mean()), term, trunc, info
 
     def close(self) -> None:

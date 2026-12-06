@@ -60,6 +60,17 @@ def parse_args(argv=None):
     p.add_argument("--bc-time-mult", type=float, default=3.0, help="a demo start may run this x the demo's rest")
     p.add_argument("--waypoint-scale", type=float, default=0.0, help="team reward for waypoint progress (0-1 an "
                    "episode, bot/waypoints.py), from the waypoints.json files under --demos")
+    p.add_argument("--segment-frames", type=int, default=0, help="segment curriculum (sampling.SegmentCurriculum) "
+                   "instead of the backward one: starts all along each route, success = the next this-many route "
+                   "frames' waypoints reached; needs --waypoint-scale. 0 = off")
+    p.add_argument("--segment-bins", type=int, default=20, help="parts of each route the segment curriculum tracks")
+    p.add_argument("--bc-aux", default=None, help="route imitation beside PPO (RouteAux): a bot/bc.py routes file; "
+                   "cross-entropy toward the routes' keys after every update, fading to 0")
+    p.add_argument("--bc-aux-coef", type=float, default=1.0, help="its weight at the start: the imitation steps' "
+                   "learning rate is this x PPO's")
+    p.add_argument("--bc-aux-frac", type=float, default=0.5, help="share of training over which the weight fades to 0")
+    p.add_argument("--bc-aux-steps", type=int, default=4, help="imitation minibatches after each PPO update")
+    p.add_argument("--bc-aux-batch", type=int, default=512)
     p.add_argument("--sticky", type=float, default=0.0, help="chance each character repeats its last action")
     p.add_argument("--start-jitter", type=int, default=0, help="route starts up to this many frames earlier")
     p.add_argument("--plot-backward", default=None, help="only plot this train.py run dir's Go-Explore and "
@@ -108,10 +119,62 @@ def backward_curriculum(args):
     # the nearest one instead of replaying the whole prefix, ~16x faster, the same records.
     os.environ["FBWG_ROUTE_CHECKPOINTS"] = "1"
     demos = load_demos(args.demos, args.levels)
+    if args.segment_frames > 0:
+        from sampling import SegmentCurriculum
+        if args.waypoint_scale <= 0:
+            raise SystemExit("--segment-frames needs --waypoint-scale (its success is waypoints reached)")
+        print(f"segment curriculum: demos for {sorted(demos)} from {args.demos}", flush=True)
+        return SegmentCurriculum(demos, args.segment_frames, args.segment_bins, args.bc_p_spawn, args.bc_time_mult,
+                                 args.bc_window, repeat=args.action_repeat)
     print(f"backward curriculum: demos for {sorted(demos)} from {args.demos}", flush=True)
     return BackwardCurriculum(demos, args.bc_start_frac, args.bc_step_frac, args.bc_threshold, args.bc_window,
                               args.bc_p_spawn, args.bc_time_mult, review=args.bc_review, retreat=args.bc_retreat,
                               repeat=args.action_repeat)
+
+
+class RouteAux:
+    """Route imitation beside PPO (--bc-aux): key-by-key cloning alone wins nothing (93% accuracy, 0 wins: a
+    route's timing is exact and a clone's small slips compound), but as an extra loss it hands PPO the hard moves
+    (the climbs and pool jumps every pilot stalled at) while RL fixes the timing; the weight fades to 0 so the
+    finished policy is PPO's. Data: bot/bc.py routes (both characters' observation and keys before every route
+    frame), on `device` whole. Its own Adam over the actor (sharing PPO's would mix the two losses' moments), its
+    learning rate the weight x PPO's: Adam cancels any constant scale on a loss, so the weight scales the step."""
+
+    def __init__(self, path: str, space, actor, device, batch: int, seed: int = 0):
+        import bc
+        d = np.load(path)
+        want = bc.obs_space(d)
+        if want["grid"].shape != space["grid"].shape or want["vec"].shape != space["vec"].shape:
+            raise SystemExit(f"--bc-aux {path}: observations {want['grid'].shape}/{want['vec'].shape}, the policy's "
+                             f"{space['grid'].shape}/{space['vec'].shape} (re-record with bc.py routes)")
+        self.bc, self.batch, self.static = bc, batch, d["planes"].shape[1] - 2
+        self.planes = torch.as_tensor(d["planes"], device=device)
+        self.vec, self.dyn = torch.as_tensor(d["vec"], device=device), torch.as_tensor(d["dyn"], device=device)
+        self.lvl = torch.as_tensor(d["level"].astype(np.int64), device=device)
+        self.y = torch.as_tensor(d["label"].astype(np.int64), device=device)
+        self.gen = torch.Generator(device=device).manual_seed(seed)
+        self.actor = actor
+        self.opt = torch.optim.Adam(actor.parameters(), lr=0.0, eps=1e-5)
+
+    def step(self, lr: float, max_grad_norm: float) -> tuple[float, float]:
+        """One imitation minibatch at learning rate `lr`; (cross-entropy, accuracy) before the step."""
+        idx = torch.randint(len(self.y), (self.batch,), device=self.y.device, generator=self.gen)
+        logits = self.actor(self.bc.grid_batch(torch, self.planes, self.lvl[idx], self.dyn[idx], self.static),
+                            self.vec[idx])
+        loss = torch.nn.functional.cross_entropy(logits, self.y[idx])
+        for g in self.opt.param_groups:
+            g["lr"] = lr
+        self.opt.zero_grad()
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(self.actor.parameters(), max_grad_norm)
+        self.opt.step()
+        return loss.item(), float((logits.detach().argmax(1) == self.y[idx]).float().mean())
+
+
+def aux_coef(args, update: int, num_updates: int) -> float:
+    """--bc-aux-coef fading linearly to 0 at --bc-aux-frac of the updates."""
+    end = max(1, args.bc_aux_frac * num_updates)
+    return args.bc_aux_coef * max(0.0, 1.0 - (update - 1) / end)
 
 
 def greedy_eval(actor, args, device, episodes):
@@ -160,6 +223,7 @@ def train(args):
         no_throttle(s.client.proc._handle)
     space = agent_space(envs.single_observation_space)
     actor, critic, params, opt = ppo.build_nets(space, len(ACTIONS), args, device)
+    aux = RouteAux(args.bc_aux, space, actor, device, args.bc_aux_batch, seed) if args.bc_aux else None
 
     def tens(obs):
         return tuple(t.to(device) for t in obs_tensors(flat(obs)))
@@ -270,6 +334,12 @@ def train(args):
                                act_buf.reshape(-1), logp_buf.reshape(-1), adv.reshape(-1), ret.reshape(-1),
                                val_buf.reshape(-1), args, critic_only=update <= args.critic_warmup,
                                b_mask=mask_buf.reshape(-1))
+        if aux is not None:  # the columns on every row: CsvLog fixes them at the first
+            coef = aux_coef(args, update, num_updates) if update > args.critic_warmup else 0.0
+            got = [aux.step(coef * lr, args.max_grad_norm) for _ in range(args.bc_aux_steps)] \
+                if coef > 0 else [(np.nan, np.nan)]
+            stats = {**stats, "bc_aux_coef": coef, "bc_aux_loss": float(np.mean([g[0] for g in got])),
+                     "bc_aux_acc": float(np.mean([g[1] for g in got]))}
         if device.type == "cuda":
             torch.cuda.synchronize()
         update_s += time.time() - t1
