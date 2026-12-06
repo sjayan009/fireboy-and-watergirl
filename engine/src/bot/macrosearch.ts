@@ -43,6 +43,8 @@ const JOINT_K = 3;
 const IDX = Object.fromEntries(STATE_NAMES.map((n, i) => [n, i]));
 const WHO = ["fire", "water"] as const;
 const MOVING = new Set<number>([KIND.slide, KIND.rot, KIND.hanging, KIND.pulley, KIND.seesaw, KIND.box, KIND.ball]);
+/** Bodies nobody drives, that characters move by weight or pushing: new places for them count as novel. */
+const LOOSE = new Set<number>([KIND.pulley, KIND.seesaw, KIND.box, KIND.ball]);
 
 /** A move: per frame t, the horizontal key (-1, 0, 1) and whether up is pressed; `jump` moves end on landing. */
 interface Move { name: string; h: (t: number) => number; up: (t: number) => boolean; jump: boolean; len: number }
@@ -300,17 +302,23 @@ function attempt(b: Built, seconds: number, log: (m: string) => void, goal: "win
     for (let i = chain.length - 1; i >= 0; i--) for (const kb of states[chain[i]].keys) frame(lv, kb);
   };
 
-  // Novelty: the first state with a given combination of lever states and buttons held (with its plan progress)
-  // jumps the queue by NOVEL. The guide comes from navdist's optimistic map and can ask for the impossible
-  // (adventure 3: "Fireboy to lever 0", behind a bar only a button on Watergirl's side lifts); trying every new
-  // lever/button combination early is how the search finds what the map missed.
+  // Novelty: the first state with a given combination of lever states, buttons held and loose-body places
+  // (pulleys, seesaws, boxes, balls, to the whole tile), with its plan progress, jumps the queue by NOVEL. The guide
+  // comes from navdist's optimistic map and can ask for the impossible (adventure 3: "Fireboy to lever 0", up a
+  // pulley shaft that rises only while its other side is weighed down); trying every new combination early is how
+  // the search finds what the map missed.
   const NOVEL = 600;
   const combos = new Set<string>();
   const comboOf = (s: Float32Array, k: number): string => {
     let lev = 0, push = 0;
     for (let i = 0; i < LEVER_SLOTS; i++) if (Math.round(s[IDX[`lever${i}`]]) > 0) lev |= 1 << i;
     for (let j = 0; j < PUSHER_SLOTS; j++) if (s[IDX[`pusher${j}`]] >= 0.5) push |= 1 << j;
-    return `${k}|${lev}|${push}`;
+    const loose: string[] = [];
+    for (let e = 0; e < ENTITY_SLOTS; e++) {
+      if (!LOOSE.has(Math.round(s[IDX[`ent${e}_kind`]]))) continue;
+      loose.push(`${Math.round(s[IDX[`ent${e}_x`]])},${Math.round(s[IDX[`ent${e}_y`]])}`);
+    }
+    return `${k}|${lev}|${push}|${loose.join(";")}`;
   };
   const t0 = performance.now();
   const s0 = read();
