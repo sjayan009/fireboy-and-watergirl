@@ -7,12 +7,12 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
-## UPDATE ~18:00 Dec 6 — session ending (usage); newest; read this first
+## UPDATE ~15:15 Dec 6 — session ending (usage); newest; read this first
 - RUNNING DETACHED (WMI, survives the session): ai-rl-bot-nav `bot/plan_all.py --levels all --procs 8 --seconds 900
   --gems-seconds 300`, then navviz.js and a copy of mapviz.html into this worktree. Log:
   ai-rl-bot-nav/bot/results/macrosearch/batch.log; results: bot/results/macrosearch/<level>.json (+ .gems.json),
   summary.md (won / frames / moves / gems / refuted map moves / old-search referee). Wins are copied to
-  ai-rl-bot/bot/runs/planner/goexplore/<level>/demo.json. ~1.5-2 h from 17:55.
+  ai-rl-bot/bot/runs/planner/goexplore/<level>/demo.json. ~1.5-2 h from 15:10.
 - Planner state (ai-rl-bot-nav, all committed: b0b5c15, 885b276): joint moves; guide = jointPlan steps, each
   character to its own next step; self-correcting guide (CEGAR): a "go" step with no new best distance for 400
   expansions is refuted in the arrangement the plan assumed (incl. buttons the other holds), jointPlan re-plans
