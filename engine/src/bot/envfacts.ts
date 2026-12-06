@@ -61,7 +61,7 @@ import { frame } from "./frame.js";
 import { NavDistance } from "./navdist.js";
 import {
   COLS, DYN_MOVING, ENTITY_FIELDS, ENTITY_SLOTS, FAN_FIELDS, FAN_SLOTS, FIRE_HAZARDS, POOLS, PartnerHistory,
-  STATE_NAMES, WATER_HAZARDS, WIND_PUSH, buildTable, levelStatic, obstacleBodies, obstacleMask, readDyn, readState,
+  STATE_NAMES, WATER_HAZARDS, WIND_PUSH, buildTable, obstacleBodies, obstacleMask, readDyn, readState,
 } from "./state.js";
 
 const LEVELS: [string, number][] = [

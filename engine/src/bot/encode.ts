@@ -16,8 +16,8 @@
  * the same order Python does it, so the two match bit for bit.
  */
 import {
-  COLS, ENTITY_SLOTS, FAN_SLOTS, FIRE_HAZARDS, KIND_COUNT, PUSHER_SLOTS, ROWS, SLOPES, SOLID, STATE_FLOATS, STATE_NAMES,
-  WATER_HAZARDS, POOLS, type LevelStatic,
+  COLS, ENTITY_SLOTS, FAN_SLOTS, KIND_COUNT, PUSHER_SLOTS, ROWS, SLOPES, SOLID, STATE_FLOATS, STATE_NAMES, POOLS,
+  type LevelStatic,
 } from "./state.js";
 
 export const STATIC_NAMES: readonly string[] = [

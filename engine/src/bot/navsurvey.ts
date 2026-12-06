@@ -31,5 +31,5 @@ for (const [mode, num] of LEVELS) {
   });
   const t2 = Date.now();
   const nodes = ([0, 1] as const).map((w) => nav.field(w, arr).g.nodes.length);
-  console.log(`${mode}-${num}\tmovers ${movers}\tnodes ${nodes}\tspawn ${spawn.map(String)}\tbest-any ${any.map(String)}\tfirst ${t1 - t0}ms all ${t2 - t1}ms`);
+  console.log(`${mode}-${num}\tmovers ${movers}\tnodes ${nodes.join(",")}\tspawn ${spawn.join(",")}\tbest-any ${any.join(",")}\tfirst ${t1 - t0}ms all ${t2 - t1}ms`);
 }
