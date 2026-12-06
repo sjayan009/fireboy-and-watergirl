@@ -314,7 +314,9 @@ function attempt(b: Built, seconds: number, log: (m: string) => void, goal: "win
     for (let i = 0; i < LEVER_SLOTS; i++) if (Math.round(s[IDX[`lever${i}`]]) > 0) lev |= 1 << i;
     for (let j = 0; j < PUSHER_SLOTS; j++) if (s[IDX[`pusher${j}`]] >= 0.5) push |= 1 << j;
     const loose: string[] = [];
-    for (let e = 0; e < ENTITY_SLOTS; e++) {
+    // FBWG_MS_LOOSE=0: levers and buttons only. The loose-body term was added for adventure 3 and coincided with
+    // adventures 1 (box) and 4 (pulley), won before, failing in the 2026-12-06 batch: every push counted as new.
+    if (process.env.FBWG_MS_LOOSE !== "0") for (let e = 0; e < ENTITY_SLOTS; e++) {
       if (!LOOSE.has(Math.round(s[IDX[`ent${e}_kind`]]))) continue;
       loose.push(`${Math.round(s[IDX[`ent${e}_x`]])},${Math.round(s[IDX[`ent${e}_y`]])}`);
     }
