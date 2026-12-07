@@ -1,0 +1,5 @@
+guide: fire go pulley 0 a (0), water box pulley 0 b (1), fire go platform 1 rest, water go button 0, fire go lever 0 (needs 1 held), fire flip lever 0, fire go fire door, water go water door
+expanded 200, states 952, plan step 2/8, f 2255, best h 2197, 233s
+expanded 400, states 1392, plan step 2/8, f 2253, best h 2197, 378s
+stall at plan step 2 (fire go platform 1 rest): focused search got past it
+{"level":"adventure-3","won":true,"moves":22,"expanded":458,"states":1933,"seconds":465.4557389,"gems":9,"gemTotal":12,"complete":true,"simFrames":758267,"settleCapped":984,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":851,"engineEdges":0}

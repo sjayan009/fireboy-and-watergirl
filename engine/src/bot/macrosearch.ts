@@ -250,14 +250,19 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
   { const l: Record<number, number> = {}; plan.forEach((st, i) => { const q = byName.get(st.place)!; if (st.act === "flip") { l[q.lever!] = 1 - (l[q.lever!] ?? (lever0 >> q.lever!) & 1); flipTo[i] = l[q.lever!]; } }); }
   log(`guide${plan.length && relaxed ? ` (relaxed ${relaxed})` : ""}: ${plan.length ? plan.map((x) => `${WHO[x.who]} ${x.act}${x.free ? " (free)" : ""} ${x.place}${x.needs ? ` (needs ${x.needs.toString(2)} held)` : ""}`).join(", ") : "none (no joint plan)"}`);
   const done = (i: number, s: Float32Array): boolean => {
-    const st = plan[i], q = byName.get(st.place)!;
+    const st = plan[i], q = byName.get(st.place);  // a push to where a box stops has no place
     // The state reads a lever -1 (off) to +1 (on).
-    if (st.act === "flip") return (s[IDX[`lever${q.lever}`]] > 0 ? 1 : 0) === flipTo[i];
-    if (st.act === "box" && q.pulley !== undefined) {  // a box or ball resting on that pulley side
+    if (st.act === "flip") return (s[IDX[`lever${q!.lever}`]] > 0 ? 1 : 0) === flipTo[i];
+    if (st.act === "box" && q?.pulley !== undefined) {  // a box or ball resting on that pulley side
       const side = nav.pulleys[q.pulley][q.side ? "b" : "a"];
       return pushable.some((body) => touching(body, side) && body.GetPosition().y < side.GetPosition().y);
     }
-    if (st.act === "box") return s[IDX[`pusher${q.button}`]] >= 0.5;
+    if (st.act === "box" && q?.button !== undefined) return s[IDX[`pusher${q.button}`]] >= 0.5;
+    if (st.act === "box") {  // its box within half a tile of where the push leaves it
+      const body = boxesOf(st)[0], to = st.to!;
+      return !!body && Math.abs(body.GetPosition().x - to[0]) < 0.6 && Math.abs(body.GetPosition().y - to[1]) < 0.6;
+    }
+    if (!q) return false;
     // At a lever: near enough to hit its handle, or already past it (the flip that follows is done: flipped mid-air).
     if (q.lever !== undefined && plan[i + 1]?.act === "flip" && plan[i + 1].place === st.place && done(i + 1, s)) return true;
     const p = bodies[st.who].GetPosition();
@@ -284,21 +289,23 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
     const q = doorAt[who];
     return Number.isFinite(o) ? o + UNREACH : q ? away(x, y, q.x, q.y) : 4000;
   };
-  // Box steps: the boxes and balls whose pushes reach the button (matched to the plan's start positions); the
-  // character heads for the nearest and the box's distance to the button counts too, BOX_W frames a tile.
+  // Box steps: the character heads for the box and the box's distance to where the push leaves it counts too,
+  // BOX_W frames a tile.
   const BOX_W = 12;
   const pushable = (b.table.ents as ({ kind: number; body: Ported } | null | undefined)[])
     .filter((e) => e && (e.kind === KIND.box || e.kind === KIND.ball)).map((e) => e!.body);
-  const boxesFor = new Map<string, Ported[]>();
-  for (const q of byName.values()) {
-    if (!q.from?.length) continue;
-    boxesFor.set(q.name, pushable.filter((body) => { const p = body.GetPosition(); return q.from!.some(([x, y]) => Math.abs(p.x - x) < 0.5 && Math.abs(p.y - y) < 0.5); }));
-  }
-  // A box step's candidates: the box or ball the plan pushes (its start, JointStep.box), any for a free hold, else
-  // those whose pushes reach the place on the walls alone.
-  const boxesOf = (st: JointStep, q: Place): Ported[] => st.free ? pushable
-    : st.box ? pushable.filter((body) => { const p = body.GetPosition(); return Math.abs(p.x - st.box![0]) < 0.5 && Math.abs(p.y - st.box![1]) < 0.5; })
-    : boxesFor.get(q.name) ?? [];
+  // A box step's box: for a free hold any box or ball; otherwise the plan's (JointStep.box, where the plan has it
+  // then), matched at the first frame to the nearest box or ball there, so it stays the same body as it moves.
+  const stepBox = plan.map((st) => {
+    if (!st.box) return null;
+    let best: Ported = null, bd = Infinity;
+    for (const body of pushable) {
+      const p = body.GetPosition(), d = Math.abs(p.x - st.box[0]) + Math.abs(p.y - st.box[1]);
+      if (d < bd) { bd = d; best = body; }
+    }
+    return best;
+  });
+  const boxesOf = (st: JointStep): Ported[] => st.free ? pushable : [stepBox[plan.indexOf(st)]].filter(Boolean);
   /** [h, Fireboy's part, Watergirl's part]. */
   const parts = (s: Float32Array, k = plan.length, mask = ALL): [number, number, number] => {
     const a = `${nav.arrangement(lv)}|0`;
@@ -335,13 +342,14 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
       if (hold) d[who] = distTo(who, a, p.x, p.y, hold.x, hold.y);
       else if (!st || q?.door !== undefined) {
         d[who] = s[IDX[`finish${who + 1}`]] === 1 ? 0 : doorDist(who, a, p.x, p.y) + DOOR_OFF;
-      } else if (st.act === "box" && boxesOf(st, q!).length) {
-        // A free hold: whichever box or ball is nearest the button, the character heading for it.
-        d[who] = Math.min(...boxesOf(st, q!).map((body) => {
+      } else if (st.act === "box" && boxesOf(st).length) {
+        // To the box (a free hold: whichever is nearest), plus the box's way to where the push leaves it.
+        const [tx, ty] = st.to ?? [q!.x, q!.y];
+        d[who] = Math.min(...boxesOf(st).map((body) => {
           const bp = body.GetPosition();
-          return distTo(who, a, p.x, p.y, bp.x, bp.y) + BOX_W * (Math.abs(bp.x - q!.x) + Math.abs(bp.y - q!.y));
+          return distTo(who, a, p.x, p.y, bp.x, bp.y) + BOX_W * (Math.abs(bp.x - tx) + Math.abs(bp.y - ty));
         }));
-      } else d[who] = distTo(who, a, p.x, p.y, q!.x, q!.y);
+      } else d[who] = q ? distTo(who, a, p.x, p.y, q.x, q.y) : 0;
     }
     return [(plan.length - k) * STEP_W + gemPart + d[0] + d[1], d[0], d[1]];
   };

@@ -8,15 +8,16 @@
  *   - with every driven platform free to be in either pose (and ridden between them) and every fan on, each
  *     character's door is reachable from its spawn: every level can be won, so a level that fails this is a
  *     mechanic the model does not know;
- *   - adventure 3: with its gate shut (the lever not pulled), Fireboy at spawn reads 1 in every arrangement,
- *     where the old flood through open air read a few tiles; with the gate open, a finite distance.
+ *   - adventure 3: with its gate shut (the lever not pulled), Fireboy at spawn has no way to his door whatever
+ *     the buttons and pulleys do, where the old flood through open air read a few tiles; with the gate open, a way
+ *     (riding a pulley up: a change of its state on the way).
  *
  *   node engine/dist/bot/navcheck.js        exit 1 on any failure
  */
 import { buildLevel, firstFrame } from "./frame.js";
 import { NavDistance, OPTIMISTIC, landing } from "./navdist.js";
 import { COLS, ROWS } from "./state.js";
-import { raster } from "./scripted.js";
+import { carry } from "./navplan.js";
 
 const LEVELS: [string, number][] = [
   ...Array.from({ length: 17 }, (_, i) => ["adventure", i + 1] as [string, number]),
@@ -78,16 +79,20 @@ for (const [mode, num] of LEVELS) {
 }
 
 /**
- * Can the character get from (x, y) to its door if levers and buttons may be set any way, any time? A search
- * over (arrangement, place): the moves of each arrangement's graph, and a switch to any other arrangement, the
- * character staying where it stands or, standing on a driven platform whose pose changes, carried with it.
- * null if the level has more than 2^10 lever and button states.
+ * Can the character get from (x, y) to its door if levers, buttons and pulleys may be set any way, any time? A
+ * search over (arrangement, place): the moves of each arrangement's graph, and a switch to any other arrangement,
+ * the character staying where it stands or, standing on a driven platform or pulley side whose pose changes,
+ * carried with it. `keep`: only the arrangements it accepts. null if the level has more than 2^10 lever and
+ * button states.
  */
-function anyWay(nav: NavDistance, who: 0 | 1, x: number, y: number): boolean | null {
-  const { levers, buttons, movers } = nav.counts;
+function anyWay(nav: NavDistance, who: 0 | 1, x: number, y: number, keep = (_a: string): boolean => true): boolean | null {
+  const { levers, buttons } = nav.counts;
   if (levers + buttons > 10) return null;
-  const arrs = [...new Set(Array.from({ length: 1 << (levers + buttons) }, (_, k) => nav.arrangementOf(k & ((1 << levers) - 1), k >> levers)))]
-    .map((a) => `${a}|0`);
+  // Every lever and button state, with every pulley in each of its states (NavDistance.pulleys, 2 bits each).
+  const pulleyStates = Array.from({ length: 3 ** nav.pulleys.length }, (_, k) =>
+    nav.pulleys.reduce((p, _pl, i) => p | ((Math.floor(k / 3 ** i) % 3) << (2 * i)), 0));
+  const arrs = [...new Set(pulleyStates.flatMap((ps) => Array.from({ length: 1 << (levers + buttons) }, (_, k) =>
+    nav.arrangementOf(k & ((1 << levers) - 1), k >> levers, ps))))].filter(keep).map((a) => `${a}|0`);
   const fields = arrs.map((a) => nav.field(who, a));
   const seen = arrs.map((_, i) => new Uint8Array(fields[i].g.nodes.length));
   const queue: [number, number][] = [];
@@ -101,15 +106,8 @@ function anyWay(nav: NavDistance, who: 0 | 1, x: number, y: number): boolean | n
     const o = f.g.nodes[n];
     for (let bi = 0; bi < arrs.length; bi++) {
       if (bi === ai) continue;
-      let dx = 0, dy = 0;
-      for (let i = 0; i < movers; i++) {
-        const pa = nav.moverPose(i, arrs[ai]), pb = nav.moverPose(i, arrs[bi]);
-        if (pa === pb) continue;
-        const cov = new Set<number>();
-        raster(nav.moverBody(i), pa, cov);
-        if (cov.has((o.r + 1) * COLS + o.c)) { dx = pb.x - pa.x; dy = pb.y - pa.y; }
-      }
-      visit(bi, landing(fields[bi].g, o.c + dx, o.y + dy));
+      // Carried by a driven platform or pulley side it stands on (navplan.ts carry).
+      visit(bi, landing(fields[bi].g, ...carry(nav, arrs[ai], arrs[bi], o.c, o.y, o.r + 1)));
     }
   }
   return false;
@@ -125,15 +123,11 @@ function landed(nav: NavDistance, who: 0 | 1, arr: string, x: number, y: number)
   const md = (b.nav as unknown as Inside).md;
   const gate = md.leverMover[0];
   expect(gate >= 0, "adventure-3: lever 0 drives no platform");
-  const fans = b.nav.arrangement(b.lv).split("|")[1];
   const p = b.lv.pers1.GetPosition();
-  let open = Infinity;
-  for (let trig = 0; trig < 1 << md.movers.length; trig++) {
-    const d = b.nav.frames(0, `${trig}|${fans}|0`, p.x, p.y);
-    if ((trig >> gate) & 1) open = Math.min(open, d);
-    else expect(d === Infinity, `adventure-3: gate shut (arrangement ${trig}) but Fireboy at spawn reads ${d} frames`);
-  }
-  expect(open < Infinity, "adventure-3: gate open but Fireboy at spawn has no way to the door");
+  const gateOpen = (a: string): boolean => ((Number(a.split("|")[0]) >> gate) & 1) === 1;
+  expect(anyWay(b.nav, 0, p.x, p.y, (a) => !gateOpen(a)) === false,
+    "adventure-3: gate shut but Fireboy at spawn has a way to the door");
+  expect(anyWay(b.nav, 0, p.x, p.y, gateOpen) === true, "adventure-3: gate open but Fireboy at spawn has no way to the door");
 }
 
 console.log(failures ? `NAVCHECK FAILED (${failures})` : `NAVCHECK PASSED (${LEVELS.length} levels)`);

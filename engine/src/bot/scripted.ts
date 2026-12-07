@@ -262,8 +262,8 @@ export function halfSize(body: Ported): [number, number] {
  * the place it stops against a wall, each way. (A box stopped just past a
  * drop sits against the drop's wall with no room behind it to push again.)
  */
-export function boxPlaces(cells: Uint8Array, body: Ported, trail?: (pose: Pose) => void): Pose[] {
-  const p = body.GetPosition();
+export function boxPlaces(cells: Uint8Array, body: Ported, trail?: (pose: Pose) => void, from?: { x: number; y: number }): Pose[] {
+  const p = from ?? body.GetPosition();
   const [hw, hh] = halfSize(body);
   const kind = (x: number, y: number): number => {
     const i = cellOf(Math.round(y), Math.round(x));
@@ -299,6 +299,24 @@ export function boxPlaces(cells: Uint8Array, body: Ported, trail?: (pose: Pose) 
     }
   }
   return out.filter((q) => Math.abs(q.x - p.x) > 1.5);
+}
+
+/**
+ * Where a box (or ball) at (x, y) comes to rest falling straight down through `cells` (boxPlaces' support rule):
+ * its centre's y on the first support below its bottom (about y again if it is already supported); null if it
+ * falls into a pool or out of the level.
+ */
+export function boxFall(cells: Uint8Array, body: Ported, x: number, y: number): number | null {
+  const [, hh] = halfSize(body);
+  for (let r = Math.round(y + hh + 0.4); r < ROWS; r++) {
+    for (const sx of [x - 0.3, x, x + 0.3]) {
+      const i = cellOf(r, Math.round(sx));
+      const k = i < 0 ? WALL : cells[i];
+      if (k === WALL || k === SUP || k === SDN) return r - 0.5 - hh;
+      if (k === POOL || k === DEATH) return null;
+    }
+  }
+  return null;
 }
 
 /** The cell a character stands in next to a box at pose q, on the side away from d. */
