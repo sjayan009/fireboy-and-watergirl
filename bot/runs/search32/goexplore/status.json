@@ -1,15 +1,15 @@
 {
  "stage": "explore",
- "global_step": 88739,
+ "global_step": 92787,
  "total_steps": 115200,
- "sps": 687,
- "eta_s": 26460,
- "time": "2026-12-06 22:47:27",
- "return_mean": 172122,
+ "sps": 1528,
+ "eta_s": 22412,
+ "time": "2026-12-06 23:54:59",
+ "return_mean": 161744,
  "completion": 0.4375,
- "level": "puzzle-8",
- "cells": 172122,
- "best_progress": 1.6073,
+ "level": "puzzle-9",
+ "cells": 161744,
+ "best_progress": 0.9123,
  "win_frames": null,
  "first_win_s": null
 }

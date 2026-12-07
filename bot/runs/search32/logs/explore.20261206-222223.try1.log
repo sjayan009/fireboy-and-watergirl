@@ -1,1 +1,3 @@
 puzzle-8: exploring (106264 cells archived)
+{"level": "puzzle-8", "cells": 215680, "elapsed_s": 3601.3, "first_win_s": null, "best_win_s": null, "win_decisions": null, "best_progress": 1.6193040609359741, "dps": 662, "frames_per_s": 20057, "decisions": 3228360, "resets": 66806, "replay_frames": 65078634, "rollouts": 66710, "deaths": 38118, "wins": 0, "won": false}
+puzzle-9: exploring (0 cells archived)

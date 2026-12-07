@@ -1,11 +1,13 @@
 # Stops a run started by bot\start_run.ps1: its launcher and everything under it (train.py, the env workers,
 # the Node servers). Windows PowerShell 5.1. Nothing is lost beyond the minutes since the last resume.pt;
-# start_run.ps1 -Run <run> later resumes.
+# start_run.ps1 -Run <run> later resumes. Writes bot\runs\<run>\stopped first, even when the run is already
+# dead, so bot\resume_at_logon.ps1 never restarts it; start_run.ps1 removes the marker.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File bot\stop_run.ps1 -Run fcp
 param([Parameter(Mandatory = $true)][string]$Run)
 $Root = Split-Path -Parent $PSScriptRoot
 $RunDir = Join-Path $Root "bot\runs\$Run"
+if (Test-Path $RunDir) { [IO.File]::WriteAllText((Join-Path $RunDir "stopped"), (Get-Date -Format s)) }
 $pidFile = Join-Path $RunDir "pid.txt"
 if (-not (Test-Path $pidFile)) { Write-Output "No pid.txt for run '$Run'."; exit 1 }
 $old = [int](Get-Content $pidFile -Raw).Trim()

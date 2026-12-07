@@ -1,0 +1,192 @@
+Exception in thread Thread-47 (_worker):
+Exception in thread Thread-44 (_worker):
+Exception in thread Thread-39 (_worker):
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+Exception in thread   File "C:\Python315\Lib\threading.py", line 1218, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Python315\Lib\threading.py", line 1218, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Python315\Lib\threading.py", line 1218, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+Thread-38 (_worker)  File "C:\Python315\Lib\threading.py", line 1160, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Exception in thread   File "C:\Python315\Lib\threading.py", line 1160, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python315\Lib\threading.py", line 1160, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+:
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 319, in _worker
+    start(j)
+    ~~~~~^^^
+Thread-45 (_worker)  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 319, in _worker
+    start(j)
+    ~~~~~^^^
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 279, in _worker
+    states = client.step(bits, a.repeat)
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 258, in start
+    s = client.reset(j, self.mode, self.num, prefix=frames_of(p, a.repeat))
+:
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 258, in start
+    s = client.reset(j, self.mode, self.num, prefix=frames_of(p, a.repeat))
+Traceback (most recent call last):
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 239, in reset
+    reply = self._call(struct.pack("<BHB", OP_RESET, env, len(m)) + m
+                       + bytes([num, delay, side, first, partner, bot, shadow])
+                       + struct.pack("<IH", seed & 0xFFFFFFFF, len(pre))
+                       + pre, STATE_BYTES)
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 239, in reset
+    reply = self._call(struct.pack("<BHB", OP_RESET, env, len(m)) + m
+                       + bytes([num, delay, side, first, partner, bot, shadow])
+                       + struct.pack("<IH", seed & 0xFFFFFFFF, len(pre))
+                       + pre, STATE_BYTES)
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 260, in step
+    reply = self._call(bytes([OP_STEP, repeat]) + bytes(bits), STATE_BYTES * self.n)
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 189, in _call
+    raise RuntimeError("env server exited; run it by hand to see its error")
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 189, in _call
+    raise RuntimeError("env server exited; run it by hand to see its error")
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 189, in _call
+    raise RuntimeError("env server exited; run it by hand to see its error")
+  File "C:\Python315\Lib\threading.py", line 1218, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+RuntimeError: env server exited; run it by hand to see its error
+Traceback (most recent call last):
+RuntimeError: env server exited; run it by hand to see its error
+RuntimeError: env server exited; run it by hand to see its error
+  File "C:\Python315\Lib\threading.py", line 1160, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 279, in _worker
+    states = client.step(bits, a.repeat)
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 260, in step
+    reply = self._call(bytes([OP_STEP, repeat]) + bytes(bits), STATE_BYTES * self.n)
+Exception in thread   File "C:\Python315\Lib\threading.py", line 1218, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 189, in _call
+    raise RuntimeError("env server exited; run it by hand to see its error")
+Thread-41 (_worker)  File "C:\Python315\Lib\threading.py", line 1160, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: env server exited; run it by hand to see its error
+:
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 319, in _worker
+    start(j)
+    ~~~~~^^^
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 258, in start
+    s = client.reset(j, self.mode, self.num, prefix=frames_of(p, a.repeat))
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 239, in reset
+    reply = self._call(struct.pack("<BHB", OP_RESET, env, len(m)) + m
+                       + bytes([num, delay, side, first, partner, bot, shadow])
+                       + struct.pack("<IH", seed & 0xFFFFFFFF, len(pre))
+                       + pre, STATE_BYTES)
+Traceback (most recent call last):
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 189, in _call
+    raise RuntimeError("env server exited; run it by hand to see its error")
+RuntimeError: env server exited; run it by hand to see its error
+  File "C:\Python315\Lib\threading.py", line 1218, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Python315\Lib\threading.py", line 1160, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 319, in _worker
+    start(j)
+    ~~~~~^^^
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 258, in start
+    s = client.reset(j, self.mode, self.num, prefix=frames_of(p, a.repeat))
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 239, in reset
+    reply = self._call(struct.pack("<BHB", OP_RESET, env, len(m)) + m
+                       + bytes([num, delay, side, first, partner, bot, shadow])
+                       + struct.pack("<IH", seed & 0xFFFFFFFF, len(pre))
+                       + pre, STATE_BYTES)
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 189, in _call
+    raise RuntimeError("env server exited; run it by hand to see its error")
+RuntimeError: env server exited; run it by hand to see its error
+Exception in thread Thread-46 (_worker):
+Traceback (most recent call last):
+Exception in thread Thread-42 (_worker):
+  File "C:\Python315\Lib\threading.py", line 1218, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Python315\Lib\threading.py", line 1160, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 319, in _worker
+    start(j)
+    ~~~~~^^^
+Traceback (most recent call last):
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 258, in start
+    s = client.reset(j, self.mode, self.num, prefix=frames_of(p, a.repeat))
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 239, in reset
+    reply = self._call(struct.pack("<BHB", OP_RESET, env, len(m)) + m
+                       + bytes([num, delay, side, first, partner, bot, shadow])
+                       + struct.pack("<IH", seed & 0xFFFFFFFF, len(pre))
+                       + pre, STATE_BYTES)
+  File "C:\Python315\Lib\threading.py", line 1218, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 189, in _call
+    raise RuntimeError("env server exited; run it by hand to see its error")
+  File "C:\Python315\Lib\threading.py", line 1160, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: env server exited; run it by hand to see its error
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 279, in _worker
+    states = client.step(bits, a.repeat)
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 260, in step
+    reply = self._call(bytes([OP_STEP, repeat]) + bytes(bits), STATE_BYTES * self.n)
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 189, in _call
+    raise RuntimeError("env server exited; run it by hand to see its error")
+RuntimeError: env server exited; run it by hand to see its error
+Exception in thread Thread-43 (_worker):
+Traceback (most recent call last):
+Exception in thread   File "C:\Python315\Lib\threading.py", line 1218, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+Thread-40 (_worker):
+  File "C:\Python315\Lib\threading.py", line 1160, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 319, in _worker
+    start(j)
+    ~~~~~^^^
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 258, in start
+    s = client.reset(j, self.mode, self.num, prefix=frames_of(p, a.repeat))
+Traceback (most recent call last):
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 239, in reset
+    reply = self._call(struct.pack("<BHB", OP_RESET, env, len(m)) + m
+                       + bytes([num, delay, side, first, partner, bot, shadow])
+                       + struct.pack("<IH", seed & 0xFFFFFFFF, len(pre))
+                       + pre, STATE_BYTES)
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 189, in _call
+    raise RuntimeError("env server exited; run it by hand to see its error")
+  File "C:\Python315\Lib\threading.py", line 1218, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Python315\Lib\threading.py", line 1160, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 319, in _worker
+    start(j)
+    ~~~~~^^^
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\goexplore.py", line 258, in start
+    s = client.reset(j, self.mode, self.num, prefix=frames_of(p, a.repeat))
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 239, in reset
+    reply = self._call(struct.pack("<BHB", OP_RESET, env, len(m)) + m
+                       + bytes([num, delay, side, first, partner, bot, shadow])
+                       + struct.pack("<IH", seed & 0xFFFFFFFF, len(pre))
+                       + pre, STATE_BYTES)
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\fbwg_env.py", line 189, in _call
+    raise RuntimeError("env server exited; run it by hand to see its error")
+RuntimeError: env server exited; run it by hand to see its error
+RuntimeError: env server exited; run it by hand to see its error

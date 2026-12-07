@@ -22,6 +22,8 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 $RunDir = Join-Path $Root "bot\runs\$Run"
 New-Item -ItemType Directory -Force (Join-Path $RunDir "logs") | Out-Null
+# A start is deliberate: resume_at_logon.ps1 skips stopped runs before it ever calls this script.
+Remove-Item (Join-Path $RunDir "stopped") -ErrorAction SilentlyContinue
 $pidFile = Join-Path $RunDir "pid.txt"
 
 if (Test-Path $pidFile) {

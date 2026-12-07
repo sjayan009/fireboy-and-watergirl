@@ -1,1 +1,3 @@
 adventure-1: exploring (0 cells archived)
+{"level": "adventure-1", "cells": 143782, "elapsed_s": 3600.8, "first_win_s": null, "best_win_s": null, "win_decisions": null, "best_progress": 1.0867899005766959, "dps": 1061, "frames_per_s": 29919, "decisions": 3820596, "resets": 63528, "replay_frames": 96268494, "rollouts": 63480, "deaths": 24839, "wins": 0, "won": false}
+adventure-2: exploring (0 cells archived)
