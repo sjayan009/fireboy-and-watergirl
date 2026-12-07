@@ -16,7 +16,7 @@ import { writeFileSync } from "node:fs";
 import { buildLevel, firstFrame } from "./frame.js";
 import type { Ported } from "../ported.js";
 import { type Field, type NavDistance, landing } from "./navdist.js";
-import { type Pose, boxPlaces, buildModel, livePose, raster } from "./scripted.js";
+import { type Pose, boxPlaces, buildModel, leverOn, livePose, raster } from "./scripted.js";
 import { COLS, KIND } from "./state.js";
 
 const LEVELS: [string, number][] = [
@@ -140,8 +140,16 @@ export function places(lv: Ported, nav: NavDistance): { ps: Place[]; boxes: numb
   return { ps: out, boxes: loose.length };
 }
 
-/** One step of a joint plan. */
-export interface JointStep { who: 0 | 1; act: "go" | "flip" | "box"; place: string }
+/** One step of a joint plan. needs: the buttons the other character must still be standing on for this walk (it
+ * is out of reach without them); macrosearch keeps that character on its button until the step is done. */
+export interface JointStep { who: 0 | 1; act: "go" | "flip" | "box"; place: string; needs?: number }
+
+/** The live level's lever bits (bit i: lever i on). Some levels start with levers on. */
+export function leverBits(lv: Ported): number {
+  let l = 0;
+  (lv.myLevers as Ported[]).forEach((j, i) => { if (leverOn(j)) l |= 1 << i; });
+  return l;
+}
 
 /**
  * The fewest-step joint plan from the characters at `start` to both in their doors: who goes where, and who flips
@@ -194,7 +202,8 @@ export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number]
   };
   /** Both characters carried from arrangement a to b. */
   const moved = (s: S, a: string, b: string): [number, number][] => s.at.map(([x, y]) => carry(nav, a, b, x, y));
-  const s0: S = { l: 0, bx: 0, at: [start[0], start[1]] };
+  // From the levers as they are now: adventures 11, 12, 14, 15 and puzzle 7 start with some on.
+  const s0: S = { l: leverBits(lv), bx: 0, at: [start[0], start[1]] };
   const prev = new Map<string, [string, JointStep] | null>([[sid(s0), null]]);
   const queue: S[] = [s0];
   for (let qi = 0; qi < queue.length && qi < budget; qi++) {
@@ -216,6 +225,10 @@ export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number]
       const walk = arr(s.l, heldBy(...s.at[other]) | s.bx);
       const base = moved(s, now, walk);  // stepping off its button: the other may be carried
       const [f, set] = reachable(who, walk, ...base[who]);
+      // The same walk without the other's buttons: a place reachable only with them needs them held.
+      const otherHeld = heldBy(...s.at[other]);
+      const alone = otherHeld ? arr(s.l, s.bx) : walk;
+      const [fa, setA] = reachable(who, alone, ...moved(s, now, alone)[who]);
       for (const p of ps) {
         if (p.door !== undefined && p.door !== who) continue;
         if (forbid?.has(`${who}|${p.name}|${walk}`)) continue;  // refuted in the engine (macrosearch.ts)
@@ -224,7 +237,8 @@ export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number]
         const at = base.slice() as [number, number][];
         at[who] = [p.x, p.y];
         const go: S = { l: s.l, bx: s.bx, at };
-        visit({ ...go, at: moved(go, walk, arr(s.l, held(go))) }, { who, act: "go", place: p.name });
+        const needs = otherHeld && !setA.has(landing(fa.g, p.x, p.y)) ? otherHeld : 0;
+        visit({ ...go, at: moved(go, walk, arr(s.l, held(go))) }, { who, act: "go", place: p.name, ...(needs ? { needs } : {}) });
       }
       // Optimistic, as navdist: whoever reaches where a box or ball starts can push it onto a button its pushes reach
       // (one button per box or ball); the character stays where it pushed from.
@@ -240,6 +254,7 @@ export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number]
       for (const p of ps) {
         if (p.lever === undefined || p.lever >= levers) continue;
         if (Math.abs(p.x - s.at[who][0]) > 1.2 || Math.abs(p.y - s.at[who][1]) > 1.2) continue;
+        if (forbid?.has(`${who}|flip ${p.name}|${now}`)) continue;  // the engine couldn't flip it from there
         const l = s.l ^ (1 << p.lever);
         visit({ l, bx: s.bx, at: moved(s, now, arr(l, held(s))) }, { who, act: "flip", place: p.name });
       }

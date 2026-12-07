@@ -1,6 +1,9 @@
 """Run the engine-state planner (engine/src/bot/macrosearch.ts) over many levels at once, then summarise.
 
-    python bot/plan_all.py --levels all --procs 8 --seconds 900
+    python bot/plan_all.py --levels all --procs 4 --expansions 1500 --seconds 3600
+
+--expansions: the same search work per level however many run at once (FBWG_MS_EXPANSIONS); --seconds stays a
+safety cap.
 
 Per level: bot/results/macrosearch/<level>.json (the route if won) and .log. Then summary.md: won, replay-verified,
 route length, moves, search time, beside the old search's result (bot/runs/search32 in the ai-rl-bot worktree, the
@@ -25,10 +28,14 @@ ALL = ([f"adventure-{i}" for i in range(1, 18)] + [f"puzzle-{i}" for i in range(
        + [f"speed-{i}" for i in range(1, 7)])
 
 
+EXPANSIONS = None
+
+
 def planner(level: str, seconds: int, snaps: int, out: str, extra: list[str]) -> dict:
     with open(out[:-5] + ".log", "w") as f:
         subprocess.run(["node", os.path.join(NAV, "engine", "dist", "bot", "macrosearch.js"), level, str(seconds), out,
-                        *extra], stdout=f, stderr=subprocess.STDOUT, cwd=NAV, env={**os.environ, "FBWG_MS_SNAPS": str(snaps)})
+                        *extra], stdout=f, stderr=subprocess.STDOUT, cwd=NAV, env={**os.environ, "FBWG_MS_SNAPS": str(snaps),
+                                                          **({"FBWG_MS_EXPANSIONS": str(EXPANSIONS)} if EXPANSIONS else {})})
     return json.load(open(out)) if os.path.exists(out) else {"won": False, "error": True}
 
 
@@ -68,22 +75,26 @@ def main(argv=None):
     p.add_argument("--procs", type=int, default=8)
     p.add_argument("--seconds", type=int, default=900)
     p.add_argument("--snaps", type=int, default=1000)
+    p.add_argument("--expansions", type=int, default=0, help="per-level search budget in expansions (0: seconds only)")
     p.add_argument("--gems-seconds", type=int, default=0, help="after a win, a diamonds pass seeded with it")
     a = p.parse_args(argv)
+    global EXPANSIONS
+    EXPANSIONS = a.expansions or None
     levels = ALL if a.levels == "all" else a.levels.split(",")
     os.makedirs(OUT, exist_ok=True)
     with ThreadPoolExecutor(a.procs) as pool:
         rows = list(pool.map(lambda lv: run(lv, a.seconds, a.snaps, a.gems_seconds), levels))
     won = [r for r in rows if r["won"] and r["verified"]]
     lines = ["# Engine-state planner over the levels (engine/src/bot/macrosearch.ts)", "",
-             f"{len(won)} of {len(rows)} levels won and replay-verified; {a.seconds} s budget each, {a.procs} at once.", "",
-             "| level | planner | route frames | moves | gems | search s | map moves refuted | old search (referee) |",
-             "|---|---|---|---|---|---|---|---|"]
+             f"{len(won)} of {len(rows)} levels won and replay-verified; budget {a.expansions or 'unlimited'} expansions, "
+             f"{a.seconds} s cap each, {a.procs} at once.", "",
+             "| level | planner | route frames | moves | gems | expansions | search s | map moves refuted | old search (referee) |",
+             "|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         res = "won" if r["won"] and r["verified"] else ("won, NOT verified" if r["won"] else "not solved")
         gems = f"{r['gems']}/{r['gemTotal']}" if r.get("gemTotal") else ""
         lines.append(f"| {r['level']} | {res} | {r['routeFrames'] or ''} | {r['moves'] or ''} | {gems} | "
-                     f"{round(r['seconds'] or 0)} | {'; '.join(r['refuted'])} | {old_result(r['level'])} |")
+                     f"{r['expanded'] or ''} | {round(r['seconds'] or 0)} | {'; '.join(r['refuted'])} | {old_result(r['level'])} |")
     open(os.path.join(OUT, "summary.md"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))
 

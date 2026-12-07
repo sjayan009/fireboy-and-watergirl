@@ -230,7 +230,7 @@ export class NavDistance {
   framesTo(who: 0 | 1, arrangement: string, x: number, y: number, tx: number, ty: number): number {
     const f = this.field(who, arrangement);
     const t = landing(f.g, tx, ty), n = landing(f.g, x, y);
-    if (t < 0 || n < 0) return Infinity;
+    if (t < 0) return Infinity;
     const key = `${this.key}|${who}|${arrangement}|to${t}`;
     let dist = TO.get(key);
     if (!dist) {
@@ -243,7 +243,14 @@ export class NavDistance {
       }, dist);
       TO.set(key, dist);
     }
-    return dist[n];
+    if (n >= 0) return dist[n];
+    // Standing on something the cells leave out (a button, a lever, a moving platform): as frames() does.
+    let best = Infinity;
+    for (let m = 0; m < f.g.nodes.length; m++) {
+      const o = f.g.nodes[m], dx = Math.abs(o.c - x), dy = o.y - y;
+      if (dx <= REACH_ACROSS && dy >= -REACH_UP && dy <= 1.6) best = Math.min(best, dist[m] + 3 * (dx + Math.abs(dy)));
+    }
+    return best;
   }
 
   /**
