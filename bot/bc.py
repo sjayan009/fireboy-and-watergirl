@@ -36,7 +36,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fbwg_env import ACTIONS, COLS, FIREBOY, ROWS, TIME_LIMIT, terminated  # noqa: E402
 from sampling import (DELAYS, TRAINING_STYLES, bot_action, completion, joint_bits, levels,  # noqa: E402
-                      worker_client)
+                      training_levels, worker_client)
 
 
 def configs(level_set: str, seeds: int, first_seed: int = 0) -> list[dict]:
@@ -76,6 +76,7 @@ def _record(args):
 
 
 def record(out: str, level_set: str, seeds: int, repeat: int, workers: int) -> dict:
+    training_levels(level_set)  # imitation data is training data: no held-out level
     cfgs = configs(level_set, seeds)
     t0 = time.time()
     with Pool(workers) as pool:
@@ -153,6 +154,7 @@ def record_routes(out: str, demos: str, level_set: str, repeat: int) -> dict:
     """bot/goexplore.py's demos under `demos` for the levels of `level_set` that have one -> `out` (bc.py's format)."""
     from fbwg_env import EnvClient
     from sampling import load_demos
+    training_levels(level_set)  # imitation data is training data: no held-out level
     routes = load_demos(demos, level_set)
     if not routes:
         raise ValueError(f"no demos for {level_set} under {demos}")

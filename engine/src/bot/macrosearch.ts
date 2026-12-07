@@ -77,7 +77,7 @@ const bits = (who: 0 | 1, h: number, up: boolean): number => {
 
 /** k: how many steps of the guiding joint plan this state has done (see search). */
 interface State {
-  id: number; parent: number; keys: Uint8Array; frames: number; cell: string; f: number; at: [number, number]; k: number;
+  id: number; parent: number; keys: Uint8Array; frames: number; cell: string; f: number; at: [string, string]; k: number;
   /** Goal "gems": bit i set once diamond i is taken. */
   gems: bigint;
   /** The heuristic (no novelty bonus), each character's part of it, and the lever|button bits. */
@@ -114,6 +114,9 @@ class Heap {
 
 export interface Found {
   won: boolean; route: number[]; expanded: number; states: number; seconds: number; moves: string[];
+  /** Frames of `route` each of `moves` ran (its keys plus its settle), in order; a move starts at the sum of those
+   * before it. Cuts a won route into single moves for training without searching again. */
+  lens?: number[];
   /** Goal "gems": diamonds the route takes, of how many; complete = all of them. */
   gems?: number; gemTotal?: number; complete?: boolean;
 }
@@ -396,7 +399,7 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
   combos.add(comboOf(s0, k0));
   const p0 = parts(s0, k0, 0n);
   const root: State = { id: 0, parent: -1, keys: new Uint8Array(0), frames: 0, cell: `${k0}|0|${cellOf(s0)}`,
-    f: p0[0], at: [place(0)[0], place(1)[0]], k: k0, gems: 0n, h: p0[0], d: [p0[1], p0[2]], lp: lpOf(s0) };
+    f: p0[0], at: [place(0)[1], place(1)[1]], k: k0, gems: 0n, h: p0[0], d: [p0[1], p0[2]], lp: lpOf(s0) };
   states.push(root);
   keep(0);
   const seen = new Map<string, number>([[root.cell, 0]]);
@@ -407,10 +410,11 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
   let maxK = k0, gainAt = 0;  // the furthest plan step any state reached, and when it last got closer
   let stepBest = Infinity;    // the best heuristic of any state at that step so far
   let stepBestId = 0;         // ... and that state (a re-plan starts from its branch)
-  const pathTo = (id: number): { route: number[]; moves: string[] } => {
+  const pathTo = (id: number): { route: number[]; moves: string[]; lens: number[] } => {
     const chain: State[] = [];
     for (let k = id; k > 0; k = states[k].parent) chain.unshift(states[k]);
-    return { route: chain.flatMap((s) => [...s.keys]), moves: chain.map((s) => (s as State & { move?: string }).move ?? "") };
+    return { route: chain.flatMap((s) => [...s.keys]), moves: chain.map((s) => (s as State & { move?: string }).move ?? ""),
+      lens: chain.map((s) => s.keys.length) };
   };
   /** From the live state: each character's move (null: idle) at once, until both finish (a jump lands, a walk
    * runs its length), then idle until both stand still. The keys and final state, or null if anyone died. */
@@ -464,7 +468,7 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
     if (k === maxK && h < stepBest - 1) { stepBest = h; gainAt = expanded; stepBestId = states.length; }
     const frames = cur.frames + r.keys.length;
     const node: State & { move?: string } = { id: states.length, parent: cur.id, keys: Uint8Array.from(r.keys), frames,
-      cell, f: G * frames + h, at: [place(0)[0], place(1)[0]], k, gems: r.mask, move, h, d: [d0, d1], lp: lpOf(r.s) };
+      cell, f: G * frames + h, at: [place(0)[1], place(1)[1]], k, gems: r.mask, move, h, d: [d0, d1], lp: lpOf(r.s) };
     const combo = comboOf(r.s, k);
     if (!combos.has(combo)) { combos.add(combo); node.f -= NOVEL; }
     states.push(node);
@@ -499,7 +503,7 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
       const cell = `${k}|${mask}|${cellOf(s)}`;
       const [h, d0, d1] = parts(s, k, mask);
       const node: State & { move?: string } = { id: states.length, parent: prev.id, keys: Uint8Array.from(since),
-        frames: prev.frames + since.length, cell, f: G * (prev.frames + since.length) + h, at: [place(0)[0], place(1)[0]], k,
+        frames: prev.frames + since.length, cell, f: G * (prev.frames + since.length) + h, at: [place(0)[1], place(1)[1]], k,
         gems: mask, move: "seed", h, d: [d0, d1], lp: lpOf(s) };
       if (k > maxK) { maxK = k; gainAt = expanded; stepBest = Infinity; }
       if (k === maxK && h < stepBest) { stepBest = h; stepBestId = node.id; }
@@ -580,6 +584,8 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
     const best: [{ mi: number; h: number }[], { mi: number; h: number }[]] = [[], []];
     for (const who of [0, 1] as const) {
       // Per character, place and lever/button state: a jump that bonks a shut gate may go through once it opens.
+      // The place is cellOf's (the node, or the whole tile off the graph): keyed by node number, every off-graph
+      // spot shared node -1, so a move that died at one was never tried at any other.
       const ukey = `${who}|${cur.at[who]}|${cur.lp}`;
       const known = useful.get(ukey);
       const outcomes = new Map<string, number>();
@@ -641,7 +647,7 @@ if (process.argv[1]?.endsWith("macrosearch.js")) {
   const r = search(b, seconds, (m) => console.log(m), goal, seed ? (seed.route ?? seed.frames) : undefined);
   const v = r.won ? replay(mode, Number(num), r.route) : { won: false, gems: 0 };
   const out = { level: `${mode}-${num}`, ...r, verified: v.won, routeFrames: r.route.length, gems: v.gems,
-    gemTotal: levelGems(`${mode}-${num}`).length };
+    gemTotal: levelGems(`${mode}-${num}`).length, engineEdges: extra };
   console.log(JSON.stringify({ ...out, route: undefined, moves: r.moves.length }));
   if (process.argv[4]) writeFileSync(process.argv[4], JSON.stringify(out));
 }

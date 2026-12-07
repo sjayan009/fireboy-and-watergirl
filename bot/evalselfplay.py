@@ -10,18 +10,18 @@ Groups (the constrained character alternates by seed; its keys also wait the del
                (reported apart, never trained on)
   delay<d>     neither constrained, one character's keys d frames late: how much the policy leans on timing
 Starts: fractions of the way along the route (on its frame grid, as training starts) and 0 = the spawn, the
-number that matters. Per level x group x start: win rate over --seeds episodes; the summary adds the mean over
-groups at each start, and the spawn win rate with a 95% bootstrap CI over all spawn episodes.
+number that matters. Per level x group x start: win rate over --seeds episodes, with its Wilson 95% interval in
+the JSON; the summary adds the mean over groups at each start, and the spawn win rate's Wilson 95% interval over
+all spawn episodes (a bootstrap gave [0, 0] at zero wins, which says nothing about the true rate).
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 import time
-
-import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fbwg_env import ACTIONS  # noqa: E402
@@ -29,6 +29,16 @@ from sampling import HELDOUT_STYLES, TRAINING_STYLES, BackwardCurriculum, SelfPl
 
 DELAYS = (2, 4, 6)
 STARTS = (0.9, 0.5, 0.0)
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Wilson score interval for k wins in n episodes; (0, 1) when n is 0."""
+    if n == 0:
+        return 0.0, 1.0
+    p, z2 = k / n, z * z
+    d = 1 + z2 / n
+    c, h = (p + z2 / (2 * n)) / d, z * math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / d
+    return max(0.0, c - h), min(1.0, c + h)
 
 
 def groups() -> list[tuple[str, str | None, int]]:
@@ -80,7 +90,8 @@ def evaluate(actor_path: str, demos: str, level_set: str, seeds: int, repeat: in
                         won.append(w)
                 finally:
                     env.close()
-                rows.append({"level": level, "group": name, "start": frac, "wins": int(sum(won)), "episodes": len(won)})
+                rows.append({"level": level, "group": name, "start": frac, "wins": int(sum(won)), "episodes": len(won),
+                             "ci95": wilson(int(sum(won)), len(won))})
                 print(json.dumps(rows[-1]), flush=True)
     return {"actor": actor_path, "demos": demos, "seeds": seeds, "wall_s": round(time.time() - t0, 1),
             "rows": rows, "summary": summarise(rows)}
@@ -94,10 +105,8 @@ def summarise(rows: list[dict]) -> dict:
             rs = [r for r in rows if r["level"] == level and r["start"] == frac]
             per[str(frac)] = {r["group"]: r["wins"] / r["episodes"] for r in rs}
             per[str(frac)]["mean"] = sum(r["wins"] for r in rs) / sum(r["episodes"] for r in rs)
-        spawn = np.concatenate([[1] * r["wins"] + [0] * (r["episodes"] - r["wins"])
-                                for r in rows if r["level"] == level and r["start"] == 0.0] or [[0]])
-        boots = spawn[np.random.default_rng(0).integers(len(spawn), size=(2000, len(spawn)))].mean(1)
-        per["spawn_ci95"] = [float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))]
+        spawn = [r for r in rows if r["level"] == level and r["start"] == 0.0]
+        per["spawn_ci95"] = list(wilson(sum(r["wins"] for r in spawn), sum(r["episodes"] for r in spawn)))
         out[level] = per
     return out
 

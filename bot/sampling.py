@@ -67,6 +67,17 @@ def levels(name: str) -> tuple[tuple[str, int], ...]:
     return tuple((m, int(n)) for m, n in (s.rsplit("-", 1) for s in name.split(",")))
 
 
+def training_levels(name: str) -> tuple[tuple[str, int], ...]:
+    """`levels(name)` for anything that learns from them (training, imitation data). A HELD_OUT level gets in only
+    through 'all', the shipped retrain on all 32; any other list naming one raises. Evaluation uses `levels`."""
+    lv = levels(name)
+    leak = [f"{m}-{n}" for m, n in lv if (m, n) in HELD_OUT]
+    if leak and name != "all":
+        raise ValueError(f"held-out level(s) {', '.join(leak)} in training levels {name!r}: "
+                         "only 'all' (the shipped retrain on all 32) trains on them")
+    return lv
+
+
 def bot_action(s: State, side: int) -> int:
     """The 6-way index of the keys `side` ran with in the record's last frame. Left+right moves like right."""
     w = WHO[side]
@@ -236,9 +247,7 @@ class Curriculum(gymnasium.Wrapper):
                  p_unconstrained: float = 0.2):
         super().__init__(env)
         self.pool = parse_pool(pool) if isinstance(pool, str) else list(pool)
-        self.levels = levels(level_set)
-        if level_set == "train" and set(self.levels) & set(HELD_OUT):
-            raise AssertionError("a held-out level is in the training set")
+        self.levels = training_levels(level_set)
         self.scripted_levels = None
         if scripted_levels is not None:
             self.scripted_levels = tuple(lv for lv in self.levels if lv in levels(scripted_levels)) \
@@ -624,9 +633,8 @@ class SelfPlayEnv(gymnasium.Env):
         self.backward, self.door_shaping = backward, door_shaping
         self.waypoints, self.waypoint_scale = waypoints or {}, waypoint_scale
         self.sticky, self.start_jitter = sticky, start_jitter
+        # Also built by the evaluators on held-out levels: the trainers check theirs with training_levels.
         self.levels = levels(level_set)
-        if level_set == "train" and set(self.levels) & set(HELD_OUT):
-            raise AssertionError("a held-out level is in the training set")
         self.client = EnvClient(1, cache=cache)
         self.repeat, self.time_limit, self.shaping, self.gamma = action_repeat, time_limit, shaping, gamma
         self.p_unconstrained, self.delays = p_unconstrained, tuple(delays)

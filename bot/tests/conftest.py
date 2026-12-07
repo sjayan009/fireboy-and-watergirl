@@ -20,7 +20,8 @@ from fbwg_env import ROOT, SERVER  # noqa: E402
 # The training tests need torch and onnx (requirements-train.txt); CI installs
 # only requirements.txt, so they are not collected without torch.
 collect_ignore_glob = [] if importlib.util.find_spec("torch") else [
-    "test_ppo*.py", "test_export*.py", "test_selfplay*.py", "test_train*.py"]
+    "test_ppo*.py", "test_export*.py", "test_selfplay*.py", "test_train*.py", "test_procvec*.py",
+    "test_route_aux*.py"]
 
 
 def _stale() -> bool:

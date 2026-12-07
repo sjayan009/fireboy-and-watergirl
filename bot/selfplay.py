@@ -34,7 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ppo  # noqa: E402
 from fbwg_env import ACTIONS, LEVELS, TIME_LIMIT  # noqa: E402
 from nets import obs_tensors  # noqa: E402
-from sampling import SelfPlayEnv, levels, make_selfplay_env  # noqa: E402
+from sampling import SelfPlayEnv, levels, make_selfplay_env, training_levels  # noqa: E402
 
 
 def parse_args(argv=None):
@@ -141,6 +141,7 @@ def flat(obs):
 
 
 def env_kwargs(args, backward=None):
+    training_levels(args.levels)  # raises on a held-out level (wp_pilot1 trained on adventure 7 this way)
     return dict(level_set=args.levels, action_repeat=args.action_repeat, time_limit=args.time_limit, shaping=True,
                 gamma=args.gamma, p_unconstrained=args.p_unconstrained, shaping_scale=args.shaping_scale,
                 shaping_progress=args.progress_shaping, backward=backward, door_shaping=args.door_shaping,
