@@ -35,7 +35,7 @@ import type { Ported } from "../ported.js";
 import { COLS, KIND, ROWS, type Table, touching } from "./state.js";
 import { type Body, type Wind, CL, CR, FREE, NavGraph, WALL, dijkstra, tick } from "./nav.js";
 import {
-  type Model, type Pose, K, boxPlaces, buildModel, buttonDown, leverOn, livePose, moverTriggered, poseAt, raster,
+  type Model, type Pose, K, boxPlaces, buildModel, buttonDown, halfSize, leverOn, livePose, moverTriggered, poseAt, raster,
 } from "./scripted.js";
 
 /** Envelope limits: rows a jump climbs onto (the feet clear ~2 of the centre's ~3.25) and columns it crosses. */
@@ -71,6 +71,22 @@ let STORE: FieldStore | undefined;
 const TO = new Map<string, Float64Array>();
 export function setFieldStore(store: FieldStore | undefined): void { STORE = store; }
 
+/**
+ * A pulley (two platforms on one rope, equal weights: game.ts CreatePulley) or a seesaw (a plank on a pivot). Three
+ * states: 0 as it started, 1 side a down (a pulley's first platform as far as either can travel, a seesaw's left
+ * half to its tilt limit), 2 side b down. The heavier side goes down; with nothing on it, or the same weight on each
+ * side, it stays where it was (navplan.ts weighs).
+ */
+export interface Balance {
+  kind: "pulley" | "seesaw";
+  /** A pulley's two platforms, or the seesaw's plank. */
+  bodies: Ported[];
+  /** Per state, one pose per body. */
+  poses: Pose[][];
+  /** Per state, per side: where weight on that side counts, [x, top surface y, half width]. */
+  tops: [number, number, number][][];
+}
+
 export class NavDistance {
   private readonly md: Model;
   /** Per driven platform, its rest and triggered poses. */
@@ -81,14 +97,10 @@ export class NavDistance {
   private readonly boxCells = new Set<number>();
   /** Per loose body (LOOSE), the cells it covers in each pose of its sweep, in order. */
   private readonly chains: Set<number>[][] = [];
-  /** The pulleys' chains: in the OPTIMISTIC field only (in a live arrangement a pulley stands where its state puts it). */
-  private readonly ropeChains: Set<number>[][] = [];
-  /**
-   * Each pulley (two platforms on one rope, equal weights: game.ts CreatePulley), with its sides' poses per state:
-   * 0 as it started, 1 side a down as far as either side can travel (b up), 2 side b down. The heavier side goes
-   * down; with nothing on it, or the same weight on each side, a pulley stays where it was (navplan.ts weighs).
-   */
-  readonly pulleys: { a: Ported; b: Ported; poses: [Pose, Pose][] }[] = [];
+  /** The balances' chains: in the OPTIMISTIC field only (in a live arrangement a balance stands where its state puts it). */
+  private readonly balanceChains: Set<number>[][] = [];
+  /** Every pulley and seesaw (Balance), in the order their state bits take in an arrangement key. */
+  readonly balances: Balance[] = [];
   private readonly fans: { lever: number; on: boolean }[];
 
   private readonly cache: Map<string, Field>;
@@ -127,12 +139,29 @@ export class NavDistance {
     for (const o of this.md.others) solid(o, livePose(o), this.fixed);
     const travel = new Map<Ported, [number, number]>();  // per pulley platform: how far it can rise, and fall
     for (const o of loose) {
-      const poses = sweep(o, kindOf.get(o)!, this.md.base[0]);
+      const kind = kindOf.get(o)!;
+      const poses = sweep(o, kind, this.md.base[0]);
       const chain = poses.map((q) => covers(o, q));
-      if (kindOf.get(o) !== KIND.pulley) { this.chains.push(chain); continue; }
-      this.ropeChains.push(chain);
-      const y = o.GetPosition().y;
-      travel.set(o, [poses.filter((q) => q.y < y).length * 0.5, poses.filter((q) => q.y > y).length * 0.5]);
+      // Balls, and a seesaw with no room to tilt, stay loose: open, standable at every pose.
+      if (kind === KIND.ball || (kind === KIND.seesaw && poses.length < 2)) { this.chains.push(chain); continue; }
+      this.balanceChains.push(chain);
+      if (kind === KIND.pulley) {
+        const y = o.GetPosition().y;
+        travel.set(o, [poses.filter((q) => q.y < y).length * 0.5, poses.filter((q) => q.y > y).length * 0.5]);
+        continue;
+      }
+      // A seesaw: its two tilt limits (sweep's ends), side a (its left half) down in state 1.
+      const [hw, hh] = halfSize(o);
+      const leftY = (q: Pose): number => q.y - hw * Math.sin(q.a);  // the plank's left end, (-hw, 0) turned by a
+      const [lo, hi] = [poses[0], poses[poses.length - 1]];
+      const [aDown, bDown] = leftY(lo) > leftY(hi) ? [lo, hi] : [hi, lo];
+      const top = (q: Pose, side: number): [number, number, number] => {
+        const lx = (side ? 1 : -1) * hw / 2, cs = Math.cos(q.a), sn = Math.sin(q.a);
+        return [q.x + cs * lx + sn * hh, q.y + sn * lx - cs * hh, hw / 2];
+      };
+      const states = [livePose(o), aDown, bDown];
+      this.balances.push({ kind: "seesaw", bodies: [o], poses: states.map((q) => [q]),
+        tops: states.map((q) => [top(q, 0), top(q, 1)]) });
     }
     for (const o of travel.keys()) {
       let j: Ported = null;
@@ -142,8 +171,10 @@ export class NavDistance {
       const [pa, pb] = [livePose(a), livePose(b)];
       const [upA, downA] = travel.get(a)!, [upB, downB] = travel.get(b)!;
       const dA = Math.min(downA, upB), dB = Math.min(downB, upA);
-      this.pulleys.push({ a, b, poses: [[pa, pb], [{ ...pa, y: pa.y + dA }, { ...pb, y: pb.y - dA }],
-        [{ ...pa, y: pa.y - dB }, { ...pb, y: pb.y + dB }]] });
+      const poses: Pose[][] = [[pa, pb], [{ ...pa, y: pa.y + dA }, { ...pb, y: pb.y - dA }],
+        [{ ...pa, y: pa.y - dB }, { ...pb, y: pb.y + dB }]];
+      const top = (body: Ported, q: Pose): [number, number, number] => { const [hw, hh] = halfSize(body); return [q.x, q.y - hh, hw]; };
+      this.balances.push({ kind: "pulley", bodies: [a, b], poses, tops: poses.map(([qa, qb]) => [top(a, qa), top(b, qb)]) });
     }
     for (const b of this.md.boxes) {
       raster(b.body, livePose(b.body), this.boxCells);
@@ -158,28 +189,31 @@ export class NavDistance {
     let levers = 0, held = 0;
     (lv.myLevers as Ported[]).forEach((j, i) => { if (leverOn(j)) levers |= 1 << i; });
     (lv.myPushers as Ported[]).forEach((j, i) => { if (buttonDown(j)) held |= 1 << i; });
-    return this.arrangementOf(levers, held, this.pulleyState());
+    return this.arrangementOf(levers, held, this.balanceState());
   }
 
-  /** The live pulleys' states (2 bits each, pulley k at bit 2k): per pulley, the state whose pose side a is nearest. */
-  pulleyState(): number {
+  /** The live balances' states (2 bits each, balance k at bit 2k): per balance, the state whose pose is nearest
+   * (a pulley by its first platform's height, a seesaw by its tilt). */
+  balanceState(): number {
     let s = 0;
-    this.pulleys.forEach((p, k) => {
-      const y = p.a.GetPosition().y;
+    this.balances.forEach((bl, k) => {
+      const body = bl.bodies[0], seesaw = bl.kind === "seesaw";
+      const now = seesaw ? body.GetAngle() : body.GetPosition().y;
+      const at = (st: number): number => (seesaw ? bl.poses[st][0].a : bl.poses[st][0].y);
       let best = 0;
-      for (let st = 1; st < 3; st++) if (Math.abs(p.poses[st][0].y - y) < Math.abs(p.poses[best][0].y - y)) best = st;
+      for (let st = 1; st < 3; st++) if (Math.abs(at(st) - now) < Math.abs(at(best) - now)) best = st;
       s |= best << (2 * k);
     });
     return s;
   }
 
   /**
-   * The arrangement for lever states `levers`, held buttons `held` (bit i: lever or button i) and pulley states
-   * `pulleys` (pulleyState's packing; 0: every pulley as it started). The key's first part holds the driven
-   * platforms' bits, then each pulley's two.
+   * The arrangement for lever states `levers`, held buttons `held` (bit i: lever or button i) and balance states
+   * `balances` (balanceState's packing; 0: every pulley and seesaw as it started). The key's first part holds the
+   * driven platforms' bits, then each balance's two.
    */
-  arrangementOf(levers: number, held: number, pulleys = 0): string {
-    let trig = pulleys * 2 ** this.md.movers.length, fans = 0;
+  arrangementOf(levers: number, held: number, balances = 0): string {
+    let trig = balances * 2 ** this.md.movers.length, fans = 0;
     const cfg = { levers, held, boxes: [] };
     this.md.movers.forEach((m, i) => { if (moverTriggered(m, cfg)) trig |= 1 << i; });
     this.fans.forEach((f, j) => { if (f.lever >= 0 ? ((levers >> f.lever) & 1) === 1 : f.on) fans |= 1 << j; });
@@ -198,11 +232,7 @@ export class NavDistance {
     const md = this.md;
     const cov = new Set(this.fixed);
     md.movers.forEach((m, i) => { if (!((moving >> i) & 1)) solid(m.body, this.poses[i][(trig >> i) & 1], cov); });
-    if (!opt) this.pulleys.forEach((p, k) => {
-      const [qa, qb] = p.poses[this.pulleyOf(trig, k)];
-      solid(p.a, qa, cov);
-      solid(p.b, qb, cov);
-    });
+    if (!opt) this.balances.forEach((bl, k) => bl.poses[this.balanceOf(trig, k)].forEach((q, i) => solid(bl.bodies[i], q, cov)));
     const cells = md.base[who].slice();
     for (const i of cov) cells[i] = WALL;
     const winds = md.fans.filter((_, j) => (fanBits >> j) & 1).map((f) => f.wind);
@@ -224,7 +254,7 @@ export class NavDistance {
       // A loose body's tops in each pose, and a ride from each to the tops of the next pose in the same column.
       const rides: [number, number, number][] = [];
       // (A driven platform's way from rest to triggered, in 8 steps, so a ride sideways connects too.)
-      const chains = opt ? [...this.chains, ...this.ropeChains, ...this.poses.map(([a, z], i) => Array.from({ length: 9 }, (_, k) =>
+      const chains = opt ? [...this.chains, ...this.balanceChains, ...this.poses.map(([a, z], i) => Array.from({ length: 9 }, (_, k) =>
         covers(md.movers[i].body, { x: a.x + (z.x - a.x) * k / 8, y: a.y + (z.y - a.y) * k / 8, a: a.a + (z.a - a.a) * k / 8 })))] : this.chains;
       for (const chain of chains) {
         const tops = chain.map((cs) => [...cs].map((i) => top(i, cs)).filter((n) => n >= 0));
@@ -357,19 +387,16 @@ export class NavDistance {
     return this.poses[i][(Number(arrangement.split("|")[0]) >> i) & 1];
   }
 
-  /** Pulley k's state in an arrangement key's first part (as a number). */
-  pulleyOf(trig: number, k: number): number {
+  /** Balance k's state in an arrangement key's first part (as a number). */
+  balanceOf(trig: number, k: number): number {
     return Math.floor(trig / 2 ** (this.md.movers.length + 2 * k)) & 3;
   }
 
-  /** Every platform that moves with the arrangement, at its pose there: driven platforms, then pulley sides. */
+  /** Every platform that moves with the arrangement, at its pose there: driven platforms, then balance bodies. */
   platforms(arrangement: string): [Ported, Pose][] {
     const trig = Number(arrangement.split("|")[0]);
     const out: [Ported, Pose][] = this.md.movers.map((m, i) => [m.body, this.poses[i][(trig >> i) & 1]]);
-    this.pulleys.forEach((p, k) => {
-      const [qa, qb] = p.poses[this.pulleyOf(trig, k)];
-      out.push([p.a, qa], [p.b, qb]);
-    });
+    this.balances.forEach((bl, k) => bl.poses[this.balanceOf(trig, k)].forEach((q, i) => out.push([bl.bodies[i], q])));
     return out;
   }
 
@@ -497,15 +524,35 @@ function sweep(body: Ported, kind: number, cells: Uint8Array): Pose[] {
       const cs = Math.cos(d), sn = Math.sin(d), rx = now.x - q.x, ry = now.y - q.y;
       return { x: q.x + cs * rx - sn * ry, y: q.y + sn * rx + cs * ry, a: now.a + d };
     };
+    // A thin plank slips between raster's sample points, so the stop is where a corner first enters a wall: the
+    // low end resting on the floor (adventure 10, speed 5: no joint limit, it rests at 0.30 rad either way).
+    // Its polygons' corners (the plank's ends taper: game.ts builds it from a box and two end triangles). A corner
+    // already resting on a wall at the start (the low end on the floor) counts again once it lifts clear.
+    const pts: [number, number][] = [];
+    for (let sh = body.GetShapeList(); sh; sh = sh.GetNext()) {
+      if (sh.GetType() === 0) continue;
+      const vs = sh.GetVertices();
+      for (let i = 0; i < sh.m_vertexCount; i++) pts.push([vs[i].x, vs[i].y]);
+    }
+    const corners = (q: Pose): boolean[] => pts.map(([lx, ly]) => {
+      const x = q.x + Math.cos(q.a) * lx - Math.sin(q.a) * ly, y = q.y + Math.sin(q.a) * lx + Math.cos(q.a) * ly;
+      const r = Math.round(y), c = Math.round(x);
+      return r < 0 || r >= ROWS || c < 0 || c >= COLS || cells[r * COLS + c] === WALL;
+    });
     const side = (sgn: number): Pose[] => {
       const out: Pose[] = [];
-      for (let k = 1; k <= 24; k++) {
-        const d = sgn * 0.05 * k;
+      const resting = corners(now);
+      let last: Pose | null = null;
+      for (let k = 1; k <= 120; k++) {
+        const d = sgn * 0.01 * k;
         if (joint.m_enableLimit && (cur + d < joint.m_lowerAngle || cur + d > joint.m_upperAngle)) break;
-        const pose = at(d);
-        if (hits(pose)) break;
-        out.push(pose);
+        const pose = at(d), inWall = corners(pose);
+        if (inWall.some((w, i) => w && !resting[i])) break;
+        inWall.forEach((w, i) => { if (!w) resting[i] = false; });
+        if (k % 5 === 0) out.push(pose);  // poses for the optimistic chain every 0.05 rad, as before
+        last = pose;
       }
+      if (last && out[out.length - 1] !== last) out.push(last);  // and the tilt where it stops
       return out;
     };
     return [...side(-1).reverse(), now, ...side(1)];

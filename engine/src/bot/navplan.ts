@@ -18,7 +18,8 @@ import { useEngineEdges } from "./navcompile.js";
 import type { Ported } from "../ported.js";
 import { type Field, type NavDistance, landing } from "./navdist.js";
 import { type Pose, boxFall, boxPlaces, buildModel, halfSize, leverOn, raster } from "./scripted.js";
-import { COLS, KIND } from "./state.js";
+import { COLS, KIND, ROWS } from "./state.js";
+import { WALL } from "./nav.js";
 
 const LEVELS: [string, number][] = [
   ...Array.from({ length: 17 }, (_, i) => ["adventure", i + 1] as [string, number]),
@@ -87,7 +88,7 @@ export function plan(nav: NavDistance, who: 0 | 1, x: number, y: number): { swit
 }
 
 /** Where a character standing at (x, y) is after the arrangement changes from `a` to `b`: carried along by a driven
- * platform or pulley side it stands on (the cell under its feet, row `row`, covered by it in `a`), else where it was. */
+ * platform, pulley side or seesaw it stands on (the cell under its feet, row `row`, covered by it in `a`), else where it was. */
 export function carry(nav: NavDistance, a: string, b: string, x: number, y: number, row = Math.round(y) + 1): [number, number] {
   const under = row * COLS + Math.round(x);
   const pas = nav.platforms(a), pbs = nav.platforms(b);
@@ -96,27 +97,31 @@ export function carry(nav: NavDistance, a: string, b: string, x: number, y: numb
     if (pa.x === pb.x && pa.y === pb.y && pa.a === pb.a) continue;
     const cov = new Set<number>();
     raster(body, pa, cov);
-    if (cov.has(under)) return [x + pb.x - pa.x, y + pb.y - pa.y];
+    if (!cov.has(under)) continue;
+    // Moved with it: turned by its change of angle about its centre (a seesaw tipping), then shifted.
+    const d = pb.a - pa.a, cs = Math.cos(d), sn = Math.sin(d), rx = x - pa.x, ry = y - pa.y;
+    return [pb.x + cs * rx - sn * ry, pb.y + sn * rx + cs * ry];
   }
   return [x, y];
 }
 
-/** Masses that weigh a pulley side (game.ts: characters 0.79, boxes 1.08; the two platforms weigh the same). */
+/** Masses that weigh a balance's side (game.ts: characters 0.79, boxes 1.08; a balance's own two sides weigh the same). */
 const CHAR_MASS = 0.79, BOX_MASS = 1.08;
 
 /**
- * The pulleys' states after a step: per pulley, the side with more weight on it (characters standing on its top,
- * boxes parked on it: `loads`, 2 bits per pulley, bit 2k side a, 2k+1 side b) goes down; even weights or none, it
- * stays (`p`, NavDistance.pulleyState's packing). `at`: both characters; `a`: the arrangement they stand in.
+ * The balances' states after a step: per pulley or seesaw (navdist.ts Balance), the side with more weight on it
+ * (characters standing on its top, boxes resting on it: `loads`, 2 bits per balance, bit 2k side a, 2k+1 side b)
+ * goes down; even weights or none, it stays (`p`, NavDistance.balanceState's packing). `at`: both characters; `a`:
+ * the arrangement they stand in.
  */
 function weigh(nav: NavDistance, p: number, loads: number, at: [number, number][], a: string): number {
   const trig = Number(a.split("|")[0]);
   let out = 0;
-  nav.pulleys.forEach((pl, k) => {
-    const poses = pl.poses[nav.pulleyOf(trig, k)];
+  nav.balances.forEach((bl, k) => {
+    const tops = bl.tops[nav.balanceOf(trig, k)];
     const w = [0, 1].map((side) => {
-      const body = side ? pl.b : pl.a, q = poses[side], [hw, hh] = halfSize(body);
-      const chars = at.filter(([x, y]) => Math.abs(x - q.x) < hw + 0.3 && Math.abs(y - (q.y - hh - 0.8)) < 0.5).length;
+      const [tx, ty, hw] = tops[side];
+      const chars = at.filter(([x, y]) => Math.abs(x - tx) < hw + 0.3 && Math.abs(y - (ty - 0.8)) < 0.7).length;
       return chars * CHAR_MASS + ((loads >> (2 * k + side)) & 1) * BOX_MASS;
     });
     out |= (w[0] > w[1] ? 1 : w[1] > w[0] ? 2 : (p >> (2 * k)) & 3) << (2 * k);
@@ -129,8 +134,8 @@ function weigh(nav: NavDistance, p: number, loads: number, at: [number, number][
 export interface Place {
   name: string; x: number; y: number; lever?: number; button?: number; door?: 0 | 1;
   win?: [number, number, number];
-  /** A pulley side's top in one of its states (navdist.ts NavDistance.pulleys): a place only while it is in that state. */
-  pulley?: number; side?: 0 | 1; state?: number;
+  /** A balance side's top in one of its states (navdist.ts Balance): a place only while it is in that state. */
+  balance?: number; side?: 0 | 1; state?: number;
 }
 
 /** The places a joint plan uses: each lever and button, each door, each pulley side's top in each state, and the
@@ -155,9 +160,8 @@ export function places(lv: Ported, nav: NavDistance): { ps: Place[]; bodies: Por
       out.push({ name: n === "finish1" ? "fire door" : "water door", x: p.x, y: p.y, door: n === "finish1" ? 0 : 1 });
     }
   }
-  nav.pulleys.forEach((pl, k) => pl.poses.forEach((poses, state) => [0, 1].forEach((side) => {
-    const q = poses[side], [hw, hh] = halfSize(side ? pl.b : pl.a), top = q.y - hh;
-    out.push({ name: `pulley ${k} ${"ab"[side]} (${state})`, x: q.x, y: top - 0.8, pulley: k, side: side as 0 | 1,
+  nav.balances.forEach((bl, k) => bl.tops.forEach((tops, state) => tops.forEach(([x, top, hw], side) => {
+    out.push({ name: `${bl.kind} ${k} ${"ab"[side]} (${state})`, x, y: top - 0.8, balance: k, side: side as 0 | 1,
       state, win: [hw + 0.3, 1.5, top] });
   })));
   for (let i = 0; i < nav.counts.movers; i++) {
@@ -186,14 +190,14 @@ export function leverBits(lv: Ported): number {
 
 /**
  * The fewest-step joint plan from the characters at `start` to both in their doors: who goes where, flips which
- * lever and pushes which box where, in order. A state is the lever bits, the pulleys' states, where each box and
+ * lever and pushes which box where, in order. A state is the lever bits, the pulleys' and seesaws' states, where each box and
  * ball is, and both characters' positions. A character holds a button while it stands on it, and walks (navdist's
  * field moves, any length) to a place only if that place is reachable in the arrangement the levers, the held
- * buttons and the pulleys ask for (it steps off its own). A flip happens where the character stands at a lever. A
+ * buttons and the balances ask for (it steps off its own). A flip happens where the character stands at a lever. A
  * push ("box"): a character that reaches a box or ball pushes it along its way in this arrangement (scripted.ts
  * boxPlaces) onto a button or a pulley side, or to where it stops against a wall, and stays where it pushed from.
- * After every step the world settles (settle): platforms and pulleys carry what stands on them, boxes fall where
- * their floor opened, boxes on buttons hold them, the pulleys weigh their loads. `forbid` ("who|place|arrangement"):
+ * After every step the world settles (settle): platforms, pulleys and seesaws carry what stands on them, boxes fall where
+ * their floor opened, boxes on buttons hold them, the balances weigh their loads. `forbid` ("who|place|arrangement"):
  * walks the engine has refuted, never planned again. Null: no plan within `budget` expanded states.
  */
 export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number], [number, number]],
@@ -234,9 +238,33 @@ export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number]
     return Math.abs(x - p.x) < rx && Math.abs(y - cy) < ry;
   };
   const buttons = ps.filter((p) => p.button !== undefined);
-  const sides = ps.filter((p) => p.pulley !== undefined);
-  const hhOf = bodies.map((body) => halfSize(body)[1]);
-  // bx: buttons held by relax's free holds. p: the pulleys' states (NavDistance.pulleyState's packing). boxes: each
+  const sides = ps.filter((p) => p.balance !== undefined);
+  const sizes = bodies.map((body) => halfSize(body));
+  /**
+   * A box carried from (x0, y0) toward (x1, y1) by what it rests on: it goes only as far as the walls let it (a
+   * wall in a sliding platform's way scrapes the box off, puzzle 3), checked as scripted.ts boxPlaces checks a push.
+   */
+  const slide = (k: number, x0: number, y0: number, x1: number, y1: number, cells: Uint8Array): [number, number] => {
+    const [hw, hh] = sizes[k];
+    const wall = (x: number, y: number): boolean => {
+      for (let yy = y - hh + 0.15; yy <= y + hh - 0.15; yy += 0.4) {
+        for (const xx of [x - hw + 0.08, x + hw - 0.08]) {
+          const r = Math.round(yy), c = Math.round(xx);
+          if (r < 0 || r >= ROWS || c < 0 || c >= COLS || cells[r * COLS + c] === WALL) return true;
+        }
+      }
+      return false;
+    };
+    const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.25);
+    let x = x0, y = y0;
+    for (let i = 1; i <= n; i++) {
+      const nx = x0 + (x1 - x0) * i / n, ny = y0 + (y1 - y0) * i / n;
+      if (wall(nx, ny)) break;
+      x = nx; y = ny;
+    }
+    return [x, y];
+  };
+  // bx: buttons held by relax's free holds. p: the pulleys' and seesaws' states (NavDistance.balanceState's packing). boxes: each
   // box and ball's centre, [x0, y0, x1, y1, ...]; NaN once it is lost (fell into a pool or out of the level).
   type S = { l: number; bx: number; p: number; boxes: number[]; at: [number, number][] };
   const sid = (s: S): string => `${s.l}|${s.bx}|${s.p}|${s.boxes.map((v) => Math.round(v * 2)).join(",")}|`
@@ -247,12 +275,12 @@ export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number]
     return h;
   };
   const held = (s: S): number => heldBy(...s.at[0]) | heldBy(...s.at[1]) | s.bx | boxHeld(s);
-  /** The pulley sides a box or ball rests on, in their present states (weigh's loads). */
+  /** The balance sides a box or ball rests on, in their present states (weigh's loads). */
   const loads = (s: S): number => {
     let m = 0;
     for (const q of sides) {
-      if (((s.p >> (2 * q.pulley!)) & 3) !== q.state) continue;
-      for (let i = 0; i < bodies.length; i++) if (inWin(q, s.boxes[2 * i], s.boxes[2 * i + 1])) m |= 1 << (2 * q.pulley! + q.side!);
+      if (((s.p >> (2 * q.balance!)) & 3) !== q.state) continue;
+      for (let i = 0; i < bodies.length; i++) if (inWin(q, s.boxes[2 * i], s.boxes[2 * i + 1])) m |= 1 << (2 * q.balance! + q.side!);
     }
     return m;
   };
@@ -262,20 +290,21 @@ export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number]
     return n >= 0 && f.dist[n] === 0;
   };
   /**
-   * The world after a step taken in arrangement `a`: the arrangement the levers, held buttons and pulleys now ask
+   * The world after a step taken in arrangement `a`: the arrangement the levers, held buttons and balances now ask
    * for carries both characters and every box on a platform or pulley that moves, boxes fall to the floor below
-   * them there, then the pulleys weigh their loads; again while that changes the arrangement (a box landing on a
+   * them there, then the balances weigh their loads; again while that changes the arrangement (a box landing on a
    * button, a pulley moving).
    */
   const settle = (s0: S, a: string): S => {
     let s = s0, from = a;
-    for (let i = 0; i < 4 + 2 * nav.pulleys.length; i++) {
+    for (let i = 0; i < 4 + 2 * nav.balances.length; i++) {
       const to = arr(s.l, held(s), s.p);
       const cells = nav.field(0, to).g.g;
       const boxes = s.boxes.slice();
       for (let k = 0; k < bodies.length; k++) {
         if (Number.isNaN(boxes[2 * k])) continue;
-        const [x, y] = carry(nav, from, to, boxes[2 * k], boxes[2 * k + 1], Math.round(boxes[2 * k + 1] + hhOf[k] + 0.3));
+        const [bx, by] = [boxes[2 * k], boxes[2 * k + 1]];
+        const [x, y] = slide(k, bx, by, ...carry(nav, from, to, bx, by, Math.round(by + sizes[k][1] + 0.3)), cells);
         const y2 = boxFall(cells, bodies[k], x, y);
         boxes[2 * k] = y2 === null ? NaN : x;
         boxes[2 * k + 1] = y2 === null ? NaN : y2;
@@ -289,7 +318,7 @@ export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number]
     return s;
   };
   // From the levers as they are now: adventures 11, 12, 14, 15 and puzzle 7 start with some on.
-  const s0: S = { l: leverBits(lv), bx: 0, p: nav.pulleyState(),
+  const s0: S = { l: leverBits(lv), bx: 0, p: nav.balanceState(),
     boxes: bodies.flatMap((body) => [body.GetPosition().x, body.GetPosition().y]), at: [start[0], start[1]] };
   const prev = new Map<string, [string, JointStep] | null>([[sid(s0), null]]);
   const queue: S[] = [s0];
@@ -319,7 +348,7 @@ export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number]
       const [fa, setA] = reachable(who, alone, ...carry(nav, now, alone, ...s.at[who]));
       for (const p of ps) {
         if (p.door !== undefined && p.door !== who) continue;
-        if (p.pulley !== undefined && ((s.p >> (2 * p.pulley)) & 3) !== p.state) continue;  // that side is elsewhere
+        if (p.balance !== undefined && ((s.p >> (2 * p.balance)) & 3) !== p.state) continue;  // that side is elsewhere
         if (forbid?.has(`${who}|${p.name}|${walk}`)) continue;  // refuted in the engine (macrosearch.ts)
         const n = landing(f.g, p.x, p.y);
         // A lever's handle can be hit from beside it, mid-jump (adventure 14: lever 0 stands in a pocket a platform
@@ -342,7 +371,7 @@ export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number]
         const targets = new Map<string, [Pose, string]>();
         for (const q of way) {
           const on = buttons.find((b) => inWin(b, q.x, q.y))
-            ?? sides.find((d) => ((s.p >> (2 * d.pulley!)) & 3) === d.state && inWin(d, q.x, q.y));
+            ?? sides.find((d) => ((s.p >> (2 * d.balance!)) & 3) === d.state && inWin(d, q.x, q.y));
           if (on) targets.set(on.name, [q, on.name]);
         }
         for (const q of ends) targets.set(`${q.x},${q.y}`, [q, `box ${k} to ${q.x.toFixed(1)},${q.y.toFixed(1)}`]);

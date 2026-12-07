@@ -9,7 +9,7 @@
  *     character's door is reachable from its spawn: every level can be won, so a level that fails this is a
  *     mechanic the model does not know;
  *   - adventure 3: with its gate shut (the lever not pulled), Fireboy at spawn has no way to his door whatever
- *     the buttons and pulleys do, where the old flood through open air read a few tiles; with the gate open, a way
+ *     the buttons, pulleys and seesaws do, where the old flood through open air read a few tiles; with the gate open, a way
  *     (riding a pulley up: a change of its state on the way).
  *
  *   node engine/dist/bot/navcheck.js        exit 1 on any failure
@@ -79,19 +79,19 @@ for (const [mode, num] of LEVELS) {
 }
 
 /**
- * Can the character get from (x, y) to its door if levers, buttons and pulleys may be set any way, any time? A
+ * Can the character get from (x, y) to its door if levers, buttons, pulleys and seesaws may be set any way, any time? A
  * search over (arrangement, place): the moves of each arrangement's graph, and a switch to any other arrangement,
- * the character staying where it stands or, standing on a driven platform or pulley side whose pose changes,
+ * the character staying where it stands or, standing on a driven platform, pulley side or seesaw whose pose changes,
  * carried with it. `keep`: only the arrangements it accepts. null if the level has more than 2^10 lever and
  * button states.
  */
 function anyWay(nav: NavDistance, who: 0 | 1, x: number, y: number, keep = (_a: string): boolean => true): boolean | null {
   const { levers, buttons } = nav.counts;
   if (levers + buttons > 10) return null;
-  // Every lever and button state, with every pulley in each of its states (NavDistance.pulleys, 2 bits each).
-  const pulleyStates = Array.from({ length: 3 ** nav.pulleys.length }, (_, k) =>
-    nav.pulleys.reduce((p, _pl, i) => p | ((Math.floor(k / 3 ** i) % 3) << (2 * i)), 0));
-  const arrs = [...new Set(pulleyStates.flatMap((ps) => Array.from({ length: 1 << (levers + buttons) }, (_, k) =>
+  // Every lever and button state, with every pulley and seesaw in each of its states (NavDistance.balances, 2 bits each).
+  const balanceStates = Array.from({ length: 3 ** nav.balances.length }, (_, k) =>
+    nav.balances.reduce((p, _pl, i) => p | ((Math.floor(k / 3 ** i) % 3) << (2 * i)), 0));
+  const arrs = [...new Set(balanceStates.flatMap((ps) => Array.from({ length: 1 << (levers + buttons) }, (_, k) =>
     nav.arrangementOf(k & ((1 << levers) - 1), k >> levers, ps))))].filter(keep).map((a) => `${a}|0`);
   const fields = arrs.map((a) => nav.field(who, a));
   const seen = arrs.map((_, i) => new Uint8Array(fields[i].g.nodes.length));

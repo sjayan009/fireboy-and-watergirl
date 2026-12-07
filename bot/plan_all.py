@@ -15,6 +15,7 @@ Winning routes are also written where the dev demo viewer reads them
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -31,16 +32,31 @@ ALL = ([f"adventure-{i}" for i in range(1, 18)] + [f"puzzle-{i}" for i in range(
        + [f"speed-{i}" for i in range(1, 7)])
 
 
+def build_id() -> str:
+    """A fingerprint of the engine build a level runs on (every .js under engine/<DIST>/), taken as it starts: a batch
+    whose levels saw different builds (engine/dist rebuilt mid-batch) shows more than one in the summary."""
+    h = hashlib.sha1()
+    root = os.path.join(NAV, "engine", DIST)
+    for d, _, files in sorted(os.walk(root)):
+        for f in sorted(files):
+            if f.endswith(".js"):
+                h.update(f.encode())
+                h.update(open(os.path.join(d, f), "rb").read())
+    return h.hexdigest()[:10]
+
+
 def planner(level: str, seconds: int, expansions: int, snaps: int, out: str, extra: list[str], resume=False) -> dict:
     if resume and os.path.exists(out):
         r = json.load(open(out))
         if r.get("capped") is False:  # finished within its budget last time: the same search, so keep it
             return r
+    built = build_id()
     with open(out[:-5] + ".log", "w") as f:
         subprocess.run(["node", os.path.join(NAV, "engine", DIST, "bot", "macrosearch.js"), level, str(seconds), out,
                         *extra], stdout=f, stderr=subprocess.STDOUT, cwd=NAV, env={**os.environ, "FBWG_MS_SNAPS": str(snaps),
                                                           **({"FBWG_MS_EXPANSIONS": str(expansions)} if expansions else {})})
     r = json.load(open(out)) if os.path.exists(out) else {"won": False, "error": True}
+    r["build"] = built
     # Wall clock ran out before the expansion budget did (or there was no budget): a load-dependent result.
     r["capped"] = (r.get("seconds") or 0) >= 0.98 * seconds and (not expansions or (r.get("expanded") or 0) < expansions)
     if not r.get("error"):
@@ -72,7 +88,7 @@ def run(level: str, seconds: int, expansions: int, snaps: int, gems_seconds: int
           flush=True)
     return {"level": level, **{k: r.get(k) for k in ("won", "verified", "routeFrames", "expanded", "states", "seconds",
                                                     "gems", "gemTotal", "improved", "engineEdges", "simFrames",
-                                                    "splitChecks", "splitDiffer", "settleCapped")},
+                                                    "splitChecks", "splitDiffer", "settleCapped", "build")},
             "moves": len(r.get("moves") or []), "refuted": r.get("refuted") or [], "capped": capped}
 
 
@@ -127,6 +143,10 @@ def main(argv=None):
     # The planner since M1 reports these: engine frames run, settles cut short, and (FBWG_MS_SPLIT_EVERY) split checks.
     m1 = any(r.get("simFrames") is not None for r in rows)
     checks, differ = (sum(r.get(k) or 0 for r in rows) for k in ("splitChecks", "splitDiffer"))
+    builds = sorted({r.get("build") for r in rows if r.get("build")})
+    head.append(f"Engine build fingerprint: {builds[0]}" if len(builds) == 1 else
+                f"MIXED BUILDS: levels ran on {len(builds)} different engine builds ({', '.join(builds)}); per level in "
+                "each result's `build`. The batch is not one build." if builds else "Engine build fingerprint: none recorded")
     lines = ["# Engine-state planner over the levels (engine/src/bot/macrosearch.ts)", "", *head,
              f"Levels with navcompile edges loaded: {', '.join(edges) or 'none'}.",
              f"Hit the seconds cap before the expansion budget: {', '.join(capped) or 'none'}.",

@@ -253,9 +253,11 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
     const st = plan[i], q = byName.get(st.place);  // a push to where a box stops has no place
     // The state reads a lever -1 (off) to +1 (on).
     if (st.act === "flip") return (s[IDX[`lever${q!.lever}`]] > 0 ? 1 : 0) === flipTo[i];
-    if (st.act === "box" && q?.pulley !== undefined) {  // a box or ball resting on that pulley side
-      const side = nav.pulleys[q.pulley][q.side ? "b" : "a"];
-      return pushable.some((body) => touching(body, side) && body.GetPosition().y < side.GetPosition().y);
+    if (st.act === "box" && q?.balance !== undefined) {  // a box or ball resting on that side of the pulley or seesaw
+      const bl = nav.balances[q.balance], body = bl.bodies[Math.min(q.side!, bl.bodies.length - 1)];
+      const c = body.GetPosition();
+      return pushable.some((bx) => touching(bx, body) && bx.GetPosition().y < c.y
+        && (bl.bodies.length === 2 || (q.side ? bx.GetPosition().x > c.x : bx.GetPosition().x < c.x)));
     }
     if (st.act === "box" && q?.button !== undefined) return s[IDX[`pusher${q.button}`]] >= 0.5;
     if (st.act === "box") {  // its box within half a tile of where the push leaves it
