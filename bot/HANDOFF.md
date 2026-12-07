@@ -20,9 +20,15 @@ attribution in commits).
 - dd47304: sampling.training_levels (held-out guard that fires), Wilson intervals in evalselfplay, CI skips the two
   torch tests, move-cache bug fixed (off-graph spots all shared node -1), routes carry `lens` (frames per move),
   plan_all records sha/settings/budgets/seconds-cap hits. Suites: engine test, pytest 229 passed, app tsc clean.
-- Next in M0: adventure 4 cause (loose-body novelty on vs FBWG_MS_LOOSE=0 on today's build), then the clean all-32
-  baseline (`plan_all.py --levels all --procs 8 --expansions 1500 --gems-expansions 1500 --seconds 3600
-  --gems-seconds 3600`, free CPU, gate: no level hits the seconds cap), then routes_index.md.
+- RUNNING DETACHED (started ~02:30 Dec 7, WMI pid 35432): the clean all-32 baseline on d05e490,
+  `plan_all.py --levels all --procs 8 --expansions 1500 --gems-expansions 1500 --seconds 3600 --gems-seconds 3600
+  --out bot/results/macrosearch_baseline`; log bot/results/macrosearch_baseline.log; summary.md there when done.
+  Gate: no level hits the seconds cap. Then routes_index.md.
+- Adventure 4 (1500 expansions each, scratch runs): today's build loses it with loose novelty on AND off; patching
+  back either of 29357ff's heuristic fallbacks alone (framesTo off the graph -> Infinity; old straight-line/4000
+  fallbacks) also loses. Same guide as the old winning run (c509eb2: won in 84 expansions), so the cause is in
+  29357ff's scoring/search, not the plan. Remaining suspects: the flip-done test (`lever > 0` vs `round == 1`),
+  the move-cache key, NOVEL 150 combined with the rest. Owner to decide: more hunk bisects or let M1 replace it.
 
 ## UPDATE ~20:45 Dec 6: batch 2 done
 - **16 of 32 won** (baseline 10). New: adventures 2, 5, 13 and 15, puzzles 5 and 7. Adventure 4 regressed (novelty 600 does not fix it).
