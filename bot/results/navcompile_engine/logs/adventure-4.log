@@ -1,0 +1,4 @@
+adventure-4 fire: placed 95/95; one-move generous 0.265, strict 0.026; regions: model-only 420/3194 (0.131), engine-only 0; door promised but engine has no way from 34 places (both: 8); 124s
+  map moves the engine can't make, on the way to the door: {"(32,3)->(31,16)":32,"(29,5)->(32,3)":2}
+adventure-4 water: placed 95/95; one-move generous 0.268, strict 0.023; regions: model-only 168/3194 (0.053), engine-only 0; door promised but engine has no way from 2 places (both: 40); 120.5s
+  map moves the engine can't make, on the way to the door: {"(9,5)->(6,3)":2}

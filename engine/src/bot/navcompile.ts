@@ -15,7 +15,7 @@
  * A difference is not always a map error (navdist's moves start at speed off a run-up the place may lack, and
  * the patterns here are a finite set), so the report lists the pairs for a look, not a verdict.
  *
- *   node engine/dist/bot/navcompile.js [level,level] [out.json]
+ *   node engine/dist/bot/navcompile.js [level,level] [out.json] [edges|engine]
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -125,8 +125,12 @@ export function compileLevel(b: Built, who: 0 | 1): Compiled {
   return out;
 }
 
-/** Where each level's engine-tested extra moves are kept (FBWG_EDGES_DIR overrides; "off": none). */
-const EDGES_DIR = process.env.FBWG_EDGES_DIR ?? join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "bot", "results", "navcompile");
+/**
+ * Where each level's engine moves are kept (FBWG_EDGES_DIR overrides; "off": none). navcompile_engine since M2 (both
+ * files per level, every level); the older bot/results/navcompile (adventure 14's extra moves only) stays as the
+ * builds before it read it.
+ */
+const EDGES_DIR = process.env.FBWG_EDGES_DIR ?? join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "bot", "results", "navcompile_engine");
 type Edge = [number, number, number, number, number];
 
 /** The engine moves navdist lacks (strict differences) as [r1, c1, r2, c2, frames]. */
@@ -143,14 +147,40 @@ export function strictEdges(b: Built, c: Compiled): Edge[] {
   return out;
 }
 
-/** Gives the level's navdist the engine-tested extra moves compiled for it, if any; returns how many. */
+/** Every engine move as [r1, c1, r2, c2, frames], and the places tested as [r, c] (setEngineMoves). */
+export function engineMoves(b: Built, c: Compiled): { placed: [number, number][]; edges: Edge[] } {
+  const f = b.nav.field(c.who, `${b.nav.arrangement(b.lv)}|0`);
+  const edges: Edge[] = [], placed: [number, number][] = [];
+  for (const [ns, reach] of Object.entries(c.edges)) {
+    const o = f.g.nodes[Number(ns)];
+    placed.push([o.r, o.c]);
+    for (const [ms, t] of Object.entries(reach)) { const q = f.g.nodes[Number(ms)]; edges.push([o.r, o.c, q.r, q.c, t]); }
+  }
+  return { placed, edges };
+}
+
+/**
+ * Gives the level's navdist the engine moves compiled for it, if any: <level>.edges.json (the moves the model
+ * lacks, added in every arrangement) and <level>.engine.json (every move from the places tested, which replace the
+ * flight model's in the arrangement the level starts in). Returns how many moves.
+ */
 export function useEngineEdges(b: Built): number {
+  if (EDGES_DIR === "off") return 0;
+  let n = 0;
+  const full = join(EDGES_DIR, `${b.key}.engine.json`);
+  if (existsSync(full)) {
+    const e: { arrangement: string } & Record<"fire" | "water", { placed: [number, number][]; edges: Edge[] }> =
+      JSON.parse(readFileSync(full, "utf8"));
+    b.nav.setEngineMoves(0, e.arrangement, e.fire.placed, e.fire.edges);
+    b.nav.setEngineMoves(1, e.arrangement, e.water.placed, e.water.edges);
+    n += e.fire.edges.length + e.water.edges.length;
+  }
   const path = join(EDGES_DIR, `${b.key}.edges.json`);
-  if (EDGES_DIR === "off" || !existsSync(path)) return 0;
+  if (!existsSync(path)) return n;
   const e: { fire: Edge[]; water: Edge[] } = JSON.parse(readFileSync(path, "utf8"));
   b.nav.setExtraEdges(0, e.fire);
   b.nav.setExtraEdges(1, e.water);
-  return e.fire.length + e.water.length;
+  return n + e.fire.length + e.water.length;
 }
 
 /** Both directions of difference between navdist's moves and the engine's, over the placed places. */
@@ -235,10 +265,12 @@ if (process.argv[1]?.endsWith("navcompile.js")) {
     const b = buildLevel(m, Number(num));
     firstFrame(b, 0);
     const extra: Record<string, Edge[]> = {};
+    const full: Record<string, unknown> = { arrangement: `${b.nav.arrangement(b.lv)}|0` };
     for (const who of [0, 1] as const) {
       const t = performance.now();
       const c = compileLevel(b, who);
       extra[WHO[who]] = strictEdges(b, c);
+      full[WHO[who]] = engineMoves(b, c);
       const cmp = compare(b, c);
       const reg = compareRegions(b, c);
       const row = { places: c.places, placed: c.placed, macrosRun: c.macrosRun, deaths: c.deaths,
@@ -254,6 +286,11 @@ if (process.argv[1]?.endsWith("navcompile.js")) {
     }
     // argv[4] "edges": keep the moves the map lacks, for useEngineEdges (macrosearch, navplan).
     if (process.argv[4] === "edges") writeFileSync(join(EDGES_DIR, `${name}.edges.json`), JSON.stringify(extra));
+    // argv[4] "engine": also every engine move from the places tested, which replace the model's in this arrangement.
+    if (process.argv[4] === "engine") {
+      writeFileSync(join(EDGES_DIR, `${name}.edges.json`), JSON.stringify(extra));
+      writeFileSync(join(EDGES_DIR, `${name}.engine.json`), JSON.stringify(full));
+    }
   }
   if (process.argv[3]) writeFileSync(process.argv[3], JSON.stringify(report, null, 1));
 }

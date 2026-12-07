@@ -1,0 +1,3 @@
+adventure-17 fire: placed 125/143; one-move generous 0.582, strict 0.039; regions: model-only 821/4277 (0.192), engine-only 0; door promised but engine has no way from 10 places (both: 26); 289.9s
+  map moves the engine can't make, on the way to the door: {"(35,21)->(34,26) (start not placed)":9,"(34,22)->(35,21)":1}
+adventure-17 water: placed 125/143; one-move generous 0.582, strict 0.039; regions: model-only 821/4277 (0.192), engine-only 0; door promised but engine has no way from 0 places (both: 14); 282.2s

@@ -1,0 +1,4 @@
+puzzle-9 fire: placed 170/217; one-move generous 0.655, strict 0.021; regions: model-only 11184/34622 (0.323), engine-only 0; door promised but engine has no way from 38 places (both: 126); 275.4s
+  map moves the engine can't make, on the way to the door: {"(34,11)->(36,7)":1,"(1,26)->(2,25)":1,"(3,26)->(4,24)":2,"(4,26)->(5,24)":1,"(5,26)->(4,24)":1,"(6,26)->(5,24)":32}
+puzzle-9 water: placed 156/203; one-move generous 0.651, strict 0.025; regions: model-only 5884/23326 (0.252), engine-only 0; door promised but engine has no way from 9 places (both: 121); 228.9s
+  map moves the engine can't make, on the way to the door: {"(34,11)->(36,7)":1,"(1,26)->(2,25)":1,"(3,26)->(4,24)":2,"(4,26)->(5,24)":1,"(5,26)->(4,24)":1,"(6,26)->(5,24)":3}

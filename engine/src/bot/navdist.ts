@@ -115,8 +115,28 @@ export class NavDistance {
    */
   setExtraEdges(who: 0 | 1, edges: [number, number, number, number, number][]): void {
     this.extra[who] = edges;
+    this.rekey();
+  }
+
+  /** Engine moves (navcompile.ts "engine" mode) for one arrangement, per character: the places tested, and every move. */
+  private engine: ({ arr: string; placed: Set<number>; edges: [number, number, number, number, number][] } | null)[] = [null, null];
+
+  /**
+   * In arrangement `arr` (a field key such as "0|0|0"), the moves from every place the engine tested (`placed`,
+   * [r, c]) are the engine's (`edges`, [r1, c1, r2, c2, frames]) instead of the flight model's: a move the model
+   * promises and the game won't make (adventure 12: Fireboy to lever 1) is gone. Places the engine could not stand
+   * on keep the model's moves. Call before any field is built, as setExtraEdges.
+   */
+  setEngineMoves(who: 0 | 1, arr: string, placed: [number, number][], edges: [number, number, number, number, number][]): void {
+    this.engine[who] = { arr, placed: new Set(placed.map(([r, c]) => r * COLS + c)), edges };
+    this.rekey();
+  }
+
+  /** The level's field cache and store key take a digest of the engine moves given. */
+  private rekey(): void {
     let h = 2166136261;
-    for (const ch of JSON.stringify(this.extra)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    const e = this.engine.map((x) => x && [x.arr, [...x.placed], x.edges]);
+    for (const ch of JSON.stringify([this.extra, e])) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
     this.key = `${this.key.split("|x")[0]}|x${(h >>> 0).toString(36)}`;
   }
 
@@ -274,11 +294,16 @@ export class NavDistance {
         dist = stored.dist;
       } else {
         const back: number[][] = g.nodes.map(() => []);
-        for (let n = 0; n < g.nodes.length; n++) for (const [to, cost] of moves(g, n, winds)) { back[to].push(n, cost); next[n].push([to, cost]); }
+        const eng = this.engine[who]?.arr === arrangement ? this.engine[who] : null;
+        const tested = (n: number): boolean => !!eng?.placed.has(g.nodes[n].r * COLS + g.nodes[n].c);
+        for (let n = 0; n < g.nodes.length; n++) {
+          if (tested(n)) continue;  // the engine's moves below
+          for (const [to, cost] of moves(g, n, winds)) { back[to].push(n, cost); next[n].push([to, cost]); }
+        }
         for (const [a, b2, cost] of rides) { back[b2].push(a, cost); next[a].push([b2, cost]); }
-        for (const [r1, c1, r2, c2, cost] of this.extra[who]) {
+        for (const [r1, c1, r2, c2, cost] of eng ? eng.edges : this.extra[who]) {
           const a = g.nodeAt[r1 * COLS + c1], z = g.nodeAt[r2 * COLS + c2];
-          if (a >= 0 && z >= 0 && a !== z) { back[z].push(a, cost); next[a].push([z, cost]); }
+          if (a >= 0 && z >= 0 && a !== z && (!eng || tested(a))) { back[z].push(a, cost); next[a].push([z, cost]); }
         }
         const door = md.keys[md.doors[who]];
         if (door.kind !== K.Door) throw new Error("navdist: the model's door key is not a door");

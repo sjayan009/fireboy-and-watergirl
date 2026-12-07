@@ -311,6 +311,8 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
   // Box steps: the character heads for the box and the box's distance to where the push leaves it counts too,
   // BOX_W frames a tile.
   const BOX_W = 12;
+  /** Tiles beside a lever's pivot, on the side its handle leans to, that a lever step heads for. */
+  const LEVER_SIDE = 1.2;
   const pushable = (b.table.ents as ({ kind: number; body: Ported } | null | undefined)[])
     .filter((e) => e && (e.kind === KIND.box || e.kind === KIND.ball)).map((e) => e!.body);
   // A box step's box: for a free hold any box or ball; otherwise the plan's (JointStep.box, where the plan has it
@@ -368,6 +370,11 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
           const bp = body.GetPosition();
           return distTo(who, a, p.x, p.y, bp.x, bp.y) + BOX_W * (Math.abs(bp.x - tx) + Math.abs(bp.y - ty));
         }));
+      } else if (q?.lever !== undefined) {
+        // A lever flips when walked into from the side its handle leans to (adventure 14: lever 2 leans left):
+        // head for that side, from the handle's angle now.
+        const lean = Math.sign(Math.sin((lv.myLevers as Ported[])[q.lever].GetUserData().GetAngle())) || 1;
+        d[who] = distTo(who, a, p.x, p.y, q.x + lean * LEVER_SIDE, q.y);
       } else d[who] = q ? distTo(who, a, p.x, p.y, q.x, q.y) : 0;
     }
     return [(plan.length - k) * STEP_W + gemPart + d[0] + d[1], d[0], d[1]];
@@ -427,7 +434,7 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
   const seen = new Map<string, number>([[root.cell, 0]]);
   const open = new Heap();
   open.push(root);
-  const useful = new Map<string, number[]>();  // `${who}|${place}` -> move indices with distinct outcomes
+  const useful = new Map<string, number[]>();  // `${who}|${quarter-tile position}|${levers|buttons}` -> moves with distinct outcomes
   let expanded = 0, bestH = Infinity;
   const pathTo = (id: number): { route: number[]; moves: string[]; lens: number[] } => {
     const chain: State[] = [];
@@ -633,12 +640,15 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
     // (nearest the goal afterwards), every pair run at once, so both can move together.
     const best: [{ mi: number; h: number }[], { mi: number; h: number }[]] = [[], []];
     for (const who of [0, 1] as const) {
-      // Per character, place (to the quarter tile) and lever/button state: a jump that bonks a shut gate may go
-      // through once it opens. Slide-then-jumps only from a slope.
-      const ukey = `${who}|${cur.at[who]}|${cur.lp}`;
+      // Per character, its position to the quarter tile and the lever/button state: a jump that bonks a shut gate
+      // may go through once it opens, and from the same coarse place a few tenths of a tile decide which moves
+      // lead anywhere (adventure 9: keyed by coarse place, the one jump off Watergirl's slope was dropped and the
+      // hold stalled; keyed so, won in 529 expansions). Slide-then-jumps only from a slope.
+      restore(cur.id);
+      const pos = bodies[who].GetPosition();
+      const ukey = `${who}|${Math.round(4 * pos.x)},${Math.round(4 * pos.y)}|${cur.lp}`;
       const known = useful.get(ukey);
       const outcomes = new Map<string, number>();
-      restore(cur.id);
       const slope = onSlope(who);
       for (const mi of known ?? MOVES.map((_, i) => i).filter((i) => slope || !MOVES[i].slope)) {
         restore(cur.id);

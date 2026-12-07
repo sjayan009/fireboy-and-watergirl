@@ -1,0 +1,4 @@
+adventure-8 fire: placed 110/148; one-move generous 0.353, strict 0.025; regions: model-only 1378/3699 (0.373), engine-only 54; door promised but engine has no way from 6 places (both: 7); 193.9s
+  map moves the engine can't make, on the way to the door: {"(5,27)->(6,25)":1,"(5,25)->(2,22) (start not placed)":1,"(7,27)->(6,25)":1,"(8,27)->(7,25)":3}
+adventure-8 water: placed 116/154; one-move generous 0.38, strict 0.026; regions: model-only 1676/4860 (0.345), engine-only 0; door promised but engine has no way from 6 places (both: 7); 201.5s
+  map moves the engine can't make, on the way to the door: {"(5,27)->(6,25)":1,"(5,25)->(2,22) (start not placed)":1,"(7,27)->(6,25)":1,"(8,27)->(7,25)":3}

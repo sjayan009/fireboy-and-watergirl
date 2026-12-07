@@ -1,0 +1,2 @@
+speed-1 fire: placed 119/125; one-move generous 0.34, strict 0.038; regions: model-only 525/10808 (0.049), engine-only 1416; door promised but engine has no way from 0 places (both: 105); 123.8s
+speed-1 water: placed 120/126; one-move generous 0.347, strict 0.04; regions: model-only 525/10817 (0.049), engine-only 1512; door promised but engine has no way from 0 places (both: 105); 115.7s

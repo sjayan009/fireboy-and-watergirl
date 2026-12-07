@@ -1,0 +1,2 @@
+puzzle-2 fire: placed 127/129; one-move generous 0.244, strict 0.039; regions: model-only 684/7376 (0.093), engine-only 0; door promised but engine has no way from 0 places (both: 28); 232.9s
+puzzle-2 water: placed 129/131; one-move generous 0.239, strict 0.049; regions: model-only 981/12943 (0.076), engine-only 0; door promised but engine has no way from 0 places (both: 109); 238.9s

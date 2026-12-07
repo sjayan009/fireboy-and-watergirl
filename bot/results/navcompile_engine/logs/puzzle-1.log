@@ -1,0 +1,3 @@
+puzzle-1 fire: placed 168/195; one-move generous 0.559, strict 0.061; regions: model-only 1954/14320 (0.136), engine-only 84; door promised but engine has no way from 1 places (both: 105); 329.6s
+  map moves the engine can't make, on the way to the door: {"(30,8)->(31,7)":1}
+puzzle-1 water: placed 163/190; one-move generous 0.554, strict 0.062; regions: model-only 1322/7981 (0.166), engine-only 84; door promised but engine has no way from 0 places (both: 69); 363.7s

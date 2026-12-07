@@ -1,0 +1,9 @@
+guide (relaxed 1): fire box (free) button 0, fire go seesaw 1 a (0), fire go fire door, water go water door
+expanded 200, states 761, plan step 0/4, f 1973, best h 1923, 113s
+expanded 400, states 1303, plan step 0/4, f 1987, best h 1923, 208s
+expanded 600, states 1681, plan step 0/4, f 1993, best h 1923, 285s
+expanded 800, states 1972, plan step 0/4, f 1999, best h 1923, 377s
+expanded 1000, states 2312, plan step 0/4, f 2003, best h 1923, 485s
+expanded 1200, states 2561, plan step 0/4, f 2008, best h 1923, 579s
+expanded 1400, states 2762, plan step 0/4, f 2012, best h 1923, 680s
+{"level":"adventure-10","won":false,"moves":0,"expanded":1500,"states":2869,"seconds":727.9845791,"simFrames":1899637,"settleCapped":4828,"splitChecks":0,"splitDiffer":0,"verified":false,"routeFrames":0,"gems":0,"gemTotal":14,"engineEdges":0}
