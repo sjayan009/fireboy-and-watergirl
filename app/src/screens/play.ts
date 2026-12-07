@@ -39,8 +39,8 @@
  * `scripts/check.mjs` holds a guest's download to its own budget.
  */
 import { GameView, STAGE_W, STAGE_H } from "@engine/embed.js";
-import { SoloBot, brainFor } from "@engine/bot/runtime.js";
-import { FIREBOY, WATERGIRL } from "@engine/bot/brain.js";
+// Type only: the bot runtime (scripted brain, its map) loads when a Solo + AI game starts, not in every download.
+import type { SoloBot } from "@engine/bot/runtime.js";
 import type { Transport } from "@engine/net/transport.js";
 import { drainOutbox, pairProgress } from "../pairsave.js";
 import { soloProgress } from "../solosave.js";
@@ -1030,7 +1030,7 @@ export function playScreen(host: HTMLElement,
   const modeCards = new ModeCards({
     guest,
     onTwoPlayers: () => { hideCards(); view.openMap(); },
-    onSoloAI: soloAI.enabled ? side => startSolo(side) : undefined,
+    onSoloAI: soloAI.enabled ? side => void startSolo(side) : undefined,
     // Searching starts at once, with the character picked on the Quick Match
     // card, and the panel opens on that card so the search can be seen and
     // cancelled. A guest is taken to the account card instead. The cards stay
@@ -1721,7 +1721,12 @@ export function playScreen(host: HTMLElement,
   }
 
   /** Solo + AI: the map, with the bot playing whoever the player did not pick. */
-  function startSolo(side: SoloSide): void {
+  let soloSeq = 0;
+  async function startSolo(side: SoloSide): Promise<void> {
+    const seq = ++soloSeq;
+    const [{ SoloBot, brainFor }, { FIREBOY, WATERGIRL }] = await Promise.all([
+      import("@engine/bot/runtime.js"), import("@engine/bot/brain.js")]);
+    if (seq !== soloSeq) return;  // left (endSolo) or started again while it loaded
     soloBot = new SoloBot(brainFor(soloAI.policy), side === "fireboy" ? WATERGIRL : FIREBOY);
     view.setSoloBot(soloBot);
     shell.setKeyMode(side === "fireboy" ? "fire" : "water");
@@ -1731,6 +1736,7 @@ export function playScreen(host: HTMLElement,
 
   /** Back to two players on one keyboard: on the way to the cards, or into a match. */
   function endSolo(): void {
+    soloSeq++;
     if (!soloBot) return;
     soloBot = null;
     view.setSoloBot(null);
