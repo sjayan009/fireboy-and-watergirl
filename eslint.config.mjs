@@ -78,6 +78,10 @@ export default tseslint.config(
       // `wrangler dev`'s bundles of edge.mjs.
       ".wrangler/**",
       "**/dist/**",
+      // Side builds of the engine (dist-m1c, dist-m2: experiments beside a running batch), git-excluded.
+      "engine/dist-*/**",
+      // Run data and archived patches: records of experiments, not source.
+      "bot/runs/**",
       "dist/**",
       "snaps/**",
       "preview/**",
