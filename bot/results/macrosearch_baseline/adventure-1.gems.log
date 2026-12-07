@@ -1,0 +1,4 @@
+guide: fire go lever 0, fire flip lever 0, fire go button 1, water go button 0 (needs 10 held), fire go fire door (needs 1 held), water go water door
+seeded 35 starts along the known route (1541 frames)
+fallback win: 7/8 diamonds, 1541 frames
+{"level":"adventure-1","won":true,"moves":43,"lens":[76,37,34,37,26,117,44,74,24,27,76,38,21,29,28,20,76,21,29,32,80,74,20,23,21,29,75,25,75,37,30,26,26,76,38,9,43,73,71,43,74,38,17],"expanded":93,"states":768,"seconds":274.7618337,"gems":8,"gemTotal":8,"complete":true,"refuted":[],"verified":true,"routeFrames":1889,"engineEdges":0}

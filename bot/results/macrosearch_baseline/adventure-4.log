@@ -1,0 +1,14 @@
+guide: fire go lever 0, fire flip lever 0, water go lever 1, water flip lever 1, fire go lever 2, fire flip lever 2, fire go fire door, water go water door
+expanded 200, states 1996, plan step 7/8, f 1258, best h 1109, 327s
+expanded 400, states 3063, plan step 7/8, f 1268, best h 1109, 667s
+stall at plan step 7 (water go water door): focused check failed too
+refuted: water can't reach water door in arrangement 7|0|0 (plan step 7); re-planning
+guide: fire go lever 0, fire flip lever 0, water go lever 1, water flip lever 1, water go platform 0 moved, fire flip lever 0, fire go fire door, water go water door
+seeded 21 starts along the known route (901 frames)
+expanded 200, states 771, plan step 4/8, f 1279, best h 1200, 769s
+expanded 400, states 1179, plan step 4/8, f 1288, best h 1200, 1310s
+stall at plan step 6 (fire go fire door): focused check got past it; no refutation
+expanded 600, states 2590, plan step 7/8, f 1288, best h 1132, 2074s
+expanded 800, states 3001, plan step 4/8, f 1292, best h 1132, 2630s
+stall at plan step 7 (water go water door): focused check failed too
+{"level":"adventure-4","won":false,"moves":0,"expanded":1500,"states":3227,"seconds":4371.7506508,"stall":{"who":1,"place":"water door","arrangement":"2|0|0","step":7},"best":[6,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,2,2,2,6,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,40,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,0,0,0,0,0,48,16,16,16,16,16,16,16,16,16,16,16,0,0,0,0,0,0,33,1,1,1,1,1,1,1,8,8,8,8,8,8,8,8,8,8,0,0,0,0,0,8,8,8,40,8,8,8,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,0,0,0,0,0,0,0,0,0,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,0,0,0,5,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,8,8,8,8,8,8,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,8,8,8,8,8,8,8,8,0,0,0,0,0,0,0,0,0,0,0,0,6,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,5,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,6,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,5,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,2,2,2,2,2,2,4,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,6,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,6,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,5,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,9,9,9,9,9,9,9,9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],"refuted":["1|water door|7|0|0"],"verified":false,"routeFrames":0,"gems":0,"gemTotal":14,"engineEdges":0}

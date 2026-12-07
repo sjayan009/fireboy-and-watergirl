@@ -1,0 +1,15 @@
+guide: fire go lever 1, fire flip lever 1, fire go lever 3, fire flip lever 3, fire go fire door, water go water door
+expanded 200, states 429, plan step 0/6, f 2340, best h 1922, 279s
+expanded 400, states 746, plan step 0/6, f 2384, best h 1922, 403s
+stall at plan step 1 (fire flip lever 1): focused check failed too
+refuted: fire can't flip lever 1 in arrangement 0|3|0 (plan step 1); re-planning
+guide: water go lever 1, water flip lever 1, fire go lever 3, fire flip lever 3, fire go fire door, water go water door
+seeded 11 starts along the known route (504 frames)
+expanded 200, states 499, plan step 1/6, f 2009, best h 1844, 500s
+expanded 400, states 768, plan step 1/6, f 2060, best h 1844, 933s
+stall at plan step 1 (water flip lever 1): focused check failed too
+refuted: water can't flip lever 1 in arrangement 0|3|0 (plan step 1); re-planning
+guide: fire go lever 1, water go lever 2, water flip lever 2, fire flip lever 1, fire go lever 3, fire flip lever 3, fire go fire door, water go water door
+seeded 5 starts along the known route (342 frames)
+expanded 200, states 472, plan step 0/8, f 2559, best h 2218, 244s
+{"level":"adventure-12","won":false,"moves":0,"expanded":1500,"states":629,"seconds":3021.6211551,"refuted":["0|flip lever 1|0|3|0","1|flip lever 1|0|3|0"],"verified":false,"routeFrames":0,"gems":0,"gemTotal":18,"engineEdges":0}

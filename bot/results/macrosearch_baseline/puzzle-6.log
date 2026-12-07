@@ -1,0 +1,12 @@
+guide: water go button 0, fire go button 1 (needs 1 held), water go platform 2 rest, fire go button 1, water flip lever 0, water go button 0, fire go fire door (needs 1 held), water go water door
+expanded 200, states 357, plan step 0/8, f 2903, best h 2758, 446s
+expanded 400, states 665, plan step 0/8, f 2890, best h 2740, 635s
+expanded 600, states 925, plan step 0/8, f 2921, best h 2740, 803s
+stall at plan step 0 (water go button 0): focused check got past it; no refutation
+expanded 800, states 1708, plan step 1/8, f 2296, best h 2103, 999s
+expanded 1000, states 2043, plan step 1/8, f 2308, best h 2103, 1244s
+stall at plan step 2 (water go platform 2 rest): focused check failed too
+refuted: water can't reach platform 2 rest in arrangement 4|0|0 (plan step 2); re-planning
+guide (relaxed 2): fire go fire door, water go platform 2 rest, fire box (free) button 1, water flip lever 0, water go water door
+seeded 22 starts along the known route (1475 frames)
+{"level":"puzzle-6","won":false,"moves":0,"expanded":1500,"states":369,"seconds":2793.4434134,"refuted":["1|platform 2 rest|4|0|0"],"verified":false,"routeFrames":0,"gems":0,"gemTotal":1,"engineEdges":0}

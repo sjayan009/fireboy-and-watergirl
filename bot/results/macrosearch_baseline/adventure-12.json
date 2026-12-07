@@ -1,0 +1,1 @@
+{"level": "adventure-12", "won": false, "route": [], "moves": [], "expanded": 1500, "states": 629, "seconds": 3021.6211551, "refuted": ["0|flip lever 1|0|3|0", "1|flip lever 1|0|3|0"], "verified": false, "routeFrames": 0, "gems": 0, "gemTotal": 18, "engineEdges": 0, "capped": false}

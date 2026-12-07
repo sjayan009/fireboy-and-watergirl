@@ -1,0 +1,9 @@
+guide: fire go fire door, water go water door
+expanded 200, states 991, plan step 1/2, f 691, best h 397, 466s
+expanded 400, states 1338, plan step 1/2, f 713, best h 397, 711s
+stall at plan step 1 (water go water door): focused check failed too
+refuted: water can't reach water door in arrangement 0|1|0 (plan step 1); re-planning
+guide: fire go lever 0, fire flip lever 0, fire go fire door, water go water door
+seeded 10 starts along the known route (805 frames)
+expanded 200, states 730, plan step 3/4, f 697, best h 397, 630s
+{"level":"adventure-6","won":true,"moves":20,"lens":[36,149,118,78,157,37,111,62,35,22,33,76,37,37,34,41,40,73,13,18],"expanded":979,"states":1129,"seconds":2364.4665165,"gems":11,"gemTotal":14,"complete":true,"refuted":["1|water door|0|1|0"],"verified":true,"routeFrames":1207,"engineEdges":0}

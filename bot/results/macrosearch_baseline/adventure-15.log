@@ -1,0 +1,9 @@
+guide: fire go lever 1, fire flip lever 1, water go lever 2, water flip lever 2, fire go fire door, water go water door
+expanded 200, states 1490, plan step 1/6, f 1961, best h 1540, 286s
+expanded 400, states 2784, plan step 1/6, f 2024, best h 1540, 511s
+stall at plan step 2 (water go lever 2): focused check got past it; no refutation
+expanded 800, states 11478, plan step 4/6, f 1093, best h 838, 1754s
+expanded 1000, states 19299, plan step 4/6, f 1129, best h 765, 2614s
+expanded 1200, states 20713, plan step 4/6, f 1139, best h 765, 3060s
+expanded 1400, states 21664, plan step 4/6, f 1144, best h 744, 3484s
+{"level":"adventure-15","won":false,"moves":0,"expanded":1500,"states":22020,"seconds":3684.2385489999997,"refuted":[],"verified":false,"routeFrames":0,"gems":0,"gemTotal":10,"engineEdges":0}

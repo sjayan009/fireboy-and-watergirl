@@ -1,0 +1,3 @@
+guide: water go lever 0, water flip lever 0, water flip lever 1, fire go fire door, water go water door
+expanded 200, states 765, plan step 3/5, f 1010, best h 793, 516s
+{"level":"puzzle-7","won":true,"moves":23,"lens":[44,27,27,31,30,24,38,48,20,20,26,77,39,28,20,15,36,30,82,32,38,22,16],"expanded":246,"states":1012,"seconds":762.8002665,"gems":0,"gemTotal":1,"complete":true,"refuted":[],"verified":true,"routeFrames":770,"engineEdges":0}

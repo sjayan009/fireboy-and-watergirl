@@ -1,0 +1,11 @@
+guide: fire go lever 0, fire flip lever 0, fire go fire door, water go water door
+expanded 200, states 5275, plan step 0/4, f 1631, best h 1651, 814s
+expanded 400, states 9571, plan step 0/4, f 1673, best h 1651, 1523s
+expanded 600, states 10804, plan step 0/4, f 1716, best h 1312, 2624s
+expanded 800, states 11312, plan step 0/4, f 1706, best h 1312, 3175s
+stall at plan step 0 (fire go lever 0): focused check failed too
+refuted: fire can't reach lever 0 in arrangement 0|0|0 (plan step 0); re-planning
+guide: water go button 0, fire go lever 0, fire flip lever 0, fire go fire door, water go water door
+seeded 5 starts along the known route (346 frames)
+expanded 200, states 8103, plan step 0/5, f 1512, best h 1543, 1220s
+{"level":"adventure-3","won":false,"moves":0,"expanded":1500,"states":12122,"seconds":7639.831357200001,"refuted":["0|lever 0|0|0|0"],"verified":false,"routeFrames":0,"gems":0,"gemTotal":12,"engineEdges":0}

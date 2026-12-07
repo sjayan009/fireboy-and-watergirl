@@ -1,0 +1,9 @@
+guide: fire go lever 1, fire flip lever 1, fire box button 6, fire go fire door, water go water door
+seeded 26 starts along the known route (1275 frames)
+fallback win: 0/1 diamonds, 1275 frames
+expanded 200, states 3657, plan step 5/5, f 1074, best h 688, 1606s
+expanded 400, states 4281, plan step 5/5, f 1081, best h 688, 3116s
+expanded 600, states 4716, plan step 5/5, f 1086, best h 688, 4791s
+expanded 800, states 6211, plan step 5/5, f 1092, best h 688, 9271s
+expanded 1000, states 7637, plan step 5/5, f 1065, best h 688, 10779s
+{"level":"puzzle-5","won":true,"moves":27,"expanded":1009,"states":7840,"seconds":10800.4474749,"gems":0,"gemTotal":1,"complete":false,"simFrames":4335659,"settleCapped":14669,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":1275,"engineEdges":0}

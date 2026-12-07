@@ -1,0 +1,9 @@
+guide: none (no joint plan)
+expanded 200, states 1094, plan step 0/0, f 1078, best h 797, 295s
+expanded 400, states 1585, plan step 0/0, f 1084, best h 797, 556s
+expanded 600, states 2399, plan step 0/0, f 1084, best h 797, 834s
+expanded 800, states 3469, plan step 0/0, f 1079, best h 797, 1126s
+expanded 1000, states 4390, plan step 0/0, f 1085, best h 797, 1416s
+expanded 1200, states 5324, plan step 0/0, f 1086, best h 797, 1731s
+expanded 1400, states 5826, plan step 0/0, f 1089, best h 797, 2051s
+{"level":"adventure-16","won":false,"moves":0,"expanded":1500,"states":6135,"seconds":2208.6446866,"refuted":[],"verified":false,"routeFrames":0,"gems":0,"gemTotal":14,"engineEdges":0}

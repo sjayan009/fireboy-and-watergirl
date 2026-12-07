@@ -1,0 +1,13 @@
+guide: fire go lever 0, fire flip lever 1, water go lever 2, fire flip lever 0, water flip lever 2, water go lever 3, fire flip lever 0, water flip lever 3, water go button 0, fire flip lever 1, fire go platform 5 rest (needs 101 held), water go button 4, fire go button 1 (needs 10000 held), water go button 5 (needs 1010 held), fire go platform 8 rest (needs 100000 held), water go lever 4, water flip lever 4, fire go fire door, water flip lever 4, water go water door
+expanded 200, states 3026, plan step 11/20, f 3126, best h 2825, 1347s
+expanded 400, states 5403, plan step 11/20, f 3152, best h 2825, 2070s
+stall at plan step 11 (water go button 4): focused check got past it; no refutation
+expanded 600, states 7341, plan step 12/20, f 3105, best h 2786, 2771s
+expanded 800, states 7649, plan step 12/20, f 3112, best h 2786, 3243s
+expanded 1000, states 10170, plan step 12/20, f 2857, best h 2519, 4417s
+expanded 1200, states 12395, plan step 12/20, f 2863, best h 2519, 6070s
+stall at plan step 12 (fire go button 1): focused check failed too
+refuted: fire can't reach button 1 in arrangement 140|0|0 (plan step 12); re-planning
+guide: fire go lever 0, fire flip lever 1, water go lever 2, fire flip lever 0, water flip lever 2, water go lever 3, fire flip lever 0, water flip lever 3, water go button 0, fire flip lever 1, fire go platform 5 rest (needs 101 held), water go button 4, fire go button 3 (needs 10000 held), water go button 5 (needs 1010 held), fire go platform 8 rest (needs 100000 held), water go lever 4, water flip lever 4, fire go fire door, water flip lever 4, water go water door
+seeded 26 starts along the known route (1300 frames)
+{"level":"adventure-13","won":false,"moves":0,"expanded":1500,"states":875,"seconds":10069.0813741,"refuted":["0|button 1|140|0|0"],"verified":false,"routeFrames":0,"gems":0,"gemTotal":16,"engineEdges":0}
