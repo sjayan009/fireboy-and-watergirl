@@ -7,7 +7,36 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
-## UPDATE ~15:15 Dec 6 — session ending (usage); newest; read this first
+## UPDATE ~19:30 Dec 6 — planner failure deep dive executed; newest; read this first
+- Analysis: bot/results/planner_failures_2026-12-06.md (9 root causes; owner decisions at the end).
+- Fixes committed in ai-rl-bot-nav:
+  - 29357ff:
+    - plans start from the live levers, and a flip to off counts;
+    - soft holds;
+    - move cache keyed by lever/button state;
+    - graded unreachable distances; box-to-button scoring; novelty 150;
+    - focused check before refuting go/flip steps; re-plans seeded from the best branch;
+    - FBWG_MS_EXPANSIONS.
+  - fa8ebae: relaxed plans when there is no strict one (objects or a phantom hold holding buttons;
+    FBWG_MS_NORELAX=1 turns this off).
+- Quick tests at 800 expansions with 4 at once:
+  - won: adventure 1 (73 expansions, was 511), adventure 2 (1415 frames, 15/16 diamonds), puzzle 7 (first win);
+  - adventures 11, 12, 14 and 15 still unsolved at 800.
+- Concurrency measured: 8 at once = 16 expansions/s, each 1.7x slower than alone (the "6x" claimed earlier was
+  wrong; the old batch's slowness had another cause).
+- RUNNING DETACHED since 19:06 (WMI pid 37724):
+  - `plan_all.py --levels all --procs 8 --expansions 1500 --seconds 3600 --gems-seconds 900`;
+  - log bot/results/macrosearch/batch2.log, then summary_batch2.md, navviz and the viewer copy.
+  - adventures 1–8 started on the 29357ff build; later levels on fa8ebae (relaxation). Rerun adventures 5 and 8
+    with relaxation afterwards.
+- Baseline (before the fixes) committed: c509eb2 (summary_batch1.md, summary_rerun.md).
+- Next:
+  - compare batch 2 with the baseline;
+  - overnight ablation (each fix alone; NORELAX);
+  - puzzle 9 (Watergirl has no way even in the optimistic map) and adventure 17 (one button drives three
+    platforms: timing) need new modelling.
+
+## UPDATE ~15:15 Dec 6 — session ending (usage)
 - RUNNING DETACHED (WMI, survives the session): ai-rl-bot-nav `bot/plan_all.py --levels all --procs 8 --seconds 900
   --gems-seconds 300`, then navviz.js and a copy of mapviz.html into this worktree. Log:
   ai-rl-bot-nav/bot/results/macrosearch/batch.log; results: bot/results/macrosearch/<level>.json (+ .gems.json),
