@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NAV = os.path.dirname(HERE)
 MAIN = NAV  # one branch since 2026-12-07 (ai-rl-bot-nav merged into ai-rl-bot)
 OUT = os.path.join(NAV, "bot", "results", "macrosearch")
+DIST = "dist"  # engine build folder (--dist): an experiment beside a running batch builds elsewhere
 ALL = ([f"adventure-{i}" for i in range(1, 18)] + [f"puzzle-{i}" for i in range(1, 10)]
        + [f"speed-{i}" for i in range(1, 7)])
 
@@ -36,7 +37,7 @@ def planner(level: str, seconds: int, expansions: int, snaps: int, out: str, ext
         if r.get("capped") is False:  # finished within its budget last time: the same search, so keep it
             return r
     with open(out[:-5] + ".log", "w") as f:
-        subprocess.run(["node", os.path.join(NAV, "engine", "dist", "bot", "macrosearch.js"), level, str(seconds), out,
+        subprocess.run(["node", os.path.join(NAV, "engine", DIST, "bot", "macrosearch.js"), level, str(seconds), out,
                         *extra], stdout=f, stderr=subprocess.STDOUT, cwd=NAV, env={**os.environ, "FBWG_MS_SNAPS": str(snaps),
                                                           **({"FBWG_MS_EXPANSIONS": str(expansions)} if expansions else {})})
     r = json.load(open(out)) if os.path.exists(out) else {"won": False, "error": True}
@@ -83,7 +84,7 @@ def provenance(a) -> list[str]:
     env = {k: v for k, v in sorted(os.environ.items()) if k.startswith("FBWG_")}
     return [f"Build: {git('rev-parse', '--short', 'HEAD').strip()}" + (f", with {len(dirty)} uncommitted file(s): "
                                                              + ", ".join(ln[3:] for ln in dirty) if dirty else ", clean"),
-            f"Settings: {json.dumps(env) if env else 'no FBWG_* variables'}; snaps {a.snaps}",
+            f"Settings: {json.dumps(env) if env else 'no FBWG_* variables'}; snaps {a.snaps}; engine/{a.dist}",
             f"Budgets: win {a.expansions or 'no'} expansions / {a.seconds} s cap; diamonds "
             + (f"{a.gems_expansions or 'no'} expansions / {a.gems_seconds} s cap" if a.gems_seconds else "off")
             + f"; {a.procs} at once."]
@@ -97,20 +98,21 @@ def old_result(level: str) -> str:
 
 
 def main(argv=None):
-    global OUT
+    global OUT, DIST
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--levels", default="all")
     p.add_argument("--procs", type=int, default=8)
     p.add_argument("--seconds", type=int, default=900)
     p.add_argument("--snaps", type=int, default=1000)
     p.add_argument("--out", default=OUT, help="results folder (experiments beside a running batch)")
+    p.add_argument("--dist", default=DIST, help="engine build folder under engine/ (default dist)")
     p.add_argument("--expansions", type=int, default=0, help="per-level search budget in expansions (0: seconds only)")
     p.add_argument("--gems-seconds", type=int, default=0, help="after a win, a diamonds pass seeded with it (cap)")
     p.add_argument("--gems-expansions", type=int, default=None, help="the diamonds pass's budget (default --expansions)")
     p.add_argument("--resume", action="store_true",
                    help="keep each result in --out that finished within its budget (capped false); rerun the rest")
     a = p.parse_args(argv)
-    OUT = a.out
+    OUT, DIST = a.out, a.dist
     if a.gems_expansions is None:
         a.gems_expansions = a.expansions
     levels = ALL if a.levels == "all" else a.levels.split(",")

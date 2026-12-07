@@ -356,7 +356,7 @@ class GoExplore:
                 raise RuntimeError(f"{len(clients)} of {a.servers} env servers started")
             no_throttle()
             for c in clients:
-                no_throttle(c.proc._handle)
+                no_throttle(c.proc)
             s = clients[0].reset(0, self.mode, self.num)
             if a.mech_weight > 0:
                 self.mech = Mechanics(s, clients[0].info(0))
@@ -542,8 +542,8 @@ def replace(src: str, dst: str, tries: int = 50) -> None:
             time.sleep(0.1)
 
 
-def no_throttle(handle: int | None = None) -> None:
-    """Windows: opt this process (or the one `handle` names) out of power throttling (EcoQoS). A process started
+def no_throttle(proc=None) -> None:
+    """Windows: opt this process (or the child `proc`, a Popen) out of power throttling (EcoQoS). A process started
     hidden and detached (bot/start_run.ps1) was throttled to a quarter of its foreground speed on 2026-12-05."""
     if sys.platform != "win32":
         return
@@ -557,7 +557,7 @@ def no_throttle(handle: int | None = None) -> None:
     k.SetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
     k.SetProcessInformation.restype = wintypes.BOOL
     s = State(1, 1, 0)  # version 1; EXECUTION_SPEED controlled; state 0 = never throttle
-    h = handle if handle is not None else k.GetCurrentProcess()
+    h = proc._handle if proc is not None else k.GetCurrentProcess()  # Popen._handle exists on Windows only
     if not k.SetProcessInformation(h, 4, ctypes.byref(s), ctypes.sizeof(s)):  # 4 = ProcessPowerThrottling
         print(f"SetProcessInformation(power throttling) failed: {ctypes.GetLastError()}", flush=True)
 

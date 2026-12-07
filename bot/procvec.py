@@ -41,7 +41,7 @@ def _worker(conn, env_fns, envs_per_server, cache, shm_name, lo):
     envs = FireboyVecEnv(env_fns, envs_per_server=envs_per_server, cache=cache)
     no_throttle()
     for s in envs.servers:  # Windows power throttling off, as selfplay.py does for its own servers
-        no_throttle(s.client.proc._handle)
+        no_throttle(s.client.proc)
     shm = shared_memory.SharedMemory(name=shm_name)
     n_all = conn.recv()
     obs_all, _ = _arrays(envs.single_observation_space, n_all, shm)

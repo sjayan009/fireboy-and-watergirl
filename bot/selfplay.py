@@ -274,7 +274,7 @@ def train(args):
     from goexplore import no_throttle
     no_throttle()
     for s in getattr(envs, "servers", ()):  # FireboyVecEnv's Node servers
-        no_throttle(s.client.proc._handle)
+        no_throttle(s.client.proc)
     if args.compact:
         planes = torch.as_tensor(level_planes(args.levels), device=device)
         v = envs.single_observation_space["vec"]
