@@ -84,7 +84,21 @@ export class NavDistance {
   private readonly fans: { lever: number; on: boolean }[];
 
   private readonly cache: Map<string, Field>;
-  private readonly key: string;
+  private key: string;
+  /** Engine-tested moves the map lacks (navcompile.ts), per character: [r1, c1, r2, c2, frames]. */
+  private extra: [number, number, number, number, number][][] = [[], []];
+
+  /**
+   * Adds engine-tested moves (navcompile.ts strict edges: the game makes them, the flight model does not, e.g. a
+   * slope launch higher than the model allows) to every arrangement's graph where both places exist. Call before
+   * any field is built: the level's field cache and store key take a digest of them.
+   */
+  setExtraEdges(who: 0 | 1, edges: [number, number, number, number, number][]): void {
+    this.extra[who] = edges;
+    let h = 2166136261;
+    for (const ch of JSON.stringify(this.extra)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    this.key = `${this.key.split("|x")[0]}|x${(h >>> 0).toString(36)}`;
+  }
 
   /**
    * `key`: the level's name, to share fields across every build of the level in the process (the env rebuilds
@@ -184,6 +198,10 @@ export class NavDistance {
         const back: number[][] = g.nodes.map(() => []);
         for (let n = 0; n < g.nodes.length; n++) for (const [to, cost] of moves(g, n, winds)) { back[to].push(n, cost); next[n].push([to, cost]); }
         for (const [a, b2, cost] of rides) { back[b2].push(a, cost); next[a].push([b2, cost]); }
+        for (const [r1, c1, r2, c2, cost] of this.extra[who]) {
+          const a = g.nodeAt[r1 * COLS + c1], z = g.nodeAt[r2 * COLS + c2];
+          if (a >= 0 && z >= 0 && a !== z) { back[z].push(a, cost); next[a].push([z, cost]); }
+        }
         const door = md.keys[md.doors[who]];
         if (door.kind !== K.Door) throw new Error("navdist: the model's door key is not a door");
         const sources = door.cells.map((c) => ({ n: g.nodeAt[c], d: 0 })).filter((s) => s.n >= 0);

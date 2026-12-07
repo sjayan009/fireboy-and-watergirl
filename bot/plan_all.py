@@ -70,15 +70,17 @@ def old_result(level: str) -> str:
 
 
 def main(argv=None):
+    global EXPANSIONS, OUT
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--levels", default="all")
     p.add_argument("--procs", type=int, default=8)
     p.add_argument("--seconds", type=int, default=900)
     p.add_argument("--snaps", type=int, default=1000)
+    p.add_argument("--out", default=OUT, help="results folder (experiments beside a running batch)")
     p.add_argument("--expansions", type=int, default=0, help="per-level search budget in expansions (0: seconds only)")
     p.add_argument("--gems-seconds", type=int, default=0, help="after a win, a diamonds pass seeded with it")
     a = p.parse_args(argv)
-    global EXPANSIONS
+    OUT = a.out
     EXPANSIONS = a.expansions or None
     levels = ALL if a.levels == "all" else a.levels.split(",")
     os.makedirs(OUT, exist_ok=True)

@@ -17,7 +17,9 @@
  *
  *   node engine/dist/bot/navcompile.js [level,level] [out.json]
  */
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { b2Vec2 } from "../box2d/box2d.js";
 import { getClock, setClock } from "../game/game.js";
 import { Snapshot } from "../net/snapshot.js";
@@ -36,12 +38,17 @@ const PATTERNS: [number, number, number][] = [
 /** Frames of running before a jump: standing jumps and run-ups to about navdist's two run-up speeds. */
 const PRE = [0, 3, 6, 12, 20];
 
-export interface Macro { d: -1 | 1; jump: boolean; pre: number; pattern: [number, number, number] }
+/** idle: the pre frames are spent standing (on a slope: sliding back down it) instead of running. */
+export interface Macro { d: -1 | 1; jump: boolean; pre: number; pattern: [number, number, number]; idle?: true }
 export const MACROS: Macro[] = [];
 for (const d of [-1, 1] as const) {
   MACROS.push({ d, jump: false, pre: 0, pattern: [1, HORIZON, 1] });
   for (const pre of PRE) for (const pattern of PATTERNS) MACROS.push({ d, jump: true, pre, pattern });
 }
+/** On slopes only: slide 2-10 frames, then jump (adventure 14: a jump from a slide off a slope's high end clips the
+ * pillar's corner and pops up onto it, 4 rows up, which no run-up from the place makes). */
+const SLOPE_MACROS: Macro[] = [];
+for (const d of [-1, 1] as const) for (const pre of [2, 4, 6, 8, 10]) for (const pattern of PATTERNS) SLOPE_MACROS.push({ d, jump: true, pre, pattern, idle: true });
 
 const IDX = Object.fromEntries(STATE_NAMES.map((n, i) => [n, i]));
 const WHO = ["fire", "water"] as const;
@@ -90,14 +97,14 @@ export function compileLevel(b: Built, who: 0 | 1): Compiled {
     const clock1 = getClock();
     const reach: Record<number, number> = {};
     const add = (m: number, t: number): void => { if (m >= 0 && m !== n && t < (reach[m] ?? Infinity)) reach[m] = t; };
-    for (const mac of MACROS) {
+    for (const mac of o.slope ? [...MACROS, ...SLOPE_MACROS] : MACROS) {
       at.restore();
       setClock(clock1);
       out.macrosRun++;
       let airborne = false;
       for (let t = 0; t < HORIZON; t++) {
         const [a, k, then] = mac.pattern;
-        const h = t < mac.pre ? 1 : t - mac.pre < k ? a : then;
+        const h = t < mac.pre ? (mac.idle ? 0 : 1) : t - mac.pre < k ? a : then;
         frame(lv, bits(who, h * mac.d, mac.jump && t === mac.pre));
         s = read();
         if (s[IDX.dead_fire] || s[IDX.dead_water]) { out.deaths++; break; }
@@ -116,6 +123,34 @@ export function compileLevel(b: Built, who: 0 | 1): Compiled {
   base.restore();
   setClock(clock0);
   return out;
+}
+
+/** Where each level's engine-tested extra moves are kept (FBWG_EDGES_DIR overrides; "off": none). */
+const EDGES_DIR = process.env.FBWG_EDGES_DIR ?? join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "bot", "results", "navcompile");
+type Edge = [number, number, number, number, number];
+
+/** The engine moves navdist lacks (strict differences) as [r1, c1, r2, c2, frames]. */
+export function strictEdges(b: Built, c: Compiled): Edge[] {
+  const f = b.nav.field(c.who, `${b.nav.arrangement(b.lv)}|0`);
+  const out: Edge[] = [];
+  for (const [ns, reach] of Object.entries(c.edges)) {
+    const n = Number(ns), model = new Set(f.next[n].map(([m]) => m));
+    for (const [ms, t] of Object.entries(reach)) {
+      const m = Number(ms);
+      if (!model.has(m)) out.push([f.g.nodes[n].r, f.g.nodes[n].c, f.g.nodes[m].r, f.g.nodes[m].c, t]);
+    }
+  }
+  return out;
+}
+
+/** Gives the level's navdist the engine-tested extra moves compiled for it, if any; returns how many. */
+export function useEngineEdges(b: Built): number {
+  const path = join(EDGES_DIR, `${b.key}.edges.json`);
+  if (EDGES_DIR === "off" || !existsSync(path)) return 0;
+  const e: { fire: Edge[]; water: Edge[] } = JSON.parse(readFileSync(path, "utf8"));
+  b.nav.setExtraEdges(0, e.fire);
+  b.nav.setExtraEdges(1, e.water);
+  return e.fire.length + e.water.length;
 }
 
 /** Both directions of difference between navdist's moves and the engine's, over the placed places. */
@@ -199,9 +234,11 @@ if (process.argv[1]?.endsWith("navcompile.js")) {
     const [m, num] = name.split("-");
     const b = buildLevel(m, Number(num));
     firstFrame(b, 0);
+    const extra: Record<string, Edge[]> = {};
     for (const who of [0, 1] as const) {
       const t = performance.now();
       const c = compileLevel(b, who);
+      extra[WHO[who]] = strictEdges(b, c);
       const cmp = compare(b, c);
       const reg = compareRegions(b, c);
       const row = { places: c.places, placed: c.placed, macrosRun: c.macrosRun, deaths: c.deaths,
@@ -215,6 +252,8 @@ if (process.argv[1]?.endsWith("navcompile.js")) {
         `${reg.engineOnly}; door promised but engine has no way from ${reg.doorPromised} places (both: ${reg.doorBoth}); ${row.seconds}s`);
       if (reg.doorPromised) console.log(`  map moves the engine can't make, on the way to the door: ${JSON.stringify(reg.blocking)}`);
     }
+    // argv[4] "edges": keep the moves the map lacks, for useEngineEdges (macrosearch, navplan).
+    if (process.argv[4] === "edges") writeFileSync(join(EDGES_DIR, `${name}.edges.json`), JSON.stringify(extra));
   }
   if (process.argv[3]) writeFileSync(process.argv[3], JSON.stringify(report, null, 1));
 }

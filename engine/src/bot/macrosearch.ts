@@ -28,7 +28,8 @@ import { Snapshot } from "../net/snapshot.js";
 import type { Ported } from "../ported.js";
 import { type Built, buildLevel, firstFrame, frame } from "./frame.js";
 import { OPTIMISTIC, landing } from "./navdist.js";
-import { type JointStep, type Place, jointPlan, leverBits, places } from "./navplan.js";
+import { type JointStep, LEVER_REACH, type Place, jointPlan, leverBits, places } from "./navplan.js";
+import { useEngineEdges } from "./navcompile.js";
 import { useFileStore } from "./navstore.js";
 import { ENTITY_SLOTS, KIND, LEVER_SLOTS, PUSHER_SLOTS, PartnerHistory, STATE_FLOATS, STATE_NAMES, readState } from "./state.js";
 
@@ -266,8 +267,11 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
     // The state reads a lever -1 (off) to +1 (on).
     if (st.act === "flip") return (s[IDX[`lever${q.lever}`]] > 0 ? 1 : 0) === flipTo[i];
     if (st.act === "box") return s[IDX[`pusher${q.button}`]] >= 0.5;
+    // At a lever: near enough to hit its handle, or already past it (the flip that follows is done: flipped mid-air).
+    if (q.lever !== undefined && plan[i + 1]?.act === "flip" && plan[i + 1].place === st.place && done(i + 1, s)) return true;
     const p = bodies[st.who].GetPosition();
-    return Math.abs(p.x - q.x) < 1.3 && Math.abs(p.y - q.y) < 1.6;
+    const [rx, ry] = q.lever !== undefined ? [LEVER_REACH, LEVER_REACH] : [1.3, 1.6];
+    return Math.abs(p.x - q.x) < rx && Math.abs(p.y - q.y) < ry;
   };
   const progress = (k: number, s: Float32Array): number => { while (k < plan.length && done(k, s)) k++; return k; };
   // Distances that can't be walked in the live arrangement come from the optimistic map plus UNREACH (still a
@@ -629,6 +633,8 @@ if (process.argv[1]?.endsWith("macrosearch.js")) {
   const [mode, num] = (process.argv[2] ?? "adventure-1").split("-");
   const seconds = Number(process.argv[3] ?? 600);
   const b = buildLevel(mode, Number(num));
+  const extra = useEngineEdges(b);
+  if (extra) console.log(`map: ${extra} engine-tested moves added (navcompile)`);
   firstFrame(b, 0);
   const goal = process.argv[5] === "gems" ? "gems" : "win";
   const seed = process.argv[6] ? JSON.parse(readFileSync(process.argv[6], "utf8")) : null;

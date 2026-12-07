@@ -14,6 +14,7 @@
  */
 import { writeFileSync } from "node:fs";
 import { buildLevel, firstFrame } from "./frame.js";
+import { useEngineEdges } from "./navcompile.js";
 import type { Ported } from "../ported.js";
 import { type Field, type NavDistance, landing } from "./navdist.js";
 import { type Pose, boxPlaces, buildModel, leverOn, livePose, raster } from "./scripted.js";
@@ -26,6 +27,8 @@ const LEVELS: [string, number][] = [
 ];
 
 const bits = (n: number): number => { let c = 0; for (; n; n &= n - 1) c++; return c; };
+/** Tiles across and above a lever from which a jump can hit its handle. */
+export const LEVER_REACH = 2.5;
 
 /** Fewest switches from (x, y) to the door, and the arrangements passed through; null if none, undefined if too many states. */
 export function plan(nav: NavDistance, who: 0 | 1, x: number, y: number): { switches: number; path: string[] } | null | undefined {
@@ -238,7 +241,11 @@ export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number]
         if (p.door !== undefined && p.door !== who) continue;
         if (forbid?.has(`${who}|${p.name}|${walk}`)) continue;  // refuted in the engine (macrosearch.ts)
         const n = landing(f.g, p.x, p.y);
-        if (n < 0 || !set.has(n)) continue;
+        // A lever's handle can be hit from beside it, mid-jump (adventure 14: lever 0 stands in a pocket a platform
+        // seals; the winning route jumps over the pillar and flips it in the air): reachable from any place within
+        // LEVER_REACH across and up to LEVER_REACH above it.
+        const near = (): boolean => [...set].some((m) => { const o = f.g.nodes[m]; return Math.abs(o.c - p.x) <= LEVER_REACH && o.y - p.y >= -LEVER_REACH && o.y - p.y <= 0.5; });
+        if ((n < 0 || !set.has(n)) && (p.lever === undefined || !near())) continue;
         const at = base.slice() as [number, number][];
         at[who] = [p.x, p.y];
         const go: S = { l: s.l, bx: s.bx, at };
@@ -285,6 +292,7 @@ if (process.argv[1]?.endsWith("navplan.js")) {
   for (const [mode, num] of LEVELS) {
     if (only && !only.includes(`${mode}-${num}`)) continue;
     const b = buildLevel(mode, num);
+    useEngineEdges(b);
     firstFrame(b, 0);
     const cell = (who: 0 | 1): string => {
       const p = (who ? b.lv.pers2 : b.lv.pers1).GetPosition();
