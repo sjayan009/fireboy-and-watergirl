@@ -127,11 +127,17 @@ class Mover {
       at.restore();
       setClock(clock);
       const lim = Math.min(left, HORIZON, best ? best.frames - 1 : Infinity);
+      const pre = i < 0 ? 0 : ms[i].pre;
+      let air = !this.grounded;
       for (let t = 0; t < lim; t++) {
         const [h, up] = i < 0 ? [0, false] : macroKey(ms[i], t);
         this.step(toAction(h, up));
         if (this.dead) break;
         if (this.at(m, sig)) { best = i < 0 ? { mac: -1, frames: t + 1, idle: true } : { mac: i, frames: t + 1 }; break; }
+        // The move is over once it lands somewhere else, or stands still past its run-up (compileMoves' end rule):
+        // without this, every miss ran its full `lim` frames, and off-course DAgger states are mostly misses.
+        if (!this.grounded) { air = true; continue; }
+        if (t >= pre && (air || (t > 3 && Math.abs(this.me.GetLinearVelocity().x) < 0.05))) break;
       }
     }
     at.restore();
@@ -293,11 +299,11 @@ function main(): void {
   const t0 = performance.now();
   if (cmd === "gen" || cmd === "dagger") {
     const daggerArgs = cmd === "dagger";
-    const out = process.argv[daggerArgs ? 6 : 4];
-    const per = Number(process.argv[daggerArgs ? 7 : 5]);
-    const r = rng(Number(process.argv[daggerArgs ? 8 : 6]));
-    const p = daggerArgs ? Number(process.argv[9]) : 0;
-    const cap = Number(process.argv[daggerArgs ? 10 : 7] ?? Infinity);
+    // gen <levels> <out> <per> <seed> [moves]; dagger <levels> <weights> <out> <per> <seed> <label> [moves]
+    const [out, perA, seedA, pA, capA] = daggerArgs ? process.argv.slice(5, 10)
+      : [...process.argv.slice(4, 7), "0", process.argv[7]];
+    const per = Number(perA), r = rng(Number(seedA)), p = Number(pA), cap = Number(capA ?? Infinity);
+    if (!(per >= 1) || !(p >= 0 && p <= 1) || !(cap >= 1)) throw new Error(`bad arguments: per ${per}, label ${p}, moves ${cap}`);
     const policy = daggerArgs ? makePolicy(JSON.parse(readFileSync(process.argv[4], "utf8"))) : null;
     const sink = new Sink();
     const stats: Record<string, unknown> = {};

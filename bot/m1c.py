@@ -48,6 +48,8 @@ def run_levels(dist: str, levels: list[str], procs: int, make_args) -> list[Path
     """One movectl process per level (a level's data is independent); returns the output prefixes."""
     def one(lv):
         out = make_args(lv)
+        if out[0].with_suffix(".json").exists():  # written last: a finished level from an earlier run, keep it
+            return out[0]
         r = node(dist, *out[1])
         (out[0].with_suffix(".log")).write_text(r.stderr)
         return out[0]
