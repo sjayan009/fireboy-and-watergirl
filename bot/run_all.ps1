@@ -18,11 +18,13 @@
 param(
     [Parameter(Mandatory = $true)][string]$Run,
     [string]$NodeDir = "",
-    [int]$StallMinutes = 20
+    [int]$StallMinutes = 20,
+    # Another checkout's venv python (a worktree has none of its own); default bot\.venv-train here.
+    [string]$Py = ""
 )
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
-$Py = Join-Path $Root "bot\.venv-train\Scripts\python.exe"
+if (-not $Py) { $Py = Join-Path $Root "bot\.venv-train\Scripts\python.exe" }
 $RunDir = Join-Path $Root "bot\runs\$Run"
 $Logs = Join-Path $RunDir "logs"
 New-Item -ItemType Directory -Force $Logs | Out-Null

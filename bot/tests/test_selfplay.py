@@ -103,7 +103,7 @@ def test_scripted_ok_levels_reads_the_baseline(tmp_path):
 
 def test_test_model_manifest_speaks_this_schema():
     m = json.loads((ROOT / "app" / "public" / "models" / "91b4bb89893c881a.json").read_text())
-    assert m["obs_schema"] == SCHEMA_VERSION == 10
+    assert m["obs_schema"] == SCHEMA_VERSION == 11
 
 
 # ---- the two-slot env and the trainer --------------------------------------

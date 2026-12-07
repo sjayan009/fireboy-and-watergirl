@@ -14,14 +14,15 @@
  * envserver.ts, envfacts.ts and envlive.ts all step through here, so the
  * checks run the very code the server runs.
  */
-import { level, tickClock, setClock } from "../game/game.js";
+import { level, getClock, tickClock, setClock } from "../game/game.js";
 import { hostLevel } from "../game/headless.js";
 import { advanceTree, enterFrameTree, SoundBus } from "../flash/flash.js";
 import { applyInput } from "../net/hash.js";
 import { Snapshot } from "../net/snapshot.js";
 import type { Ported } from "../ported.js";
 import { type LevelStatic, type Table, buildTable, levelStatic } from "./state.js";
-import { type Prepared, bfsPlane, prepare } from "./encode.js";
+import { type Prepared, prepare } from "./encode.js";
+import { NavDistance } from "./navdist.js";
 
 /** One simulation frame, silent, as the website runs it. */
 export function frame(lv: Ported, bits: number): void {
@@ -45,7 +46,8 @@ export interface Built {
   table: Table;
   info: LevelStatic;
   prepared: Prepared;
-  bfs: { fire: Float32Array; water: Float32Array };
+  /** The distances to the doors the state reads (navdist.ts). */
+  nav: NavDistance;
 }
 
 /**
@@ -60,11 +62,17 @@ export function buildLevel(mode: string, num: number): Built {
   const host = hostLevel(lv);
   const table = buildTable(lv, key);
   const info = levelStatic(lv);
-  const prepared = prepare(info);
-  return {
-    key, lv, host, snap: new Snapshot().capture([host]), clock: 0, table, info, prepared,
-    bfs: { fire: bfsPlane(prepared, 0), water: bfsPlane(prepared, 1) },
-  };
+  const snap = new Snapshot().capture([host]);
+  // The distances come from the level after its first frame (before it every fan reads on): run it here, build
+  // them, and put the level back as captured.
+  const clock = getClock();
+  setClock(0);
+  frame(lv, 0);
+  const nav = new NavDistance(lv, key);
+  const prepared = prepare(info, [nav.plane(lv, 0), nav.plane(lv, 1)]);
+  snap.restore();
+  setClock(clock);
+  return { key, lv, host, snap, clock: 0, table, info, prepared, nav };
 }
 
 /**

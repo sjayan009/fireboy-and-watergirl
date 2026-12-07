@@ -147,15 +147,22 @@ def test_diverse_routes_drop_copies_of_the_same_path(server, tmp_path):
 
 
 def test_bfs_field_is_encode_ts_and_levers_pull(client):
-    """bfs_field from a door reproduces the server's BFS plane; on adventure 3 (its gate opens from a lever in the
-    far corner) the lever term grows as Fireboy nears the lever and is 0 once the lever has moved."""
+    """bfs_field from a door reproduces encode.ts bfsField (the flood the lever term uses; the observation's planes
+    are navdist.ts's since schema 11); on adventure 3 (its gate opens from a lever in the far corner) the lever
+    term grows as Fireboy nears the lever and is 0 once the lever has moved."""
+    import json
+    from envtools import node
     from fbwg_env import FIRE_HAZARDS
     c = EnvClient(1, cache=1)
     try:
         s = c.reset(0, "adventure", 3)
         info = c.info(0)
-        assert np.array_equal(goexplore.bfs_field(info.grid, info.obstacles, [info.fire_door], FIRE_HAZARDS),
-                              info.planes[-2])
+        ts = np.array(json.loads(node(f"""
+            const {{ bfsField }} = await import(dist + "/bot/encode.js");
+            console.log(JSON.stringify(Array.from(bfsField({json.dumps(info.grid.ravel().tolist())}, {info.grid.shape[0]},
+              {info.grid.shape[1]}, {list(info.fire_door)}, {list(FIRE_HAZARDS)}, {json.dumps(info.obstacles.ravel().astype(int).tolist())}))));""")),
+            np.float32).reshape(info.grid.shape)
+        assert np.array_equal(goexplore.bfs_field(info.grid, info.obstacles, [info.fire_door], FIRE_HAZARDS), ts)
         m = goexplore.Mechanics(s, info)
         assert [(i, start) for i, start, _ in m.levers] == [(0, -1)]
         near = s.vec.copy()

@@ -29,7 +29,8 @@
 import { ENGINE_VERSION } from "../version.js";
 import type { Ported } from "../ported.js";
 import { ACTIONS, type BotBrain, type Side } from "./brain.js";
-import { CHANNELS, VEC_FLOATS, bfsPlane, encode, prepare, type Prepared } from "./encode.js";
+import { CHANNELS, VEC_FLOATS, encode, prepare, type Prepared } from "./encode.js";
+import { NavDistance } from "./navdist.js";
 import {
   COLS, PartnerHistory, ROWS, SCHEMA_VERSION, STATE_FLOATS, type Table, buildTable, levelStatic, pushPartner,
   readDyn, readState,
@@ -101,7 +102,7 @@ export class RlBrain implements BotBrain {
   private side: Side = 0;
   private prepared: Prepared | null = null;
   private table: Table | null = null;
-  private bfs: { fire: Float32Array; water: Float32Array } | null = null;
+  private nav: NavDistance | null = null;
   private hist = new PartnerHistory();
   private state = new Float32Array(STATE_FLOATS);
   private dyn = new Uint8Array(ROWS * COLS);
@@ -122,10 +123,11 @@ export class RlBrain implements BotBrain {
 
   reset(lv: Ported, side: Side): void {
     this.side = side;
-    // A just-built level, before its first frame: what buildLevel prepares from in the env.
+    // A just-built level, before its first frame: what buildLevel builds the table from in the env. The distances
+    // wait for the first frame (frame.ts buildLevel), so the first decide builds them.
     this.table = buildTable(lv);
-    this.prepared = prepare(levelStatic(lv));
-    this.bfs = { fire: bfsPlane(this.prepared, 0), water: bfsPlane(this.prepared, 1) };
+    this.prepared = null;
+    this.nav = null;
     this.hist.clear();
     this.frame = 1;
     this.generation++;
@@ -139,8 +141,12 @@ export class RlBrain implements BotBrain {
     // S(f-1) is the state after the frame that ran with lastJoint: the env pushes right after each frame.
     pushPartner(this.hist, lv, this.side, lastJoint);
     const base = this.generation * FRAME_SPAN;
+    if (!this.nav) {
+      this.nav = new NavDistance(lv);
+      this.prepared = prepare(levelStatic(lv), [this.nav.plane(lv, 0), this.nav.plane(lv, 1)]);
+    }
     if ((f - 2) % this.repeat === 0) {
-      readState(lv, NO_HOST, this.table, lastJoint, this.hist, this.bfs, this.state);
+      readState(lv, NO_HOST, this.table, lastJoint, this.hist, this.nav, this.state);
       readDyn(lv, this.dyn);
       const { grid, vec } = encode(this.prepared, this.dyn, this.state, this.side);
       this.policy.request(base + f - 1, grid, vec);

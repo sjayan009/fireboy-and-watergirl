@@ -15,7 +15,7 @@ import type { Ported } from "../ported.js";
  * Bump whenever a field, the dyn grid, a channel or a meaning changes; the
  * server's OP_HELLO sends it and the client refuses any other.
  */
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 
 export const ROWS = 29;
 export const COLS = 39;
@@ -356,20 +356,13 @@ function grounded(stack: Ported[]): number {
 }
 
 /** True if the two bodies have a touching contact. */
-function touching(a: Ported, b: Ported): boolean {
+export function touching(a: Ported, b: Ported): boolean {
   for (let e = a.m_contactList; e; e = e.next) if (e.other === b && e.contact.m_manifoldCount > 0) return true;
   return false;
 }
 
-/** BFS value at the character's cell, 1 off the grid. */
-function bfsAt(field: Float32Array, x: number, y: number): number {
-  const r = Math.round(y);
-  const c = Math.round(x);
-  return r >= 0 && r < ROWS && c >= 0 && c < COLS ? field[r * COLS + c] : 1;
-}
-
-/** The two BFS fields the state reads distances from (encode.ts prepare). */
-export interface Bfs { fire: Float32Array; water: Float32Array }
+/** A character's distance to its own door in [0, 1], 1 for no way there (navdist.ts NavDistance). */
+export interface DoorDistance { at(lv: Ported, table: Table, who: 0 | 1, x: number, y: number): number }
 
 /**
  * The STATE_FLOATS numbers for one level, in STATE_NAMES order, written into
@@ -379,7 +372,7 @@ export interface Bfs { fire: Float32Array; water: Float32Array }
  * right after that frame, never re-read from the level's *_pressed flags,
  * which the browser's key handlers change between frames.
  */
-export function readState(lv: Ported, host: Ported, table: Table, keys: number, hist: PartnerHistory, bfs: Bfs,
+export function readState(lv: Ported, host: Ported, table: Table, keys: number, hist: PartnerHistory, nav: DoorDistance,
   out = new Float32Array(STATE_FLOATS)): Float32Array {
   const cl = lv.myContactListener;
   const p1 = lv.pers1.GetPosition();
@@ -412,7 +405,7 @@ export function readState(lv: Ported, host: Ported, table: Table, keys: number, 
     // on a win; Recuent fires when it finishes, 34 frames on.
     lv.getChildByName("ender") ? 1 : 0,
     ...[1, 2, 4, 8, 16, 32].map((bit) => (keys & bit ? 1 : 0)),
-    bfsAt(bfs.fire, p1.x, p1.y), bfsAt(bfs.water, p2.x, p2.y),
+    nav.at(lv, table, 0, p1.x, p1.y), nav.at(lv, table, 1, p2.x, p2.y),
     pressing(lv.pers1), pressing(lv.pers2),
   );
   const levers: Ported[] = lv.myLevers;

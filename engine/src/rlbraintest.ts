@@ -93,8 +93,8 @@ class Env {
     this.clock = getClock();
   }
   encoded(): { grid: Float32Array; vec: Float32Array } {
-    const { lv, host, table, bfs, prepared } = this.c;
-    readState(lv, host, table, this.keys, this.hist, bfs, this.state);
+    const { lv, host, table, nav, prepared } = this.c;
+    readState(lv, host, table, this.keys, this.hist, nav, this.state);
     readDyn(lv, this.dyn);
     return encode(prepared, this.dyn, this.state, this.side);
   }

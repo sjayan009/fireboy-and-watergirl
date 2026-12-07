@@ -1,0 +1,11 @@
+guide: fire go fire door, water go water door
+seeded 4 starts along the known route (461 frames)
+fallback win: 0/1 diamonds, 461 frames
+expanded 200, states 1224, plan step 2/2, f 629, best h 356, 122s
+expanded 400, states 1448, plan step 2/2, f 673, best h 356, 199s
+expanded 600, states 1644, plan step 2/2, f 706, best h 356, 265s
+expanded 800, states 1802, plan step 2/2, f 734, best h 356, 338s
+expanded 1000, states 1982, plan step 2/2, f 764, best h 356, 405s
+expanded 1200, states 2179, plan step 2/2, f 790, best h 356, 471s
+expanded 1400, states 5575, plan step 2/2, f 680, best h 356, 645s
+{"level":"puzzle-1","won":true,"moves":5,"expanded":1500,"states":6084,"seconds":730.3200687,"gems":0,"gemTotal":1,"complete":false,"refuted":[],"verified":true,"routeFrames":461}

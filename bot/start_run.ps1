@@ -16,7 +16,9 @@ param(
     [switch]$Ship,
     # Every start resumes; -Resume is accepted for bot\resume_at_logon.ps1. -AutoResume marks the run for it.
     [switch]$Resume,
-    [switch]$AutoResume
+    [switch]$AutoResume,
+    # Passed to run_all.ps1: another checkout's venv python, for a worktree without bot\.venv-train.
+    [string]$Python = ""
 )
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
@@ -52,6 +54,7 @@ $node = Get-Command node -ErrorAction SilentlyContinue
 if ($node) { $nodeDir = Split-Path -Parent $node.Source }
 $script = Join-Path $Root "bot\run_all.ps1"
 $cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`" -Run $Run -NodeDir `"$nodeDir`""
+if ($Python) { $cmd += " -Py `"$Python`"" }
 $startup = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }
 $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
     CommandLine = $cmd; CurrentDirectory = $Root; ProcessStartupInformation = $startup }

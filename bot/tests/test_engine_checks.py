@@ -6,6 +6,7 @@ import json
 import random
 import subprocess
 import time
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -15,14 +16,25 @@ from envtools import DIST, LEVELS, EnvClient, node
 pytestmark = [pytest.mark.usefixtures("server"), pytest.mark.slow]
 
 
-@pytest.mark.parametrize("script", ["envfacts.js", "envlive.js"])
+@pytest.mark.parametrize("script", ["envfacts.js", "envlive.js", "navcheck.js"])
 def test_ts_check(script):
     """envfacts: every field against the engine on every level. envlive: the
     env against the whole Game for 800 random frames per level, before and
-    after a restore, endings and grading."""
+    after a restore, endings and grading. navcheck: the door distances on
+    every level (navdist.ts)."""
     out = subprocess.run(["node", str(DIST / "bot" / script)], capture_output=True, text=True, timeout=900)
     assert out.returncode == 0, (out.stdout + out.stderr)[-3000:]
     print(out.stdout.strip().splitlines()[-1])
+
+
+def test_door_distances_against_winning_routes():
+    """navroutes: on every recorded win in data/routes (search wins, one per level), no frame the route proves
+    has a way to the door reads "no way", and each door reads 0."""
+    routes = sorted((Path(__file__).parent / "data" / "routes").glob("*.json"))
+    assert routes
+    out = subprocess.run(["node", str(DIST / "bot" / "navroutes.js"), *map(str, routes)], capture_output=True, text=True,
+                         timeout=900)
+    assert out.returncode == 0, (out.stdout + out.stderr)[-3000:]
 
 
 def raw_step_rate() -> float:

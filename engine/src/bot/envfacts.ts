@@ -58,10 +58,10 @@ import { Snapshot } from "../net/snapshot.js";
 import { b2AABB, b2Vec2 } from "../box2d/box2d.js";
 import type { Ported } from "../ported.js";
 import { frame } from "./frame.js";
-import { bfsPlane, prepare } from "./encode.js";
+import { NavDistance } from "./navdist.js";
 import {
   COLS, DYN_MOVING, ENTITY_FIELDS, ENTITY_SLOTS, FAN_FIELDS, FAN_SLOTS, FIRE_HAZARDS, POOLS, PartnerHistory,
-  STATE_NAMES, WATER_HAZARDS, WIND_PUSH, buildTable, levelStatic, obstacleBodies, obstacleMask, readDyn, readState,
+  STATE_NAMES, WATER_HAZARDS, WIND_PUSH, buildTable, obstacleBodies, obstacleMask, readDyn, readState,
 } from "./state.js";
 
 const LEVELS: [string, number][] = [
@@ -88,14 +88,16 @@ const HALF_HEIGHT = 0.8;
 const step = (lv: Ported, bits = 0): void => frame(lv, bits);
 
 /** What readState needs besides the level, by level object. */
-const tables = new WeakMap<Ported, { table: ReturnType<typeof buildTable>; bfs: { fire: Float32Array; water: Float32Array } }>();
+const tables = new WeakMap<Ported, { table: ReturnType<typeof buildTable>; nav: NavDistance }>();
 
 function fresh(mode: string, num: number): { lv: Ported; host: Ported } {
   const lv: Ported = new (level as Ported)(mode, num);
   const host = hostLevel(lv);
-  const p = prepare(levelStatic(lv));
-  tables.set(lv, { table: buildTable(lv), bfs: { fire: bfsPlane(p, 0), water: bfsPlane(p, 1) } });
-  for (let i = 0; i < 5; i++) step(lv);
+  const table = buildTable(lv);
+  // As frame.ts buildLevel: the distances come from the level after its first frame.
+  step(lv);
+  tables.set(lv, { table, nav: new NavDistance(lv, `${mode}-${num}`) });
+  for (let i = 0; i < 4; i++) step(lv);
   return { lv, host };
 }
 
@@ -114,8 +116,8 @@ function bodyAt(lv: Ported, name: string): Ported {
 
 /** The STATE floats the env would send for this level after a frame run with `keys`, by field name. */
 function state(lv: Ported, host: Ported, keys = 0): Record<string, number> {
-  const { table, bfs } = tables.get(lv)!;
-  const f = readState(lv, host, table, keys, new PartnerHistory(), bfs);
+  const { table, nav } = tables.get(lv)!;
+  const f = readState(lv, host, table, keys, new PartnerHistory(), nav);
   return Object.fromEntries(STATE_NAMES.map((n, i) => [n, f[i]]));
 }
 

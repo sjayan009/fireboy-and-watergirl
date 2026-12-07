@@ -1,0 +1,5 @@
+guide: fire go button 0, water go button 1 (needs 1 held), fire go fire door (needs 10 held), water go water door
+expanded 200, states 2201, plan step 1/4, f 1043, best h 903, 204s
+expanded 400, states 2794, plan step 1/4, f 1048, best h 903, 353s
+stall at plan step 2 (fire go fire door): focused check got past it; no refutation
+{"level":"adventure-2","won":true,"moves":45,"expanded":567,"states":7324,"seconds":535.1002667,"gems":15,"gemTotal":16,"complete":true,"refuted":[],"verified":true,"routeFrames":1415}

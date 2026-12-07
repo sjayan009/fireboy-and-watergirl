@@ -58,6 +58,25 @@ def parse_args(argv=None):
     p.add_argument("--bc-retreat", action="store_true", help="move the start one step toward the door when the "
                    "frontier's win rate stays under half --bc-threshold for 3 windows")
     p.add_argument("--bc-time-mult", type=float, default=3.0, help="a demo start may run this x the demo's rest")
+    p.add_argument("--waypoint-scale", type=float, default=0.0, help="team reward for waypoint progress (0-1 an "
+                   "episode, bot/waypoints.py), from the waypoints.json files under --demos")
+    p.add_argument("--segment-frames", type=int, default=0, help="segment curriculum (sampling.SegmentCurriculum) "
+                   "instead of the backward one: starts all along each route, success = the next this-many route "
+                   "frames' waypoints reached; needs --waypoint-scale. 0 = off")
+    p.add_argument("--segment-bins", type=int, default=20, help="parts of each route the segment curriculum tracks")
+    p.add_argument("--bc-aux", default=None, help="route imitation beside PPO (RouteAux): a bot/bc.py routes file; "
+                   "cross-entropy toward the routes' keys after every update, fading to 0")
+    p.add_argument("--bc-aux-coef", type=float, default=1.0, help="its weight at the start: the imitation steps' "
+                   "learning rate is this x PPO's")
+    p.add_argument("--bc-aux-frac", type=float, default=0.5, help="share of training over which the weight fades to 0")
+    p.add_argument("--bc-aux-steps", type=int, default=4, help="imitation minibatches after each PPO update")
+    p.add_argument("--bc-aux-batch", type=int, default=512)
+    p.add_argument("--compact", action="store_true", help="envs send the dyn bits and level, the trainer builds the "
+                   "grids on its device (Compact): ~200x less data a step, no grid building in Python")
+    p.add_argument("--env-procs", type=int, default=0, help="spread the envs over this many worker processes "
+                   "(procvec.ProcVecEnv, each with its own servers of --envs-per-server); 0 = one process")
+    p.add_argument("--sticky", type=float, default=0.0, help="chance each character repeats its last action")
+    p.add_argument("--start-jitter", type=int, default=0, help="route starts up to this many frames earlier")
     p.add_argument("--plot-backward", default=None, help="only plot this train.py run dir's Go-Explore and "
                    "backward-curriculum curves to --plot")
     p.add_argument("--plot-run", default=None, help="only plot this run dir (or label=dir,label=dir) to --plot")
@@ -71,6 +90,51 @@ def agent_space(space):
     return gym.spaces.Dict({k: gym.spaces.Box(s.low[0], s.high[0], s.shape[1:], s.dtype) for k, s in space.items()})
 
 
+class Compact(torch.nn.Module):
+    """A (grid, vec) net fed compact observations (SelfPlayEnv compact=True: the dyn bits, the level index, the
+    vec): it builds each grid on the device from that level's planes (bot/bc.py grid_batch, EnvClient.observe's
+    layout and values). Holds no parameters of its own; save and export the wrapped net."""
+
+    def __init__(self, net, planes: torch.Tensor):
+        super().__init__()
+        import bc
+        self.net, self.grid_batch, self.static = net, bc.grid_batch, planes.shape[1] - 2
+        self.register_buffer("planes", planes, persistent=False)
+
+    def grid(self, dyn, level):
+        return self.grid_batch(torch, self.planes, level, dyn, self.static)
+
+    def forward(self, dyn, level, vec):
+        return self.net(self.grid(dyn, level), vec)
+
+
+def level_planes(level_set: str) -> np.ndarray:
+    """(len(LEVELS), planes, ROWS, COLS) float32: each level's static planes (EnvClient.info), zeros for levels
+    outside `level_set`; row LEVELS.index(level) as the compact observations index it."""
+    from fbwg_env import EnvClient
+    c = EnvClient(1, cache=1)
+    try:
+        out = None
+        for mode, num in levels(level_set):
+            c.reset(0, mode, num)
+            p = c.info(0).planes
+            if out is None:
+                out = np.zeros((len(LEVELS),) + p.shape, np.float32)
+            out[LEVELS.index((mode, num))] = p
+        return out
+    finally:
+        c.close()
+
+
+def compact_tensors(obs, device):
+    """Compact vector obs {dyn (N, R, C), level (N,), vec (N, 2, V)} -> (dyn, level, vec) per agent, agent-major as
+    flat(): agent 2i is env i's Fireboy, 2i+1 its Watergirl (both see the same grid)."""
+    dyn = torch.as_tensor(obs["dyn"], device=device).repeat_interleave(2, 0)
+    level = torch.as_tensor(obs["level"], dtype=torch.long, device=device).repeat_interleave(2, 0)
+    vec = torch.as_tensor(obs["vec"], dtype=torch.float32, device=device)
+    return dyn, level, vec.reshape((-1,) + vec.shape[2:])
+
+
 def flat(obs):
     """{grid: (N, 2, ...), vec: (N, 2, V)} -> agent-major batch of 2N: agent 2i is env i's Fireboy, 2i+1 Watergirl."""
     return {k: v.reshape((-1,) + v.shape[2:]) for k, v in obs.items()}
@@ -79,7 +143,20 @@ def flat(obs):
 def env_kwargs(args, backward=None):
     return dict(level_set=args.levels, action_repeat=args.action_repeat, time_limit=args.time_limit, shaping=True,
                 gamma=args.gamma, p_unconstrained=args.p_unconstrained, shaping_scale=args.shaping_scale,
-                shaping_progress=args.progress_shaping, backward=backward, door_shaping=args.door_shaping)
+                shaping_progress=args.progress_shaping, backward=backward, door_shaping=args.door_shaping,
+                waypoints=waypoints_of(args), waypoint_scale=args.waypoint_scale, sticky=args.sticky,
+                start_jitter=args.start_jitter, compact=getattr(args, "compact", False))
+
+
+def waypoints_of(args):
+    """The waypoints.json files under --demos, when --waypoint-scale asks for them."""
+    if not (args.demos and args.waypoint_scale > 0):
+        return None
+    from sampling import load_waypoints
+    w = load_waypoints(args.demos, args.levels)
+    if not w:
+        raise SystemExit(f"--waypoint-scale needs waypoints.json under {args.demos} (python bot/waypoints.py)")
+    return w
 
 
 def backward_curriculum(args):
@@ -91,15 +168,67 @@ def backward_curriculum(args):
     # the nearest one instead of replaying the whole prefix, ~16x faster, the same records.
     os.environ["FBWG_ROUTE_CHECKPOINTS"] = "1"
     demos = load_demos(args.demos, args.levels)
+    if args.segment_frames > 0:
+        from sampling import SegmentCurriculum
+        if args.waypoint_scale <= 0:
+            raise SystemExit("--segment-frames needs --waypoint-scale (its success is waypoints reached)")
+        print(f"segment curriculum: demos for {sorted(demos)} from {args.demos}", flush=True)
+        return SegmentCurriculum(demos, args.segment_frames, args.segment_bins, args.bc_p_spawn, args.bc_time_mult,
+                                 args.bc_window, repeat=args.action_repeat)
     print(f"backward curriculum: demos for {sorted(demos)} from {args.demos}", flush=True)
     return BackwardCurriculum(demos, args.bc_start_frac, args.bc_step_frac, args.bc_threshold, args.bc_window,
                               args.bc_p_spawn, args.bc_time_mult, review=args.bc_review, retreat=args.bc_retreat,
                               repeat=args.action_repeat)
 
 
+class RouteAux:
+    """Route imitation beside PPO (--bc-aux): key-by-key cloning alone wins nothing (93% accuracy, 0 wins: a
+    route's timing is exact and a clone's small slips compound), but as an extra loss it hands PPO the hard moves
+    (the climbs and pool jumps every pilot stalled at) while RL fixes the timing; the weight fades to 0 so the
+    finished policy is PPO's. Data: bot/bc.py routes (both characters' observation and keys before every route
+    frame), on `device` whole. Its own Adam over the actor (sharing PPO's would mix the two losses' moments), its
+    learning rate the weight x PPO's: Adam cancels any constant scale on a loss, so the weight scales the step."""
+
+    def __init__(self, path: str, space, actor, device, batch: int, seed: int = 0):
+        import bc
+        d = np.load(path)
+        want = bc.obs_space(d)
+        if want["grid"].shape != space["grid"].shape or want["vec"].shape != space["vec"].shape:
+            raise SystemExit(f"--bc-aux {path}: observations {want['grid'].shape}/{want['vec'].shape}, the policy's "
+                             f"{space['grid'].shape}/{space['vec'].shape} (re-record with bc.py routes)")
+        self.bc, self.batch, self.static = bc, batch, d["planes"].shape[1] - 2
+        self.planes = torch.as_tensor(d["planes"], device=device)
+        self.vec, self.dyn = torch.as_tensor(d["vec"], device=device), torch.as_tensor(d["dyn"], device=device)
+        self.lvl = torch.as_tensor(d["level"].astype(np.int64), device=device)
+        self.y = torch.as_tensor(d["label"].astype(np.int64), device=device)
+        self.gen = torch.Generator(device=device).manual_seed(seed)
+        self.actor = actor
+        self.opt = torch.optim.Adam(actor.parameters(), lr=0.0, eps=1e-5)
+
+    def step(self, lr: float, max_grad_norm: float) -> tuple[float, float]:
+        """One imitation minibatch at learning rate `lr`; (cross-entropy, accuracy) before the step."""
+        idx = torch.randint(len(self.y), (self.batch,), device=self.y.device, generator=self.gen)
+        logits = self.actor(self.bc.grid_batch(torch, self.planes, self.lvl[idx], self.dyn[idx], self.static),
+                            self.vec[idx])
+        loss = torch.nn.functional.cross_entropy(logits, self.y[idx])
+        for g in self.opt.param_groups:
+            g["lr"] = lr
+        self.opt.zero_grad()
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(self.actor.parameters(), max_grad_norm)
+        self.opt.step()
+        return loss.item(), float((logits.detach().argmax(1) == self.y[idx]).float().mean())
+
+
+def aux_coef(args, update: int, num_updates: int) -> float:
+    """--bc-aux-coef fading linearly to 0 at --bc-aux-frac of the updates."""
+    end = max(1, args.bc_aux_frac * num_updates)
+    return args.bc_aux_coef * max(0.0, 1.0 - (update - 1) / end)
+
+
 def greedy_eval(actor, args, device, episodes):
     """Both characters greedy, neither constrained (delay 0), `episodes` per level and server side."""
-    env = SelfPlayEnv(**{**env_kwargs(args), "p_unconstrained": 1.0})
+    env = SelfPlayEnv(**{**env_kwargs(args), "p_unconstrained": 1.0, "compact": False})
     out = {}
     try:
         for mode, num in levels(args.levels):
@@ -136,16 +265,36 @@ def train(args):
 
     backward = backward_curriculum(args)
     make = functools.partial(make_selfplay_env, env_kwargs(args, backward))
-    envs = ppo.make_vec_env(args, make)
+    if args.env_procs:
+        from procvec import ProcVecEnv
+        envs = ProcVecEnv([make] * args.num_envs, procs=args.env_procs, envs_per_server=args.envs_per_server or 4)
+    else:
+        envs = ppo.make_vec_env(args, make)
     from goexplore import no_throttle
     no_throttle()
     for s in getattr(envs, "servers", ()):  # FireboyVecEnv's Node servers
         no_throttle(s.client.proc._handle)
-    space = agent_space(envs.single_observation_space)
+    if args.compact:
+        planes = torch.as_tensor(level_planes(args.levels), device=device)
+        v = envs.single_observation_space["vec"]
+        space = gym.spaces.Dict({"grid": gym.spaces.Box(0.0, 1.0, (planes.shape[1] + 8,) + planes.shape[2:], np.float32),
+                                 "vec": gym.spaces.Box(-np.inf, np.inf, v.shape[1:], np.float32)})
+    else:
+        space = agent_space(envs.single_observation_space)
     actor, critic, params, opt = ppo.build_nets(space, len(ACTIONS), args, device)
+    aux = RouteAux(args.bc_aux, space, actor, device, args.bc_aux_batch, seed) if args.bc_aux else None
+    # pi, vf: what the rollout and the update call. With --compact they build the grids on the device; the nets
+    # themselves (saved, exported) are unchanged.
+    pi, vf = (Compact(actor, planes), Compact(critic, planes)) if args.compact else (actor, critic)
 
     def tens(obs):
+        if args.compact:
+            return compact_tensors(obs, device)
         return tuple(t.to(device) for t in obs_tensors(flat(obs)))
+
+    def tens_one(o):
+        """One env's obs (an autoreset's final_obs) -> its two agents' tensors."""
+        return tens({k: np.asarray(x)[None] for k, x in o.items()})
 
     T, N = args.num_steps, args.num_envs
     M = 2 * N  # agent slots
@@ -182,7 +331,7 @@ def train(args):
     next_obs, _ = envs.reset(seed=reset_seed)
     next_obs_t = tens(next_obs)
     next_done = torch.zeros(M, device=device)
-    obs_buf = [torch.zeros((T,) + t.shape, device=device) for t in next_obs_t]
+    obs_buf = [torch.zeros((T,) + t.shape, dtype=t.dtype, device=device) for t in next_obs_t]
     act_buf = torch.zeros((T, M), dtype=torch.long, device=device)
     logp_buf, rew_buf, done_buf, val_buf, mask_buf = (torch.zeros((T, M), device=device) for _ in range(5))
 
@@ -198,10 +347,10 @@ def train(args):
                 b[t] = x
             done_buf[t] = next_done
             with torch.no_grad():
-                dist = Categorical(logits=actor(*next_obs_t))
+                dist = Categorical(logits=pi(*next_obs_t))
                 action = dist.sample()
                 logp_buf[t] = dist.log_prob(action)
-                val_buf[t] = critic(*next_obs_t).flatten()
+                val_buf[t] = vf(*next_obs_t).flatten()
             act_buf[t] = action
             a_np = action.reshape(N, 2).cpu().numpy()
             te = time.time()
@@ -223,7 +372,7 @@ def train(args):
             boot = reward.copy()
             for i in np.flatnonzero(trunc & ~term):  # bootstrap both slots through a time-limit cut
                 with torch.no_grad():
-                    v = critic(*[t_.to(device) for t_ in obs_tensors(info["final_obs"][i])]).flatten()
+                    v = vf(*tens_one(info["final_obs"][i])).flatten()
                 boot[2 * i:2 * i + 2] += args.gamma * v.cpu().numpy()
             for i in np.flatnonzero(ended):
                 ep = {"global_step": global_step, "level": names[int(fin["level"][i])], "won": fin["won"][i],
@@ -247,12 +396,18 @@ def train(args):
         t1 = time.time()
         rollout_s += t1 - t0
         with torch.no_grad():
-            adv, ret = ppo.gae(rew_buf, val_buf, done_buf, critic(*next_obs_t).flatten(), next_done, args.gamma,
+            adv, ret = ppo.gae(rew_buf, val_buf, done_buf, vf(*next_obs_t).flatten(), next_done, args.gamma,
                                args.gae_lambda)
-        stats = ppo.ppo_update(actor, critic, opt, params, [b.reshape((batch,) + b.shape[2:]) for b in obs_buf],
+        stats = ppo.ppo_update(pi, vf, opt, params, [b.reshape((batch,) + b.shape[2:]) for b in obs_buf],
                                act_buf.reshape(-1), logp_buf.reshape(-1), adv.reshape(-1), ret.reshape(-1),
                                val_buf.reshape(-1), args, critic_only=update <= args.critic_warmup,
                                b_mask=mask_buf.reshape(-1))
+        if aux is not None:  # the columns on every row: CsvLog fixes them at the first
+            coef = aux_coef(args, update, num_updates) if update > args.critic_warmup else 0.0
+            got = [aux.step(coef * lr, args.max_grad_norm) for _ in range(args.bc_aux_steps)] \
+                if coef > 0 else [(np.nan, np.nan)]
+            stats = {**stats, "bc_aux_coef": coef, "bc_aux_loss": float(np.mean([g[0] for g in got])),
+                     "bc_aux_acc": float(np.mean([g[1] for g in got]))}
         if device.type == "cuda":
             torch.cuda.synchronize()
         update_s += time.time() - t1

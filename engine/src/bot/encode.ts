@@ -6,7 +6,8 @@
  *
  *   grid  float32, CHANNELS x ROWS x COLS: the STATIC_CHANNELS from the level
  *         (prepare), then one channel per dyn bit (bit k is channel
- *         STATIC_CHANNELS + k), then the fire and water BFS fields.
+ *         STATIC_CHANNELS + k), then the fire and water distance planes
+ *         (navdist.ts NavDistance.plane).
  *   vec   float32, STATE_FLOATS + 3: every STATE float as (v + OFFSET) /
  *         SCALE, angles wrapped to [-1, 1), timecount clipped at 1; then
  *         sin and cos of the fan phase (timecount + 1) / 10, then `side`.
@@ -15,8 +16,8 @@
  * the same order Python does it, so the two match bit for bit.
  */
 import {
-  COLS, ENTITY_SLOTS, FAN_SLOTS, FIRE_HAZARDS, KIND_COUNT, PUSHER_SLOTS, ROWS, SLOPES, SOLID, STATE_FLOATS, STATE_NAMES,
-  WATER_HAZARDS, POOLS, type LevelStatic,
+  COLS, ENTITY_SLOTS, FAN_SLOTS, KIND_COUNT, PUSHER_SLOTS, ROWS, SLOPES, SOLID, STATE_FLOATS, STATE_NAMES, POOLS,
+  type LevelStatic,
 } from "./state.js";
 
 export const STATIC_NAMES: readonly string[] = [
@@ -54,14 +55,15 @@ export const OFFSET: readonly number[] = STATE_NAMES.map((n) => (ends(n, "_link"
 export const ANGLES: readonly number[] = STATE_NAMES.flatMap((n, i) => (ends(n, "_angle") ? [i] : []));
 export const TIME_INDEX = STATE_NAMES.indexOf("timecount");
 
-/** The per-level part of every observation: static channels then the two BFS fields. */
+/** The per-level part of every observation: static channels then the two distance planes. */
 export interface Prepared {
   /** float32, (STATIC_CHANNELS + 2) x ROWS x COLS. */
   planes: Float32Array;
 }
 
 /**
- * Distance from every cell to `door`, 4-connected, normalised: reachable
+ * The old distance (schema 10 and before; now only bot/goexplore.py's lever proximity mirrors it): from every cell
+ * to `door`, 4-connected, normalised: reachable
  * cells d / (largest d + 1), so they stay under 1, and unreachable or
  * impassable cells exactly 1. Passable: not SOLID, not a hazard, not a wall.
  * Ignores movers and jump height: a shaping potential, not a planner.
@@ -92,8 +94,8 @@ export function bfsField(grid: ArrayLike<number>, rows: number, cols: number, do
   return out;
 }
 
-/** The static channels and the BFS fields for one level, built once per level. */
-export function prepare(s: LevelStatic): Prepared {
+/** The static channels and the two distance planes (fire, water) for one level, built once per level. */
+export function prepare(s: LevelStatic, dist: readonly [Float32Array, Float32Array]): Prepared {
   const planes = new Float32Array((STATIC_CHANNELS + 2) * PLANE);
   const sets: ((v: number, i: number) => boolean)[] = [
     (v, i) => v === SOLID || s.obstacles[i] === 1,
@@ -103,12 +105,12 @@ export function prepare(s: LevelStatic): Prepared {
   sets.forEach((f, ch) => { for (let i = 0; i < PLANE; i++) if (f(s.grid[i], i)) planes[ch * PLANE + i] = 1; });
   planes[8 * PLANE + s.fireDoor[0] * COLS + s.fireDoor[1]] = 1;
   planes[9 * PLANE + s.waterDoor[0] * COLS + s.waterDoor[1]] = 1;
-  planes.set(bfsField(s.grid, ROWS, COLS, s.fireDoor, FIRE_HAZARDS, s.obstacles), STATIC_CHANNELS * PLANE);
-  planes.set(bfsField(s.grid, ROWS, COLS, s.waterDoor, WATER_HAZARDS, s.obstacles), (STATIC_CHANNELS + 1) * PLANE);
+  planes.set(dist[0], STATIC_CHANNELS * PLANE);
+  planes.set(dist[1], (STATIC_CHANNELS + 1) * PLANE);
   return { planes };
 }
 
-/** The fire (0) or water (1) BFS field of a prepared level. */
+/** The fire (0) or water (1) distance plane of a prepared level. */
 export const bfsPlane = (p: Prepared, who: 0 | 1): Float32Array =>
   p.planes.subarray((STATIC_CHANNELS + who) * PLANE, (STATIC_CHANNELS + who + 1) * PLANE);
 
