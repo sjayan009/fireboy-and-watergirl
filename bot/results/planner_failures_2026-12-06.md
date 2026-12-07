@@ -77,3 +77,28 @@ Decisions (owner, 2026-12-06):
 - Soft holds: leaving a needed button is penalised, not forbidden.
 
 Waiting for "execute".
+
+## Results after the fixes (batch 2, 2026-12-06 evening)
+
+Setup: 1500 expansions per level, 8 at once.
+Summary: ai-rl-bot-nav bot/results/macrosearch/summary_batch2.md; the baseline is summary_batch1.md + summary_rerun.md.
+
+**16 of 32 won and replay-verified**, against 10 before the fixes.
+- That counts adventure 5, won in the relaxed-plans run (bot/results/macrosearch_relax58).
+- Three levels nothing had ever won: adventures 5, 13 and 15.
+- First planner wins: adventure 2, and puzzles 5 and 7.
+- All diamonds: adventure 1 (8/8), speed 1 (22/22), speed 2 (16/16), speed 6 (12/12).
+- Regression: adventure 4 (won before at 769 frames).
+  - Its old route turns lever 0 on, then back off. The new plan assumed it stays on, re-planned correctly, then ran out of budget.
+  - Novelty 600 does not bring it back (bot/results/macrosearch_novel600). Another change is the cause; not yet found.
+
+Still unsolved, and why:
+
+| Level(s) | Why |
+|---|---|
+| adventure-3 | Weight-driven pulley |
+| adventure-14 | The only known route needs a frame-precise corner pop onto a 4-row pillar (a slide off a slope, apex 0.38 tiles below the top). Not found by 132 + 130 compiled patterns. The partner should not rely on it |
+| adventures 9, 11, 12, puzzles 2, 6 | Refutations after focused checks; need a closer look or more budget |
+| adventures 8, 10, 16, 17, puzzles 3, 4, 8, 9 | Object and timing mechanics the abstraction lacks (rebuild part B) |
+
+Measured: 8 searches at once run each 1.7x slower than one alone. The "6x" in the first analysis was wrong.

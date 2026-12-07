@@ -7,6 +7,17 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
+## UPDATE ~20:45 Dec 6: batch 2 done; newest
+- **16 of 32 won** (baseline 10). New: adventures 2, 5, 13 and 15, puzzles 5 and 7. Adventure 4 regressed (novelty 600 does not fix it).
+- Details: bot/results/planner_failures_2026-12-06.md, section "Results after the fixes".
+- Commits (ai-rl-bot-nav):
+  - d4df9e3: engine-tested map edges (navcompile `edges`, navdist setExtraEdges, useEngineEdges); lever reach 2.5; slope slide-then-jump macros.
+  - b0c8b99: results.
+- Only adventure 14 has compiled edges so far (bot/results/navcompile/adventure-14.edges.json).
+- Next, the owner's call (asked):
+  - rebuild part B: moves compiled for all levels and arrangements, object reactions and weight poses measured in the game, a slack score per move;
+  - or bisect the adventure 4 regression first.
+
 ## UPDATE ~19:30 Dec 6 — planner failure deep dive executed; newest; read this first
 - Analysis: bot/results/planner_failures_2026-12-06.md (9 root causes; owner decisions at the end).
 - Fixes committed in ai-rl-bot-nav:
