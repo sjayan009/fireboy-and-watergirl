@@ -7,7 +7,40 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
-## UPDATE ~01:30 Dec 7: plan v2 approved, M0 under way; NEWEST, read this first
+## UPDATE ~07:15 Dec 7: M1 done by measurement (75708b8); NEWEST, read this first
+- bot/results/m1_findings_2026-12-07.md has everything. Short: states of one cell part ways on 17% of moves (27%
+  counting the quarter-tile landing bin), driven by sub-tile start x (0.01-0.03 tile apart: 36% land at a different
+  place). Open-loop moves are not a function of an abstract node, so the compiled-graph premise (reuse edges per node,
+  reopen, cache) fails; node splitting would not converge. Reopened routes failed replay 11/12.
+- Committed planner: one move set (navcompile jumps + slope slide-then-jumps), refutation/re-plan deleted but the
+  focused search kept (adventure 2 needs it), settle cap counted (waiting for bodies to stop lost adventure 7),
+  simFrames counter, opt-in split checks. Head-to-head on 6 baseline wins: 6/6, 1158 vs 1120 expansions, +5% frames.
+- OWNER DECISION NEEDED: closed-loop edges (M1c controller or scripted steering) to make the graph work, or keep
+  concrete-state search and spend M2-M4 on heuristic/moves. M1c's held-out result is the evidence.
+- Builds: engine/dist = the running baseline's (d05e490); engine/dist-m1c = M1c's (do not rebuild while m1c runs: it
+  starts a node per level); engine/dist-m1 = M1 tests. All git-excluded. macrosearch_old.ts in src is a scratch copy
+  (d05e490 + frame counter), git-excluded; delete when done.
+
+## UPDATE ~04:40 Dec 7 (owner asleep, told me to keep working)
+- Baseline batch 1 was INVALID: 8 planner processes (~2.3 GB each) left 1.1 GB free; Windows paged 2-5k pages/s,
+  CPU sat at 15-20%, 9 levels hit the 3600 s cap at 450-1450 expansions. Killed 03:30. Memory, not CPU, limits how
+  many planners run at once on this PC (31.5 GB; ~18 GB free with nothing running): at most 5.
+- plan_all --resume (b8287df): keeps any result with `capped: false` (saved in each result now), reruns the rest.
+  The search is deterministic given its expansion budget (time only stops loops), so kept results are valid.
+- RUNNING DETACHED: baseline resumed 03:31, cmd pid 37348, `--procs 5 --seconds 10800 --gems-seconds 10800 --resume`,
+  same out dir/log. Kept: adventures 1, 2, 5, 6, 7 (won), 10, 14, 17 (lost at full 1500), puzzles 1, 7 (won).
+- M1c spike (301af42): engine/src/bot/movectl.ts + bot/m1c.py. Built into engine/dist-m1c (git-excluded) because
+  rebuilding engine/dist would change the code under the running baseline: DO NOT run `npm --prefix engine test`
+  or `npm run build` until the baseline is done. Design differs from plan v2's env text: everything engine-side
+  runs in Node (canonical moves, perturbed starts, one-move re-plan expert, a plain-TS MLP forward pass), so no new
+  envserver op and no ORT; Python only trains. Observation: target relative to mover, speed, grounding, frames gone,
+  11x9 patch of the mover's own nav cell kinds. Gate unchanged.
+  Costs: compiling a level's canonical moves ~350 s (cached in bot/runs/m1c/moves); expert ~0.45 s per call.
+  Smoke (adventure 1 only, 3-epoch toy fit, same level): 11/20 starts reached, 0.29 ms per decision.
+- RUNNING DETACHED: `m1c.py all --procs 3 --per 3 --moves 200 --rounds 3 --dagger-moves 100`, launcher pid 58888,
+  log bot/runs/m1c/m1c.log, report bot/runs/m1c/report.json (per round: fit stats + held-out eval).
+
+## UPDATE ~01:30 Dec 7: plan v2 approved, M0 under way
 - Plan: bot/results/plan_v2_2026-12-07.md = the core rebuild plan + the ChatGPT audit's checked claims. Owner calls:
   controller spike (M1c) in parallel with M1; one branch now; adventure 4 by bisect, not the full ablation;
   personal project, not GT research.
