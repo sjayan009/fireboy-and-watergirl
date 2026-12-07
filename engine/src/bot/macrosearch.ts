@@ -248,14 +248,19 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
   // off) scores every state the same, and the search goes blind (adventure 1: 2475 expansions, no win).
   const STEP_W = 300;
   const p1 = lv.pers1.GetPosition(), p2 = lv.pers2.GetPosition();
-  const plan: JointStep[] = jointPlan(lv, nav, [[p1.x, p1.y], [p2.x, p2.y]], 20000, forbid) ?? [];
+  const starts: [[number, number], [number, number]] = [[p1.x, p1.y], [p2.x, p2.y]];
+  // Strict first; with no strict plan, the relaxed ones (navplan.ts jointPlan relax: objects or a phantom hold
+  // holding buttons), so the search is still pointed somewhere instead of searching blind.
+  let relaxed = 0;
+  let plan: JointStep[] = jointPlan(lv, nav, starts, 20000, forbid) ?? [];
+  for (const r of [1, 2]) if (!plan.length && !process.env.FBWG_MS_NORELAX) { plan = jointPlan(lv, nav, starts, 20000, forbid, r) ?? []; relaxed = r; }
   const byName = new Map<string, Place>(places(lv, nav).ps.map((q) => [q.name, q]));
   // The lever value each flip leaves (the plan's own count of flips per lever).
   // From the levers as they start (some levels start with levers on: a flip may turn one off).
   const lever0 = leverBits(lv);
   const flipTo: number[] = [];
   { const l: Record<number, number> = {}; plan.forEach((st, i) => { const q = byName.get(st.place)!; if (st.act === "flip") { l[q.lever!] = 1 - (l[q.lever!] ?? (lever0 >> q.lever!) & 1); flipTo[i] = l[q.lever!]; } }); }
-  log(`guide: ${plan.length ? plan.map((x) => `${WHO[x.who]} ${x.act} ${x.place}${x.needs ? ` (needs ${x.needs.toString(2)} held)` : ""}`).join(", ") : "none (no joint plan)"}`);
+  log(`guide${plan.length && relaxed ? ` (relaxed ${relaxed})` : ""}: ${plan.length ? plan.map((x) => `${WHO[x.who]} ${x.act}${x.free ? " (free)" : ""} ${x.place}${x.needs ? ` (needs ${x.needs.toString(2)} held)` : ""}`).join(", ") : "none (no joint plan)"}`);
   const done = (i: number, s: Float32Array): boolean => {
     const st = plan[i], q = byName.get(st.place)!;
     // The state reads a lever -1 (off) to +1 (on).
@@ -330,8 +335,9 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
       if (hold) d[who] = distTo(who, a, p.x, p.y, hold.x, hold.y);
       else if (!st || q?.door !== undefined) {
         d[who] = s[IDX[`finish${who + 1}`]] === 1 ? 0 : doorDist(who, a, p.x, p.y) + DOOR_OFF;
-      } else if (st.act === "box" && boxesFor.get(q!.name)?.length) {
-        d[who] = Math.min(...boxesFor.get(q!.name)!.map((body) => {
+      } else if (st.act === "box" && (st.free ? pushable : boxesFor.get(q!.name) ?? []).length) {
+        // A free hold: whichever box or ball is nearest the button, the character heading for it.
+        d[who] = Math.min(...(st.free ? pushable : boxesFor.get(q!.name)!).map((body) => {
           const bp = body.GetPosition();
           return distTo(who, a, p.x, p.y, bp.x, bp.y) + BOX_W * (Math.abs(bp.x - q!.x) + Math.abs(bp.y - q!.y));
         }));

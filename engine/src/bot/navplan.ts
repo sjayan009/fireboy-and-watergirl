@@ -104,7 +104,7 @@ export interface Place { name: string; x: number; y: number; lever?: number; but
 /** The places a joint plan uses: each lever and button, each door, and the top of each driven platform in both
  * poses (where a character waits to be carried). Read from the live level (lever and button order as
  * NavDistance.arrangementOf's bits). */
-export function places(lv: Ported, nav: NavDistance): { ps: Place[]; boxes: number } {
+export function places(lv: Ported, nav: NavDistance): { ps: Place[]; boxes: number; loose: number } {
   const out: Place[] = [];
   (lv.myLevers as Ported[]).forEach((j, i) => {
     const p = j.GetUserData().GetPosition();
@@ -137,12 +137,12 @@ export function places(lv: Ported, nav: NavDistance): { ps: Place[]; boxes: numb
       out.push({ name: `platform ${i} ${pose ? "moved" : "rest"}`, x: q.x, y: q.y - 1 });
     }
   }
-  return { ps: out, boxes: loose.length };
+  return { ps: out, boxes: loose.length, loose: loose.length };
 }
 
 /** One step of a joint plan. needs: the buttons the other character must still be standing on for this walk (it
  * is out of reach without them); macrosearch keeps that character on its button until the step is done. */
-export interface JointStep { who: 0 | 1; act: "go" | "flip" | "box"; place: string; needs?: number }
+export interface JointStep { who: 0 | 1; act: "go" | "flip" | "box"; place: string; needs?: number; free?: true }
 
 /** The live level's lever bits (bit i: lever i on). Some levels start with levers on. */
 export function leverBits(lv: Ported): number {
@@ -163,8 +163,13 @@ export function leverBits(lv: Ported): number {
  * `budget` expanded states.
  */
 export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number], [number, number]],
-  budget = 20000, forbid?: Set<string>): JointStep[] | null {
-  const { ps, boxes } = places(lv, nav);
+  budget = 20000, forbid?: Set<string>, relax = 0): JointStep[] | null {
+  const { ps, boxes, loose } = places(lv, nav);
+  // relax (only when the strict plan finds nothing): 1, any box or ball may end up holding any button (falling off a
+  // platform that moves, carried by a pulley: object effects the map does not model); 2, plus one more hold by
+  // nobody in particular (a platform still on its way back after its button is let go). Each such hold is a "box"
+  // step marked free; the engine search finds out whether it can really happen.
+  const holders = relax ? loose + (relax >= 2 ? 1 : 0) : boxes;
   const { levers } = nav.counts;
   const bits = (n: number): number => { let c = 0; for (; n; n &= n - 1) c++; return c; };
   const heldBy = (x: number, y: number): number => {
@@ -243,13 +248,18 @@ export function jointPlan(lv: Ported, nav: NavDistance, start: [[number, number]
       // Optimistic, as navdist: whoever reaches where a box or ball starts can push it onto a button its pushes reach
       // (one button per box or ball); the character stays where it pushed from.
       for (const p of ps) {
-        if (!p.from?.length || (s.bx >> p.button!) & 1 || bits(s.bx) >= boxes) continue;
+        if (!p.from?.length || (s.bx >> p.button!) & 1 || bits(s.bx) >= holders) continue;
         const src = p.from.find(([x, y]) => set.has(landing(f.g, x, y)));
         if (!src) continue;
         const at = base.slice() as [number, number][];
         at[who] = src;
         const bx: S = { l: s.l, bx: s.bx | (1 << p.button!), at };
         visit({ ...bx, at: moved(bx, walk, arr(s.l, held(bx))) }, { who, act: "box", place: p.name });
+      }
+      if (relax) for (const p of ps) {
+        if (p.button === undefined || (s.bx >> p.button) & 1 || bits(s.bx) >= holders) continue;
+        const bx: S = { l: s.l, bx: s.bx | (1 << p.button), at: base };
+        visit({ ...bx, at: moved(bx, walk, arr(s.l, held(bx))) }, { who, act: "box", place: p.name, free: true });
       }
       for (const p of ps) {
         if (p.lever === undefined || p.lever >= levers) continue;
