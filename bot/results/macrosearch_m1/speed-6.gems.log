@@ -1,0 +1,3 @@
+guide: fire go lever 0, fire flip lever 0, fire go lever 1, fire flip lever 1, fire go fire door, water go water door
+seeded 30 starts along the known route (2079 frames)
+{"level":"speed-6","won":true,"moves":31,"expanded":1,"states":32,"seconds":0.8153364999999999,"gems":12,"gemTotal":12,"complete":true,"simFrames":2089,"settleCapped":0,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":2076,"engineEdges":0}

@@ -1,0 +1,11 @@
+guide: fire go button 0, water go button 1 (needs 1 held), fire go fire door (needs 10 held), water go water door
+seeded 35 starts along the known route (1426 frames)
+fallback win: 15/16 diamonds, 1423 frames
+expanded 200, states 4538, plan step 4/4, f 452, best h 86, 200s
+expanded 400, states 7627, plan step 4/4, f 463, best h 86, 382s
+expanded 600, states 11032, plan step 4/4, f 475, best h 86, 557s
+expanded 800, states 14046, plan step 4/4, f 485, best h 86, 738s
+expanded 1000, states 17104, plan step 4/4, f 496, best h 86, 918s
+expanded 1200, states 20225, plan step 4/4, f 505, best h 86, 1098s
+expanded 1400, states 22471, plan step 4/4, f 509, best h 86, 1280s
+{"level":"adventure-2","won":true,"moves":35,"expanded":1500,"states":23256,"seconds":1363.3793759999999,"gems":15,"gemTotal":16,"complete":false,"simFrames":5987673,"settleCapped":519,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":1423,"engineEdges":0}

@@ -1,0 +1,5 @@
+guide: water go button 0, fire go lever 0 (needs 1 held), fire flip lever 0, fire go fire door (needs 1 held), water go water door
+expanded 200, states 324, plan step 0/5, f 2239, best h 2117, 121s
+expanded 400, states 454, plan step 0/5, f 2285, best h 2117, 212s
+stall at plan step 0 (water go button 0): focused search did not
+{"level":"puzzle-2","won":false,"moves":0,"expanded":493,"states":459,"seconds":282.49790759999996,"simFrames":695443,"settleCapped":6001,"splitChecks":0,"splitDiffer":0,"verified":false,"routeFrames":0,"gems":0,"gemTotal":1,"engineEdges":0}

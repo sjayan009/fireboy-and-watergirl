@@ -1,0 +1,9 @@
+guide: fire go lever 0, fire flip lever 0, water go lever 1, water flip lever 1, fire go lever 2, fire flip lever 2, fire go fire door, water go water door
+expanded 200, states 2187, plan step 7/8, f 1253, best h 1109, 199s
+expanded 400, states 2929, plan step 7/8, f 1265, best h 1109, 356s
+stall at plan step 7 (water go water door): focused search did not
+expanded 800, states 4498, plan step 7/8, f 1274, best h 1109, 795s
+expanded 1000, states 4943, plan step 7/8, f 1283, best h 1109, 962s
+expanded 1200, states 5411, plan step 7/8, f 1292, best h 1109, 1132s
+expanded 1400, states 5884, plan step 7/8, f 1301, best h 1109, 1300s
+{"level":"adventure-4","won":false,"moves":0,"expanded":1500,"states":6074,"seconds":1378.5643036,"simFrames":3921289,"settleCapped":11150,"splitChecks":0,"splitDiffer":0,"verified":false,"routeFrames":0,"gems":0,"gemTotal":14,"engineEdges":0}

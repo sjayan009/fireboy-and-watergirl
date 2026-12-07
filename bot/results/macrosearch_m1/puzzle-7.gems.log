@@ -1,0 +1,11 @@
+guide: water go lever 0, water flip lever 0, water flip lever 1, fire go fire door, water go water door
+seeded 17 starts along the known route (770 frames)
+fallback win: 0/1 diamonds, 770 frames
+expanded 200, states 1355, plan step 5/5, f 709, best h 415, 116s
+expanded 400, states 2778, plan step 5/5, f 714, best h 415, 216s
+expanded 600, states 4185, plan step 5/5, f 723, best h 415, 316s
+expanded 800, states 5047, plan step 5/5, f 732, best h 415, 434s
+expanded 1000, states 5657, plan step 5/5, f 740, best h 415, 557s
+expanded 1200, states 6143, plan step 5/5, f 747, best h 415, 687s
+expanded 1400, states 6550, plan step 5/5, f 754, best h 415, 813s
+{"level":"puzzle-7","won":true,"moves":18,"expanded":1500,"states":6687,"seconds":867.9791213999999,"gems":0,"gemTotal":1,"complete":false,"simFrames":2642260,"settleCapped":4921,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":770,"engineEdges":0}

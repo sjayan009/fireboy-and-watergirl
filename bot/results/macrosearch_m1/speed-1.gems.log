@@ -1,0 +1,12 @@
+guide: fire go fire door, water go water door
+seeded 12 starts along the known route (617 frames)
+fallback win: 20/22 diamonds, 617 frames
+fallback win: 21/22 diamonds, 743 frames
+expanded 200, states 1089, plan step 1/2, f 653, best h 94, 127s
+expanded 400, states 1201, plan step 1/2, f 769, best h 94, 194s
+expanded 600, states 1525, plan step 2/2, f 476, best h 94, 287s
+expanded 800, states 2237, plan step 1/2, f 759, best h 94, 381s
+expanded 1000, states 2728, plan step 1/2, f 809, best h 94, 467s
+expanded 1200, states 2848, plan step 1/2, f 833, best h 94, 546s
+expanded 1400, states 3010, plan step 1/2, f 856, best h 94, 624s
+{"level":"speed-1","won":true,"moves":18,"expanded":1500,"states":3073,"seconds":659.3136851,"gems":21,"gemTotal":22,"complete":false,"simFrames":2188862,"settleCapped":19043,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":743,"engineEdges":0}

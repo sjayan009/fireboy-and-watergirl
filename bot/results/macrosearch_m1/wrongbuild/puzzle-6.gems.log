@@ -1,0 +1,9 @@
+guide: water go button 0, fire go button 1 (needs 1 held), water go platform 2 rest, fire go button 1, water flip lever 0, water go button 0, fire go fire door (needs 1 held), water go water door
+seeded 38 starts along the known route (1921 frames)
+fallback win: 0/1 diamonds, 1921 frames
+expanded 200, states 1065, plan step 7/8, f 1179, best h 534, 167s
+expanded 400, states 2292, plan step 6/8, f 1238, best h 534, 342s
+expanded 600, states 3646, plan step 6/8, f 1243, best h 534, 519s
+expanded 800, states 4607, plan step 6/8, f 1246, best h 534, 691s
+expanded 1000, states 5398, plan step 7/8, f 1248, best h 534, 867s
+expanded 1200, states 6025, plan step 7/8, f 1250, best h 534, 1047s

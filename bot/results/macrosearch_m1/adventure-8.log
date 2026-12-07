@@ -1,0 +1,9 @@
+guide (relaxed 1): fire box (free) button 1, water go lever 0, water flip lever 0, fire go fire door, water go water door
+expanded 200, states 2664, plan step 1/5, f 1820, best h 1719, 247s
+expanded 400, states 3323, plan step 1/5, f 1814, best h 1719, 388s
+stall at plan step 1 (water go lever 0): focused search did not
+expanded 800, states 4764, plan step 1/5, f 1830, best h 1719, 977s
+expanded 1000, states 5317, plan step 1/5, f 1820, best h 1719, 1159s
+expanded 1200, states 6103, plan step 1/5, f 1826, best h 1719, 1369s
+expanded 1400, states 6683, plan step 1/5, f 1835, best h 1719, 1581s
+{"level":"adventure-8","won":false,"moves":0,"expanded":1500,"states":6946,"seconds":1692.4008728000001,"simFrames":3723029,"settleCapped":10861,"splitChecks":0,"splitDiffer":0,"verified":false,"routeFrames":0,"gems":0,"gemTotal":8,"engineEdges":0}

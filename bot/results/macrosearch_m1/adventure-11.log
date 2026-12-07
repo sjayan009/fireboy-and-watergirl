@@ -1,0 +1,10 @@
+guide: fire go button 0, water go lever 1 (needs 1 held), water flip lever 1, water go water door (needs 1 held), fire go fire door
+expanded 200, states 473, plan step 0/5, f 2167, best h 2090, 95s
+expanded 400, states 633, plan step 0/5, f 2193, best h 2090, 154s
+stall at plan step 0 (fire go button 0): focused search got past it
+expanded 600, states 1960, plan step 1/5, f 1768, best h 1558, 283s
+expanded 800, states 3392, plan step 1/5, f 1774, best h 1558, 430s
+stall at plan step 1 (water go lever 1): focused search did not
+expanded 1200, states 5695, plan step 1/5, f 1776, best h 1558, 812s
+expanded 1400, states 6289, plan step 1/5, f 1778, best h 1558, 962s
+{"level":"adventure-11","won":false,"moves":0,"expanded":1500,"states":7468,"seconds":1070.8151443999998,"simFrames":3840532,"settleCapped":21865,"splitChecks":0,"splitDiffer":0,"verified":false,"routeFrames":0,"gems":0,"gemTotal":12,"engineEdges":0}

@@ -1,0 +1,9 @@
+guide (relaxed 1): fire go lever 0, water go lever 0, fire box (free) button 0, fire go fire door, water go water door
+expanded 200, states 5664, plan step 0/5, f 1546, best h 1527, 569s
+expanded 400, states 9574, plan step 0/5, f 1597, best h 1509, 986s
+expanded 600, states 10801, plan step 0/5, f 1602, best h 1509, 1201s
+expanded 800, states 11465, plan step 0/5, f 1605, best h 1509, 1398s
+expanded 1000, states 12024, plan step 0/5, f 1607, best h 1509, 1609s
+expanded 1200, states 12702, plan step 0/5, f 1608, best h 1509, 1807s
+expanded 1400, states 13207, plan step 0/5, f 1610, best h 1509, 2017s
+{"level":"puzzle-3","won":false,"moves":0,"expanded":1500,"states":13486,"seconds":2127.1503329999996,"simFrames":3288711,"settleCapped":7234,"splitChecks":0,"splitDiffer":0,"verified":false,"routeFrames":0,"gems":0,"gemTotal":1,"engineEdges":0}

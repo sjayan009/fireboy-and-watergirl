@@ -1,0 +1,5 @@
+guide: fire go button 0, water go button 1 (needs 1 held), fire go fire door (needs 10 held), water go water door
+expanded 200, states 1939, plan step 1/4, f 1041, best h 903, 186s
+expanded 400, states 2632, plan step 1/4, f 1046, best h 903, 320s
+stall at plan step 2 (fire go fire door): focused search got past it
+{"level":"adventure-2","won":true,"moves":42,"expanded":459,"states":5451,"seconds":428.37290529999996,"gems":15,"gemTotal":16,"complete":true,"simFrames":1348987,"settleCapped":2681,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":1426,"engineEdges":0}
