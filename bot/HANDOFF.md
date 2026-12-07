@@ -7,7 +7,29 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
-## UPDATE ~07:15 Dec 7: M1 done by measurement (75708b8); NEWEST, read this first
+## UPDATE ~15:45 Dec 7: M0 + M1 closed, M2 under way; NEWEST, read this first
+- Plan: plan v2 (bot/results/plan_v2_2026-12-07.md). Owner decisions today: memory rl-bot-decisions-2026-12-07.md
+  (M1c all 3 rounds; M2 = objects, then impossible moves, then timing/holds, sequential here; weights + adventure 4
+  to M4; one PR to main after M2's 32-level run). Status page: https://claude.ai/artifact/Ppibcn9on8cHdnXjBAPhmM
+- M0: baseline 14/32 (bot/results/macrosearch_baseline), route index, CI green at 72aa6ee (five CI fixes).
+- M1: gate 14/32 (bot/results/macrosearch_m1; +puzzle 6, -puzzle 5); frames not comparable over 32 (no counter then).
+- M2: bot/results/m2_findings_2026-12-07.md. New wins: adventures 3, 15 (pulley/box model), puzzle 2 (finer-key retry).
+  Committed through d826525. UNCOMMITTED in the tree: navdist.ts/navcompile.ts "engine moves" (navcompile "engine"
+  mode writes bot/results/navcompile_engine/<level>.engine.json; in the start arrangement engine moves replace the
+  map's), macrosearch.ts LEVER_SIDE (lever steps aim at the side the handle leans to; test: macrosearch_m2e).
+- Builds: engine/dist = M1 planner (27744a0 source); dist-m1c = M1c; dist-m3 = navcompile_engine compile (don't
+  rebuild while it runs); dist-m4 = M2 + engine moves + lever side (m2e, m2f runs); dist-push = push-move agent.
+  NEVER run the app build or npm test while a batch reads engine/dist (memory app-build-rebuilds-engine-dist).
+- Running (detached, survive session restarts): M1c `python -u bot/m1c.py all ... --label 1.0` (log bot/runs/m1c/m1c.log,
+  resumes finished levels; round 1 then 2, 3 overnight; then `python bot/m1c.py report` -> bot/results/m1c_spike.md);
+  navcompile_engine compile (all 32, logs in bot/results/navcompile_engine/logs); m2e (adventure 14 lever side +
+  regressions); m2f (adventures 4, 10 on M2). Two subagents (owner OK): holds diagnosis -> bot/results/
+  holds_diagnosis_2026-12-07.md; closed-loop push move in macrosearch.ts (dist-push, results macrosearch_push_*).
+- Next: when the compile ends, test adventure 12's plan with engine moves; then M2's 32-level run on the full M2
+  build; then timing/holds. Open problems: pushes stall (P5, P8), holds (A9, A11), lever direction (A14), adventure
+  10 ramp push, puzzle 3 chain, timing (A13, A17), puzzle 4 plan too big, adventure 4 (M4).
+
+## UPDATE ~07:15 Dec 7: M1 done by measurement (75708b8)
 - bot/results/m1_findings_2026-12-07.md has everything. Short: states of one cell part ways on 17% of moves (27%
   counting the quarter-tile landing bin), driven by sub-tile start x (0.01-0.03 tile apart: 36% land at a different
   place). Open-loop moves are not a function of an abstract node, so the compiled-graph premise (reuse edges per node,
