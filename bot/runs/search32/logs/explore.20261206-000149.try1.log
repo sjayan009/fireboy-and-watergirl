@@ -1,0 +1,51 @@
+adventure-9: exploring (72253 cells archived)
+adventure-9: route shortened 3354 -> 2595 frames
+adventure-9: 1 diverse routes of 11 wins kept: [2595]
+{"level": "adventure-9", "cells": 72255, "elapsed_s": 1264.5, "first_win_s": 956.773211479187, "best_win_s": 1090.346176624298, "win_decisions": 1118, "best_progress": 1.621825395524502, "dps": 41, "frames_per_s": 45349, "decisions": 3354296, "resets": 67040, "replay_frames": 57188748, "rollouts": 66800, "deaths": 37075, "wins": 12, "won": true, "demo_frames": 2595, "raw_frames": 3354, "demo_seconds": 99.8, "raw_hash": 4205876968, "verified": true, "routes": 1, "route_frames": [2595], "wins_kept": 11}
+adventure-10: exploring (0 cells archived)
+{"level": "adventure-10", "cells": 508598, "elapsed_s": 3601.7, "first_win_s": null, "best_win_s": null, "win_decisions": null, "best_progress": 0.7204990908503532, "dps": 1792, "frames_per_s": 40210, "decisions": 6453016, "resets": 80700, "replay_frames": 125461089, "rollouts": 80652, "deaths": 0, "wins": 0, "won": false}
+adventure-11: exploring (0 cells archived)
+adventure-11: route shortened 2500 -> 2268 frames
+adventure-11: 1 diverse routes of 16 wins kept: [2268]
+{"level": "adventure-11", "cells": 44557, "elapsed_s": 1375.0, "first_win_s": 1074.3910706043243, "best_win_s": 1169.560753583908, "win_decisions": 834, "best_progress": 2.001041665673256, "dps": 1976, "frames_per_s": 56582, "decisions": 2716668, "resets": 62523, "replay_frames": 69648837, "rollouts": 62475, "deaths": 37294, "wins": 16, "won": true, "demo_frames": 2268, "raw_frames": 2500, "demo_seconds": 87.2, "raw_hash": 2934342382, "verified": true, "routes": 1, "route_frames": [2268], "wins_kept": 16}
+adventure-12: exploring (0 cells archived)
+adventure-12: route shortened 2119 -> 1099 frames
+adventure-12: 1 diverse routes of 6 wins kept: [1099]
+{"level": "adventure-12", "cells": 70898, "elapsed_s": 904.7, "first_win_s": 603.5798778533936, "best_win_s": 603.5798778533936, "win_decisions": 707, "best_progress": 2.069638622459024, "dps": 2046, "frames_per_s": 44031, "decisions": 1850452, "resets": 33439, "replay_frames": 34280268, "rollouts": 33391, "deaths": 15331, "wins": 6, "won": true, "demo_frames": 1099, "raw_frames": 2119, "demo_seconds": 42.3, "raw_hash": 435560193, "verified": true, "routes": 1, "route_frames": [1099], "wins_kept": 6}
+adventure-13: exploring (0 cells archived)
+{"level": "adventure-13", "cells": 99452, "elapsed_s": 3601.2, "first_win_s": null, "best_win_s": null, "win_decisions": null, "best_progress": 1.7369917392730714, "dps": 1320, "frames_per_s": 24680, "decisions": 4752924, "resets": 59550, "replay_frames": 74616840, "rollouts": 59502, "deaths": 0, "wins": 0, "won": false}
+adventure-14: exploring (0 cells archived)
+adventure-14: route shortened 739 -> 411 frames
+adventure-14: 1 diverse routes of 60 wins kept: [411]
+{"level": "adventure-14", "cells": 37081, "elapsed_s": 359.5, "first_win_s": 58.80419850349426, "best_win_s": 240.8629765510559, "win_decisions": 247, "best_progress": 2.342874706722796, "dps": 2537, "frames_per_s": 31516, "decisions": 911588, "resets": 12145, "replay_frames": 8594412, "rollouts": 12097, "deaths": 916, "wins": 107, "won": true, "demo_frames": 411, "raw_frames": 739, "demo_seconds": 15.8, "raw_hash": 3476245139, "verified": true, "routes": 1, "route_frames": [411], "wins_kept": 60}
+adventure-15: exploring (0 cells archived)
+{"level": "adventure-15", "cells": 349941, "elapsed_s": 3601.7, "first_win_s": null, "best_win_s": null, "win_decisions": null, "best_progress": 1.9568965435028076, "dps": 1942, "frames_per_s": 46856, "decisions": 6993188, "resets": 87457, "replay_frames": 147778227, "rollouts": 87409, "deaths": 0, "wins": 0, "won": false}
+adventure-16: exploring (0 cells archived)
+{"level": "adventure-16", "cells": 46609, "elapsed_s": 3600.9, "first_win_s": null, "best_win_s": null, "win_decisions": null, "best_progress": 1.1693548411130905, "dps": 999, "frames_per_s": 21691, "decisions": 3596384, "resets": 58097, "replay_frames": 67314330, "rollouts": 58049, "deaths": 21547, "wins": 0, "won": false}
+adventure-17: exploring (0 cells archived)
+{"level": "adventure-17", "cells": 52144, "elapsed_s": 3602.4, "first_win_s": null, "best_win_s": null, "win_decisions": null, "best_progress": 1.114406779408455, "dps": 1684, "frames_per_s": 36934, "decisions": 6064972, "resets": 75856, "replay_frames": 114850134, "rollouts": 75808, "deaths": 0, "wins": 0, "won": false}
+puzzle-1: exploring (0 cells archived)
+puzzle-1: route shortened 1036 -> 640 frames
+puzzle-1: 2 diverse routes of 60 wins kept: [640, 932]
+{"level": "puzzle-1", "cells": 48017, "elapsed_s": 343.4, "first_win_s": 42.703736305236816, "best_win_s": 78.09621667861938, "win_decisions": 346, "best_progress": 2.2657507434487343, "dps": 2082, "frames_per_s": 35944, "decisions": 714504, "resets": 9922, "replay_frames": 10199436, "rollouts": 9874, "deaths": 1539, "wins": 65, "won": true, "demo_frames": 640, "raw_frames": 1036, "demo_seconds": 24.6, "raw_hash": 3676495996, "verified": true, "routes": 2, "route_frames": [640, 932], "wins_kept": 60}
+puzzle-2: exploring (0 cells archived)
+puzzle-2: route shortened 3234 -> 1704 frames
+puzzle-2: 1 diverse routes of 25 wins kept: [1704]
+{"level": "puzzle-2", "cells": 30908, "elapsed_s": 807.5, "first_win_s": 506.31299662590027, "best_win_s": 802.815509557724, "win_decisions": 1078, "best_progress": 2.37180389277637, "dps": 1960, "frames_per_s": 47305, "decisions": 1581736, "resets": 23680, "replay_frames": 33452490, "rollouts": 23632, "deaths": 6139, "wins": 25, "won": true, "demo_frames": 1704, "raw_frames": 3234, "demo_seconds": 65.5, "raw_hash": 828900716, "verified": true, "routes": 1, "route_frames": [1704], "wins_kept": 25}
+puzzle-3: exploring (0 cells archived)
+{"level": "puzzle-3", "cells": 508572, "elapsed_s": 3601.5, "first_win_s": null, "best_win_s": null, "win_decisions": null, "best_progress": 1.6615961194038391, "dps": 1683, "frames_per_s": 20671, "decisions": 6060200, "resets": 75792, "replay_frames": 56262381, "rollouts": 75744, "deaths": 0, "wins": 0, "won": false}
+puzzle-4: exploring (0 cells archived)
+{"level": "puzzle-4", "cells": 314123, "elapsed_s": 3602.2, "first_win_s": null, "best_win_s": null, "win_decisions": null, "best_progress": 1.826170301064849, "dps": 991, "frames_per_s": 14961, "decisions": 3569228, "resets": 44656, "replay_frames": 43183491, "rollouts": 44608, "deaths": 0, "wins": 0, "won": false}
+puzzle-5: exploring (0 cells archived)
+puzzle-5: route shortened 1156 -> 1087 frames
+puzzle-5: 1 diverse routes of 1 wins kept: [1087]
+{"level": "puzzle-5", "cells": 282831, "elapsed_s": 2285.1, "first_win_s": 1827.116456270218, "best_win_s": 1827.116456270218, "win_decisions": 386, "best_progress": 2.301811909303069, "dps": 1747, "frames_per_s": 27257, "decisions": 3991456, "resets": 49932, "replay_frames": 50308755, "rollouts": 49884, "deaths": 0, "wins": 1, "won": true, "demo_frames": 1087, "raw_frames": 1156, "demo_seconds": 41.8, "raw_hash": 2887851875, "verified": true, "routes": 1, "route_frames": [1087], "wins_kept": 1}
+puzzle-6: exploring (0 cells archived)
+puzzle-6: route shortened 3637 -> 2538 frames
+puzzle-6: 1 diverse routes of 60 wins kept: [2538]
+{"level": "puzzle-6", "cells": 48212, "elapsed_s": 3092.2, "first_win_s": 2472.683887243271, "best_win_s": 2631.0099914073944, "win_decisions": 1213, "best_progress": 1.9112380887381732, "dps": 1541, "frames_per_s": 41893, "decisions": 4763988, "resets": 105833, "replay_frames": 115246098, "rollouts": 105785, "deaths": 65084, "wins": 207, "won": true, "demo_frames": 2538, "raw_frames": 3637, "demo_seconds": 97.6, "raw_hash": 3988119539, "verified": true, "routes": 1, "route_frames": [2538], "wins_kept": 60}
+puzzle-7: exploring (0 cells archived)
+puzzle-7: route shortened 2295 -> 1137 frames
+puzzle-7: 1 diverse routes of 4 wins kept: [1137]
+{"level": "puzzle-7", "cells": 106796, "elapsed_s": 1394.9, "first_win_s": 1093.9249138832092, "best_win_s": 1172.30220079422, "win_decisions": 765, "best_progress": 1.9910714328289032, "dps": 2479, "frames_per_s": 40571, "decisions": 3456628, "resets": 46482, "replay_frames": 46219149, "rollouts": 46434, "deaths": 5101, "wins": 4, "won": true, "demo_frames": 1137, "raw_frames": 2295, "demo_seconds": 43.7, "raw_hash": 781300510, "verified": true, "routes": 1, "route_frames": [1137], "wins_kept": 4}
+puzzle-8: exploring (0 cells archived)

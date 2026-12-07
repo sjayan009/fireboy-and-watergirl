@@ -1,0 +1,2 @@
+2026-12-04T23:00:41 start 0 try 1 : C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\.venv-train\Scripts\python.exe -u bot\train.py --out "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\runs\pilot_fix2" --stages 0 --resume --device cuda --levels adventure-1,adventure-2,adventure-3 --stage0-steps 2000000 --num-envs 16 --progress-shaping --shaping-scale 10 --selfplay "--ent-coef 0.001 --lr 5e-4"
+2026-12-04T23:57:32 end 0 try 1 : exit 0

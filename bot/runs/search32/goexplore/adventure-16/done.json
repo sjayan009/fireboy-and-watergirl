@@ -1,0 +1,18 @@
+{
+ "level": "adventure-16",
+ "cells": 46609,
+ "elapsed_s": 3600.9,
+ "first_win_s": null,
+ "best_win_s": null,
+ "win_decisions": null,
+ "best_progress": 1.1693548411130905,
+ "dps": 999,
+ "frames_per_s": 21691,
+ "decisions": 3596384,
+ "resets": 58097,
+ "replay_frames": 67314330,
+ "rollouts": 58049,
+ "deaths": 21547,
+ "wins": 0,
+ "won": false
+}

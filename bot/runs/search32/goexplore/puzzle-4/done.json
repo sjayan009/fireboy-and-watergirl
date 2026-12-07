@@ -1,0 +1,18 @@
+{
+ "level": "puzzle-4",
+ "cells": 314123,
+ "elapsed_s": 3602.2,
+ "first_win_s": null,
+ "best_win_s": null,
+ "win_decisions": null,
+ "best_progress": 1.826170301064849,
+ "dps": 991,
+ "frames_per_s": 14961,
+ "decisions": 3569228,
+ "resets": 44656,
+ "replay_frames": 43183491,
+ "rollouts": 44608,
+ "deaths": 0,
+ "wins": 0,
+ "won": false
+}

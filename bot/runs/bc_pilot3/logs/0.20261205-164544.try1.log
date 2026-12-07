@@ -1,0 +1,2 @@
+backward curriculum: demos for ['adventure-1', 'adventure-2'] from C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\runs\bc_pilot3\goexplore
+{"seed": 1, "total_steps": 4997120, "episodes": 17655, "wall_s": 5235.7, "sps": 954, "rollout_s": 4463.8, "update_s": 755.0, "final_eval": {"adventure-1": 0.0, "adventure-2": 0.0}}

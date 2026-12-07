@@ -1,0 +1,5 @@
+{
+    "stages":  "0",
+    "ship":  false,
+    "train_args":  "--device cuda --levels adventure-1,adventure-2 --backward-curriculum --stage0-steps 5000000 --num-envs 16 --envs-per-server 4 --repeat 3 --gamma 0.995 --progress-shaping --shaping-scale 10 --selfplay \"--bc-start-frac 0.015 --bc-step-frac 0.015 --bc-threshold 0.2 --bc-p-spawn 0.1 --p-unconstrained 0.5 --bc-review 0.5 --bc-retreat --door-shaping 5\""
+}

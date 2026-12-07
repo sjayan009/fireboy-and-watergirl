@@ -1,0 +1,1 @@
+{"seed": 1, "total_steps": 2498560, "episodes": 1559, "wall_s": 4285.6, "sps": 583, "rollout_s": 3414.2, "update_s": 799.9, "final_eval": {"adventure-1": 0.0, "adventure-2": 0.0, "adventure-3": 0.0}}

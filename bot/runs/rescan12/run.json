@@ -1,0 +1,5 @@
+{
+    "stages":  "explore",
+    "ship":  false,
+    "train_args":  "--levels adventure-1,adventure-2 --explore-minutes 75 --repeat 3 --explore \"--refine-min-minutes 75 --servers 4\""
+}

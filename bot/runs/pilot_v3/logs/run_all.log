@@ -1,0 +1,2 @@
+2026-12-05T00:00:21 start 0 try 1 : C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\.venv-train\Scripts\python.exe -u bot\train.py --out "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\runs\pilot_v3" --stages 0 --resume --device cuda --levels adventure-1,adventure-2,adventure-3 --stage0-steps 5000000 --num-envs 16 --envs-per-server 4 --repeat 3 --gamma 0.995 --progress-shaping --shaping-scale 10
+2026-12-05T01:16:25 end 0 try 1 : exit 0

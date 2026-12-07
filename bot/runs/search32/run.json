@@ -1,0 +1,5 @@
+{
+    "stages":  "explore",
+    "ship":  false,
+    "train_args":  "--levels all --explore-minutes 60 --repeat 3 --explore \"--stratify --mech-weight 1.0\""
+}

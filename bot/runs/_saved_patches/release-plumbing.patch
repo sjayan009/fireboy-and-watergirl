@@ -1,0 +1,239 @@
+﻿diff --git a/app/scripts/check.mjs b/app/scripts/check.mjs
+index 72dbaf5..7cd4bb9 100644
+--- a/app/scripts/check.mjs
++++ b/app/scripts/check.mjs
+@@ -205,7 +205,12 @@ console.log("\nthe download is the size it should be");
+   const all = walk(join(DIST, "assets")).filter((p) => /\.(js|css)$/.test(p));
+   const landing = all.filter((p) => /[\\/]landing-[\w-]+\.js$/.test(p));
+   const signedOut = all.filter((p) => /[\\/](landing|base)-[\w-]+\.js$/.test(p));
+-  const code = all.filter((p) => !signedOut.includes(p));
++  // The learned partner's worker (onnxruntime-web's JavaScript; its 15 MB
++  // .wasm is not counted here either) is fetched only by Solo + AI with
++  // FBWG_SOLO_AI_POLICY=rl, and only once that player starts, so it has its
++  // own budget below rather than a share of the game's.
++  const policyWorker = all.filter((p) => /[\/]policy\.worker-[\w-]+\.js$/.test(p));
++  const code = all.filter((p) => !signedOut.includes(p) && !policyWorker.includes(p));
+   const bytes = code.reduce((n, p) => n + statSync(p).size, 0);
+   // Audited networking rollout adds the runtime broker client, path manager,
+   // presentation options and local QoE (~805 kB total in the enabled build).
+@@ -232,6 +237,14 @@ console.log("\nthe download is the size it should be");
+   check(`under the ${BUDGET / 1000} kB budget`, bytes < BUDGET,
+         `${(bytes / 1000).toFixed(0)} kB`);
+ 
++  // ~78 kB measured with onnxruntime-web 1.31.1's wasm entry point.
++  const POLICY_WORKER_BUDGET = 90_000;
++  const workerBytes = policyWorker.reduce((n, p) => n + statSync(p).size, 0);
++  console.log(`  ${(workerBytes / 1000).toFixed(0)} kB for the learned partner's worker, ` +
++              `fetched only by Solo + AI with the learned policy`);
++  check(`under its own ${POLICY_WORKER_BUDGET / 1000} kB budget`, workerBytes < POLICY_WORKER_BUDGET,
++        `${(workerBytes / 1000).toFixed(0)} kB`);
++
+   // Markup, styles and behaviour of the whole page in one file (~82 kB with
+   // its stylesheets, now that nothing else shares them).
+   const LANDING_BUDGET = 100_000;
+@@ -303,6 +316,20 @@ console.log("\nthe download is the size it should be");
+         !existsSync(join(ASSETS, "_raw")));
+ }
+ 
++console.log("\nno test policy ships");
++{
++  // vite.config.ts noTestModels drops them; app/scripts/install-policy.mjs is
++  // how a trained one gets in.
++  const dir = join(DIST, "models");
++  const manifests = existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(".json")) : [];
++  const untrained = manifests.filter((n) => JSON.parse(readFileSync(join(dir, n), "utf8")).untrained);
++  check(`none of the ${manifests.length} policy manifests is untrained`, untrained.length === 0, untrained.join(", "));
++  const models = existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(".onnx")) : [];
++  const named = new Set(manifests.map((n) => JSON.parse(readFileSync(join(dir, n), "utf8")).file));
++  check("and every model is named by a manifest", models.every((m) => named.has(m)),
++        models.filter((m) => !named.has(m)).join(", "));
++}
++
+ console.log("\nand search finds the landing page, not the game's art");
+ {
+   // Indexing is on by choice: the bare address is the landing page. What is
+diff --git a/app/src/bot/policy.ts b/app/src/bot/policy.ts
+index d0dc6d9..f05ba0f 100644
+--- a/app/src/bot/policy.ts
++++ b/app/src/bot/policy.ts
+@@ -7,7 +7,9 @@
+  * The policy is pinned by content hash: POLICY names the manifest
+  * (models/<POLICY>.json), the manifest names the model file and its sha256,
+  * and the worker checks that hash before it makes a session. Shipping a new
+- * policy is putting its two files in app/public/models and changing POLICY.
++ * policy is `node app/scripts/install-policy.mjs <export dir>`, which
++ * validates the manifest, copies the two files into app/public/models and
++ * changes POLICY. A build drops untrained models (vite.config.ts).
+  */
+ import type { BotBrain } from "@engine/bot/brain.js";
+ import { RlBrain, manifestProblem, type PolicyAnswer, type PolicyClient, type PolicyManifest } from "@engine/bot/rlbrain.js";
+@@ -22,7 +24,12 @@ const WARMUP_TIMEOUT_MS = 30_000;
+ /** PolicyClient over the worker: answers are kept until a later id is polled. */
+ export class WorkerPolicyClient implements PolicyClient {
+   /** Fires on a worker error after warm-up; every later frame is then played by the fallback. */
+-  onError: (message: string) => void = (message) => console.warn(`policy worker: ${message}`);
++  onError: (message: string) => void = (message) => {
++    // Once: a broken session errors on every frame, and the fallback already covers each one.
++    if (!this.failed) console.warn(`policy worker: ${message}; the scripted bot plays every frame from here`);
++    this.failed = true;
++  };
++  private failed = false;
+   private sent = new Map<number, number>();
+   private answers = new Map<number, PolicyAnswer>();
+ 
+diff --git a/app/src/screens/play.ts b/app/src/screens/play.ts
+index ca59029..3363049 100644
+--- a/app/src/screens/play.ts
++++ b/app/src/screens/play.ts
+@@ -39,8 +39,9 @@
+  * `scripts/check.mjs` holds a guest's download to its own budget.
+  */
+ import { GameView, STAGE_W, STAGE_H } from "@engine/embed.js";
+-import { SoloBot, brainFor } from "@engine/bot/runtime.js";
+-import { FIREBOY, WATERGIRL } from "@engine/bot/brain.js";
++import type { SoloBot } from "@engine/bot/runtime.js";
++import { FIREBOY, WATERGIRL, type BotBrain, type Side } from "@engine/bot/brain.js";
++import type { Ported } from "@engine/ported.js";
+ import type { Transport } from "@engine/net/transport.js";
+ import { drainOutbox, pairProgress } from "../pairsave.js";
+ import { soloProgress } from "../solosave.js";
+@@ -66,6 +67,36 @@ import type * as Online from "../online.js";
+ 
+ const MUTE_KEY = "fbwg.muted";
+ 
++/**
++ * Solo + AI with FBWG_SOLO_AI_POLICY=rl: the scripted bot plays at once, and
++ * the learned policy takes over at the next level start once it has loaded.
++ * Swapping only in `reset` keeps the policy's first frame and delay queue
++ * exactly as the env trained them; a mid-level swap would start it on a
++ * state it never saw from frame 1.
++ */
++class HandoffBrain implements BotBrain {
++  /** The brain that plays from the next level start, once set. */
++  next: BotBrain | null = null;
++  constructor(public now: BotBrain) {}
++  reset(lv: Ported, side: Side): void {
++    if (this.next) { this.now = this.next; this.next = null; }
++    this.now.reset(lv, side);
++  }
++  decide(lv: Ported, lastJoint: number): number { return this.now.decide(lv, lastJoint); }
++}
++
++/** The learned brain, or null if it cannot run here (refused, CSP, worker): loaded once per page, warned once. */
++let rlBrain: Promise<BotBrain | null> | null = null;
++function soloBrain(brainFor: (policy: string) => BotBrain): BotBrain {
++  if (soloAI.policy !== "rl") return brainFor(soloAI.policy);
++  const brain = new HandoffBrain(brainFor("scripted"));
++  rlBrain ??= import("../bot/policy.js").then(m => m.loadRlBrain()).catch((e: Error) => {
++    console.warn(`Solo + AI: the learned policy is unavailable, the scripted bot plays (${e.message})`);
++    return null;
++  });
++  void rlBrain.then(rl => { if (rl) brain.next = rl; });
++  return brain;
++}
+ 
+ /**
+  * What a banner message is ABOUT, so it can be taken down when that stops
+@@ -1025,7 +1056,7 @@ export function playScreen(host: HTMLElement,
+   const modeCards = new ModeCards({
+     guest,
+     onTwoPlayers: () => { hideCards(); view.openMap(); },
+-    onSoloAI: soloAI.enabled ? side => startSolo(side) : undefined,
++    onSoloAI: soloAI.enabled ? side => void startSolo(side) : undefined,
+     // Searching starts at once, with the character picked on the Quick Match
+     // card, and the panel opens on that card so the search can be seen and
+     // cancelled. A guest is taken to the account card instead. The cards stay
+@@ -1152,7 +1183,7 @@ export function playScreen(host: HTMLElement,
+   // handing every page a handle on the running game for no reason.
+   if (import.meta.env.DEV) {
+     (window as unknown as Record<string, unknown>).__fbwg = {
+-      view, progress, drainOutbox, get lobby() { return lobby; },
++      view, progress, drainOutbox, get lobby() { return lobby; }, get soloBot() { return soloBot; },
+     };
+   }
+ 
+@@ -1713,8 +1744,19 @@ export function playScreen(host: HTMLElement,
+   }
+ 
+   /** Solo + AI: the map, with the bot playing whoever the player did not pick. */
+-  function startSolo(side: SoloSide): void {
+-    soloBot = new SoloBot(brainFor(soloAI.policy), side === "fireboy" ? WATERGIRL : FIREBOY);
++  // The bot (runtime, scripted brain, its planner) is its own chunk, fetched
++  // on the Play as click rather than by every visitor; the cards stay up until
++  // it has arrived, and a second click while it loads is the same start.
++  let soloLoading = false;
++  async function startSolo(side: SoloSide): Promise<void> {
++    if (soloLoading) return;
++    soloLoading = true;
++    let runtime: typeof import("@engine/bot/runtime.js");
++    try { runtime = await import("@engine/bot/runtime.js"); }
++    catch (e) { console.error("Solo + AI: the bot did not load", e); return; }
++    finally { soloLoading = false; }
++    if (gone || !modeCards.open) return;
++    soloBot = new runtime.SoloBot(soloBrain(runtime.brainFor), side === "fireboy" ? WATERGIRL : FIREBOY);
+     view.setSoloBot(soloBot);
+     shell.setKeyMode(side === "fireboy" ? "fire" : "water");
+     hideCards();
+diff --git a/app/vite.config.ts b/app/vite.config.ts
+index f82380a..840dcef 100644
+--- a/app/vite.config.ts
++++ b/app/vite.config.ts
+@@ -1,6 +1,6 @@
+ import { defineConfig, Plugin } from "vite";
+-import { readFileSync, existsSync, statSync, writeFileSync, appendFileSync } from "node:fs";
+-import { resolve, dirname } from "node:path";
++import { readFileSync, existsSync, statSync, writeFileSync, appendFileSync, readdirSync, rmSync } from "node:fs";
++import { resolve, dirname, basename } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import { resolveUnder } from "../safepath.mjs";
+ import { assetRelease } from "./scripts/release.mjs";
+@@ -190,8 +190,36 @@ Sitemap: ${SITE}/sitemap.xml
+   };
+ }
+ 
++/**
++ * Keep test policies out of the deploy. app/public/models also holds the
++ * untrained test model (random weights, `"untrained": true`) that the dev
++ * server and the engine's parity test (engine/src/rlbraintest.ts) run, so a
++ * build deletes every manifest marked untrained, and the model it names, from
++ * the copy. `check.mjs` fails the build if one is still there.
++ */
++function noTestModels(): Plugin {
++  return {
++    name: "fbwg-no-test-models",
++    apply: "build",
++    closeBundle() {
++      const dir = resolve(ROOT, "dist/models");
++      if (!existsSync(dir)) return;
++      for (const name of readdirSync(dir).filter((n) => n.endsWith(".json"))) {
++        const manifest = JSON.parse(readFileSync(resolve(dir, name), "utf8"));
++        if (!manifest.untrained) continue;
++        rmSync(resolve(dir, name));
++        if (typeof manifest.file === "string") rmSync(resolve(dir, basename(manifest.file)), { force: true });
++        console.log(`  dropped the untrained test policy models/${name} from the build`);
++      }
++    },
++  };
++}
++
+ export default defineConfig(({ command }) => ({
+-  plugins: [extractedAssets(), discovery()],
++  plugins: [extractedAssets(), discovery(), noTestModels()],
++  // The policy worker's runtime, pre-bundled up front: discovered late, it
++  // makes the dev server re-optimize and reload the page mid-game.
++  optimizeDeps: { include: ["onnxruntime-web/wasm"] },
+   define: {
+     ...publicEnv(command === "serve"),
+     __ASSETS__: JSON.stringify(assetBase(command === "serve")),
+@@ -237,6 +265,11 @@ export default defineConfig(({ command }) => ({
+         // The engine is most of the bundle and changes far less often than the
+         // app around it, so it gets its own long-lived chunk.
+         manualChunks(id) {
++          // Except the partner bot: only Solo + AI runs it, so it stays in the
++          // lazy chunks play.ts (the runtime and scripted brain) and
++          // app/src/bot/policy.ts (the learned policy's encoder) import,
++          // instead of every visitor's engine download.
++          if (id.replaceAll("\\", "/").includes("engine/dist/bot/")) return;
+           if (id.includes("engine/dist")) return "engine";
+           if (id.includes("@supabase")) return "supabase";
+         },

@@ -1,0 +1,12 @@
+{
+ "stage": "stage0",
+ "global_step": 528384,
+ "total_steps": 2498560,
+ "sps": 596,
+ "eta_s": 3306,
+ "time": "2026-12-04 22:46:16",
+ "update": 129,
+ "return_mean": 17.21137866934397,
+ "completion": 0.0,
+ "episodes": 256
+}

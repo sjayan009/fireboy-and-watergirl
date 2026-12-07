@@ -1,0 +1,6 @@
+adventure-1: exploring (10114 cells archived)
+{"level": "adventure-1", "cells": 161610, "elapsed_s": 2989.6, "first_win_s": 2390.6878979206085, "best_win_s": 2825.6520874500275, "win_decisions": 1100, "best_progress": 1.5, "dps": 1701, "frames_per_s": 52820, "decisions": 4750988, "resets": 76440, "replay_frames": 142654848, "rollouts": 76344, "deaths": 24910, "wins": 14, "won": true, "demo_frames": 3300, "demo_seconds": 126.9, "hash": 2124402434, "verified": true}
+adventure-2: exploring (0 cells archived)
+{"level": "adventure-2", "cells": 71431, "elapsed_s": 1084.2, "first_win_s": 783.5657744407654, "best_win_s": 1079.1945650577545, "win_decisions": 796, "best_progress": 1.4955752212554216, "dps": 2361, "frames_per_s": 70540, "decisions": 2558824, "resets": 51241, "replay_frames": 68800467, "rollouts": 51193, "deaths": 28673, "wins": 70, "won": true, "demo_frames": 2387, "demo_seconds": 91.8, "hash": 2884655454, "verified": true}
+adventure-3: exploring (0 cells archived)
+{"level": "adventure-3", "cells": 493487, "elapsed_s": 4501.1, "first_win_s": null, "best_win_s": null, "win_decisions": null, "best_progress": 0.9233058579266071, "dps": 1641, "frames_per_s": 30405, "decisions": 7387896, "resets": 163299, "replay_frames": 114695541, "rollouts": 163251, "deaths": 99056, "wins": 0, "won": false}

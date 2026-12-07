@@ -1,0 +1,5 @@
+{
+    "stages":  "0",
+    "ship":  false,
+    "train_args":  "--device cuda --levels adventure-1,adventure-2,adventure-3 --stage0-steps 2500000 --num-envs 16"
+}

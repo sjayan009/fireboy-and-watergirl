@@ -1,0 +1,23 @@
+{
+ "level": "adventure-3",
+ "cells": 335410,
+ "elapsed_s": 3601.4,
+ "first_win_s": null,
+ "best_win_s": null,
+ "win_decisions": null,
+ "best_progress": 0.9207875449210405,
+ "dps": 909,
+ "frames_per_s": 19912,
+ "decisions": 4322724,
+ "resets": 91456,
+ "replay_frames": 61890852,
+ "rollouts": 91361,
+ "deaths": 53280,
+ "wins": 0,
+ "won": true,
+ "demo_frames": 921,
+ "raw_frames": 1807,
+ "demo_seconds": 35.4,
+ "verified": true,
+ "source": "stuck_a3b"
+}

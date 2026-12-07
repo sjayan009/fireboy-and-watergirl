@@ -1,0 +1,18 @@
+{
+ "level": "adventure-8",
+ "cells": 282378,
+ "elapsed_s": 3600.7,
+ "first_win_s": null,
+ "best_win_s": null,
+ "win_decisions": null,
+ "best_progress": 0.8059163078665733,
+ "dps": 2625,
+ "frames_per_s": 37173,
+ "decisions": 9452624,
+ "resets": 129572,
+ "replay_frames": 105492102,
+ "rollouts": 129524,
+ "deaths": 15739,
+ "wins": 0,
+ "won": false
+}

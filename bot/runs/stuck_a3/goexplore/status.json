@@ -1,0 +1,15 @@
+{
+ "stage": "explore",
+ "global_step": 2400,
+ "total_steps": 2400,
+ "sps": 416,
+ "eta_s": 0,
+ "time": "2026-12-05 19:46:06",
+ "return_mean": 84339,
+ "completion": 0.0,
+ "level": "adventure-3",
+ "cells": 84339,
+ "best_progress": 1.73,
+ "win_frames": null,
+ "first_win_s": null
+}

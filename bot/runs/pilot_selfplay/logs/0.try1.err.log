@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\train.py", line 192, in <module>
+    return report
+    ^^^^^^
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\train.py", line 141, in main
+    else None)
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\selfplay.py", line 166, in train
+    next_obs, _, term, trunc, info = envs.step(action.reshape(N, 2).cpu().numpy())
+                                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\.venv-train\Lib\site-packages\gymnasium\vector\async_vector_env.py", line 480, in step
+    return self.step_wait()
+           ~~~~~~~~~~~~~~^^
+  File "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\.venv-train\Lib\site-packages\gymnasium\vector\async_vector_env.py", line 566, in step_wait
+    deepcopy(self.observations) if self.copy else self.observations,
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Python315\Lib\copy.py", line 130, in deepcopy
+    y = copier(x, memo)
+  File "C:\Python315\Lib\copy.py", line 201, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Python315\Lib\copy.py", line 137, in deepcopy
+    y = copier(memo)
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 2.76 MiB for an array with shape (16, 2, 20, 29, 39) and data type float32

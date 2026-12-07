@@ -1,0 +1,723 @@
+﻿diff --git a/bot/fbwg_env.py b/bot/fbwg_env.py
+index 5339faf..9167518 100644
+--- a/bot/fbwg_env.py
++++ b/bot/fbwg_env.py
+@@ -48,6 +48,7 @@ WATER, LAVA, GOO = (5, 51, 52), (6, 61, 62), (7, 71, 72)
+ FIRE_HAZARDS = WATER + GOO
+ WATER_HAZARDS = LAVA + GOO
+ OP_RESET, OP_STEP, OP_INFO, OP_HELLO, OP_ENCODE, OP_TRACE, OP_BRAIN, OP_STEP_BOTH = 1, 2, 3, 4, 5, 6, 7, 8
++OP_STATS = 9
+ 
+ FIREBOY, WATERGIRL = 0, 1
+ AGENTS = ("fireboy", "watergirl")
+@@ -154,11 +155,15 @@ class LevelInfo:
+ class EnvClient:
+     """N envs in one Node process."""
+ 
+-    def __init__(self, n: int, node: str = "node", cache: int = 4):
++    def __init__(self, n: int, node: str = "node", cache: int = 4, pool: int = 0):
+         """`cache` is how many levels each env keeps built; a reset to one it
+-        dropped builds it again, which costs time but not exactness."""
++        dropped builds it again, which costs time but not exactness. `pool` > 0
++        replaces those per-env caches with one pool of at most `pool` built
++        levels shared by the n envs (never fewer than the n they hold): with
++        pool >= n + the levels in play nearly every reset is a restore. Same
++        results either way."""
+         self.n = n
+-        self.proc = subprocess.Popen([node, str(SERVER), str(n), str(cache)],
++        self.proc = subprocess.Popen([node, str(SERVER), str(n), str(cache)] + ([str(pool)] if pool else []),
+                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+         self.hello = json.loads(self._call(bytes([OP_HELLO])))
+         problems = []
+@@ -179,6 +184,11 @@ class EnvClient:
+         self._angles = np.array(self.hello["angles"], np.intp)
+         self._time = self.hello["time"]
+         self.vec_floats: int = self.hello["vec"]
++        # Optional server additions (envserver.ts HELLO): "pool", "resetBoth".
++        self.features: frozenset[str] = frozenset(self.hello.get("features", ()))
++        if pool and "pool" not in self.features:
++            self.close()
++            raise RuntimeError("this server has no shared level pool; rebuild it (npm --prefix engine run build)")
+ 
+     def _call(self, payload: bytes, want: int | None = None) -> bytes:
+         """Send one framed request; the reply must be `want` bytes if given."""
+@@ -217,7 +227,7 @@ class EnvClient:
+ 
+     def reset(self, env: int, mode: str, num: int, delay: int = 0, side: int = FIREBOY, first: int = 0,
+               partner: int | str = 0, prefix: list[int] | bytes = (), bot: int | str = 0, seed: int = 0,
+-              shadow: int | str = 0) -> State:
++              shadow: int | str = 0, both: bool = False) -> State | tuple[State, State]:
+         """Start an episode with the bot playing `side`, returning the state
+         after the level's first frame (run with the partner's `first` keys, or
+         a server brain's) and any recorded `prefix` of joint bits after it.
+@@ -226,7 +236,9 @@ class EnvClient:
+         brain's bits still wait out `delay`). `seed` seeds the brains (the
+         constrained partner styles draw from it). `shadow`: a server brain that
+         decides for the bot side every frame (read its bits with brain_bits())
+-        while Python's bits are the ones applied: DAgger labels."""
++        while Python's bits are the ones applied: DAgger labels. `both`: return
++        (bot side's state, other side's state) as one step_both entry, the same
++        records a zero-frame step_both right after would read, in one round trip."""
+         if side not in (FIREBOY, WATERGIRL):
+             raise ValueError(f"side must be FIREBOY or WATERGIRL, got {side}")
+         if not 0 <= first < 64:
+@@ -234,12 +246,16 @@ class EnvClient:
+         partner, bot, shadow = self.brain_id(partner), self.brain_id(bot), self.brain_id(shadow)
+         if bot and shadow:
+             raise ValueError("a bot brain and a shadow brain cannot both play the bot side")
++        if both and "resetBoth" not in self.features:
++            raise RuntimeError("this server cannot reset with both records; rebuild it (npm --prefix engine run build)")
+         m = mode.encode("ascii")
+         pre = bytes(prefix)
+         reply = self._call(struct.pack("<BHB", OP_RESET, env, len(m)) + m
+                            + bytes([num, delay, side, first, partner, bot, shadow])
+                            + struct.pack("<IH", seed & 0xFFFFFFFF, len(pre))
+-                           + pre, STATE_BYTES)
++                           + pre + (b"\x01" if both else b""), STATE_BYTES * (2 if both else 1))
++        if both:
++            return self.parse_state(reply), self.parse_state(reply, STATE_BYTES)
+         return self.parse_state(reply)
+ 
+     def brain_bits(self) -> list[int]:
+@@ -247,6 +263,11 @@ class EnvClient:
+         bot brain) decided for the last frame stepped; 0 where there is none."""
+         return list(self._call(bytes([OP_BRAIN]), self.n))
+ 
++    def stats(self) -> dict:
++        """{builds, restores, built}: this server's resets so far that built a level or restored a built one,
++        and how many levels it keeps built now (the per-env caches or the shared pool)."""
++        return json.loads(self._call(bytes([OP_STATS])))
++
+     def trace(self, env: int) -> dict:
+         """The server brains' FSM state, run-length state trace and plan:
+         {"bot": ..., "partner": ...}, each None unless a scripted brain."""
+@@ -294,22 +315,36 @@ class EnvClient:
+         return {"grid": np.frombuffer(reply, "<f4", g).reshape(-1, ROWS, COLS).copy(),
+                 "vec": np.frombuffer(reply, "<f4", self.vec_floats, 4 * g).copy()}
+ 
+-    def observe(self, info: LevelInfo, state: State, side: int) -> dict[str, np.ndarray]:
++    def observe(self, info: LevelInfo, state: State, side: int,
++                out: dict[str, np.ndarray] | None = None) -> dict[str, np.ndarray]:
+         """The observation encode.ts would give: grid (channels, ROWS, COLS)
+-        and vec, both float32. Same arithmetic, same order, same rounding."""
++        and vec, both float32. Same arithmetic, same order, same rounding.
++        `out`: {"grid", "vec"} float32 arrays of those shapes (slices of a batch,
++        say) to write into instead of new arrays; returns them, bit for bit
++        what a call without `out` returns."""
+         if side not in (FIREBOY, WATERGIRL):
+             raise ValueError(f"side must be FIREBOY or WATERGIRL, got {side}")
+         s = self.static_channels
+-        grid = np.empty((len(self.channels), ROWS, COLS), np.float32)
++        if out is None:
++            grid = np.empty((len(self.channels), ROWS, COLS), np.float32)
++            vec = np.empty(self.vec_floats, np.float32)
++        else:
++            grid, vec = out["grid"], out["vec"]
++            if grid.shape != (len(self.channels), ROWS, COLS) or vec.shape != (self.vec_floats,) \
++                    or grid.dtype != np.float32 or vec.dtype != np.float32:
++                raise ValueError(f"out must be float32 grid {(len(self.channels), ROWS, COLS)} and vec "
++                                 f"({self.vec_floats},), got {grid.dtype} {grid.shape} and {vec.dtype} {vec.shape}")
+         grid[:s] = info.planes[:s]
+         grid[s:s + 8] = (state.dyn[None] >> np.arange(8, dtype=np.uint8)[:, None, None]) & 1
+         grid[s + 8:] = info.planes[s:]
+         v = state.vec.astype(np.float64)
+-        out = (v + self._offset) / self._scale
+-        out[self._angles] = np.remainder(v[self._angles] + math.pi, 2 * math.pi) / math.pi - 1
++        o = (v + self._offset) / self._scale
++        o[self._angles] = np.remainder(v[self._angles] + math.pi, 2 * math.pi) / math.pi - 1
+         t = float(v[self._time])
+-        out[self._time] = min(t / self._scale[self._time], 1.0)
+-        vec = np.concatenate([out, [math.sin((t + 1) / 10), math.cos((t + 1) / 10), side]]).astype(np.float32)
++        o[self._time] = min(t / self._scale[self._time], 1.0)
++        # float64 rounded once to float32, element by element, as concatenate + astype did.
++        vec[:-3] = o
++        vec[-3:] = (math.sin((t + 1) / 10), math.cos((t + 1) / 10), side)
+         return {"grid": grid, "vec": vec}
+ 
+     def close(self) -> None:
+diff --git a/bot/tests/test_contract.py b/bot/tests/test_contract.py
+index 0684395..49cfd48 100644
+--- a/bot/tests/test_contract.py
++++ b/bot/tests/test_contract.py
+@@ -41,6 +41,39 @@ def test_handshake_refuses_a_mismatch(monkeypatch, what):
+         EnvClient(1)
+ 
+ 
++def test_reset_both_and_observe_out():
++    """RESET with flag 1 returns exactly the two records a zero-frame STEP_BOTH reads after a plain RESET, and
++    observe(out=) writes exactly what observe returns, into slices of a batch filled with junk."""
++    from envtools import rand_bits, same
++    c = EnvClient(1)
++    try:
++        assert {"resetBoth", "pool", "stats"} <= c.features and c.hello["pool"] == 0
++        c.reset(0, "puzzle", 4)
++        info = c.info(0)
++        batch = {"grid": np.full((2, 2, 20, ROWS, COLS), np.nan, np.float32),
++                 "vec": np.full((2, 2, c.vec_floats), -7.0, np.float32)}
++        for side in (0, 1):
++            kw = {"delay": 2, "side": side, "first": 9, "partner": "partner-slow", "prefix": rand_bits(side, 30),
++                  "seed": 3 + side}
++            plain = c.reset(0, "puzzle", 4, **kw)
++            ((a, b),) = c.step_both([0], 0)
++            got = c.reset(0, "puzzle", 4, **kw, both=True)
++            assert isinstance(plain, fbwg_env.State) and len(got) == 2
++            assert same(got[0], plain) and same(got[0], a) and same(got[1], b) and not same(a, b)
++            for k, st in enumerate(c.step_both([45], 3)[0]):
++                sd = side if k == 0 else 1 - side
++                want = c.observe(info, st, sd)
++                row = {key: v[side, k] for key, v in batch.items()}
++                o = c.observe(info, st, sd, out=row)
++                assert o["grid"] is row["grid"] and o["vec"] is row["vec"]
++                assert want["grid"].tobytes() == row["grid"].tobytes() and want["vec"].tobytes() == row["vec"].tobytes()
++        with pytest.raises(ValueError, match="out must be"):
++            c.observe(info, st, 0, out={"grid": batch["grid"][0, 0], "vec": batch["vec"][0, 0, :-1]})
++        assert c.stats()["builds"] == 1 and c.stats()["restores"] == 4
++    finally:
++        c.close()
++
++
+ def test_constants_are_state_ts_and_encode_ts():
+     ts = json.loads(node("""
+         const s = await import(dist + "/bot/state.js");
+diff --git a/bot/tests/test_invariants.py b/bot/tests/test_invariants.py
+index 07896fd..e3677df 100644
+--- a/bot/tests/test_invariants.py
++++ b/bot/tests/test_invariants.py
+@@ -78,6 +78,28 @@ def test_lru_rebuild_path_is_exact(clients):
+                 assert first_difference(got, want) is None, (mode, num)
+ 
+ 
++def test_shared_pool_is_exact(clients):
++    """Two envs on one pool of 3 built levels: a reset restores a level the other env handed back, or rebuilds one
++    the pool evicted. Each env plays exactly as on its own plain client (cache 4: always its own restores)."""
++    rng = random.Random(41)
++    levels = [("adventure", 1), ("puzzle", 3), ("speed", 2), ("adventure", 9)]
++    a, refs = clients(2, pool=3), [clients(), clients()]
++    for j in (0, 1):
++        assert same(a.reset(j, *levels[j]), refs[j].reset(0, *levels[j]))
++    for k in range(16):
++        j = k % 2
++        mode, num = levels[rng.randrange(len(levels))]
++        kw = {"delay": rng.randrange(3), "side": rng.randrange(2), "first": rng.randrange(64),
++              "partner": rng.choice([0, "partner-quick"]), "seed": k, "prefix": rand_bits(50 + k, rng.randrange(10))}
++        assert same(a.reset(j, mode, num, **kw), refs[j].reset(0, mode, num, **kw)), k
++        bits = [rand_bits(100 + 2 * k + e, 20) for e in (0, 1)]
++        got = run(a, bits, repeat=2)
++        for e in (0, 1):
++            assert first_difference([s[e] for s in got], [s[0] for s in run(refs[e], [bits[e]], repeat=2)]) is None, (k, e)
++    st = a.stats()
++    assert st["restores"] > 0 and st["builds"] > len(levels) and st["built"] == 3, st
++
++
+ def test_observation_survives_a_snapshot_round_trip(clients):
+     c = clients()
+     st1 = c.reset(0, "adventure", 3)
+diff --git a/bot/tests/test_vecenv.py b/bot/tests/test_vecenv.py
+index 256f1a6..a2f67f7 100644
+--- a/bot/tests/test_vecenv.py
++++ b/bot/tests/test_vecenv.py
+@@ -10,7 +10,7 @@ import gymnasium
+ import numpy as np
+ import pytest
+ 
+-from fbwg_env import FireboyEnv, LEVELS
++from fbwg_env import EnvClient, FireboyEnv, LEVELS
+ from sampling import TRAINING_STYLES, Curriculum, SelfPlayEnv
+ from vecenv import FireboyVecEnv
+ 
+@@ -37,10 +37,12 @@ def assert_same(a, b, path="obs"):
+         assert type(a) is type(b) and (a is b or a == b), (path, a, b)
+ 
+ 
+-def compare(fns, m, steps, seed=7, sample_options=None, ref_fns=None):
+-    """Steps both vector envs through the same random actions; returns (terminations, truncations) seen."""
++def compare(fns, m, steps, seed=7, sample_options=None, ref_fns=None, probe=None, **vec_kw):
++    """Steps both vector envs through the same random actions; returns (terminations, truncations) seen.
++    probe(vec), if given, runs on the FireboyVecEnv after the last step. The reference's envs hold plain EnvClients:
++    no level pool, one-record resets and zero-frame STEP_BOTH reads, observations into new arrays."""
+     ref = gymnasium.vector.SyncVectorEnv(ref_fns or fns, autoreset_mode=SAME_STEP)
+-    vec = FireboyVecEnv(fns, envs_per_server=m, sample_options=sample_options)
++    vec = FireboyVecEnv(fns, envs_per_server=m, sample_options=sample_options, **vec_kw)
+     try:
+         assert vec.single_observation_space == ref.single_observation_space
+         assert vec.action_space == ref.action_space
+@@ -53,6 +55,8 @@ def compare(fns, m, steps, seed=7, sample_options=None, ref_fns=None):
+             out_r, out_v = ref.step(a), vec.step(a)
+             assert_same(out_r, out_v, f"step{t}")
+             ends += out_r[2].sum(), out_r[3].sum()
++        if probe:
++            probe(vec)
+         return ends
+     finally:
+         ref.close()
+@@ -68,7 +72,10 @@ def curriculum_env(repeat, time_limit, **cur):
+ def test_curriculum(server, repeat, time_limit):
+     """ppo.py's env: Curriculum over the training levels, both sides, delays 0-2, the four partner styles."""
+     fns = [functools.partial(curriculum_env, repeat, time_limit)] * 8
+-    term, trunc = compare(fns, 4, 120)
++
++    def probe(vec):  # the step observed straight into the batch (EnvClient.observe out=)
++        assert vec._direct
++    term, trunc = compare(fns, 4, 120, probe=probe)
+     assert term + trunc >= 16 and trunc > 0 and (repeat == 1 or term > 0), (term, trunc)
+ 
+ 
+@@ -94,10 +101,23 @@ def test_python_partners(server, tmp_path):
+ 
+ 
+ @pytest.mark.parametrize("repeat,time_limit,m", [(3, 150, 4), (1, 45, 2)])
+-def test_selfplay(server, repeat, time_limit, m):
+-    """selfplay.py's env: two agent slots per env, STEP_BOTH, HumanConstraints on the constrained side."""
++def test_selfplay(server, monkeypatch, repeat, time_limit, m):
++    """selfplay.py's env: two agent slots per env, STEP_BOTH, HumanConstraints on the constrained side. Its resets'
++    zero-frame STEP_BOTH reads come from the RESET's two records and never reach the vec env's servers."""
++    reads = []
++    real = EnvClient.step_both
++
++    def step_both(self, bits, repeat=1):
++        reads.append((id(self), repeat))
++        return real(self, bits, repeat)
++    monkeypatch.setattr(EnvClient, "step_both", step_both)
++
++    def probe(vec):
++        assert not vec._direct
++        ours = {id(s.client) for s in vec.servers}
++        assert not [r for r in reads if r[0] in ours] and any(r[1] == 0 for r in reads)
+     fns = [functools.partial(SelfPlayEnv, action_repeat=repeat, time_limit=time_limit)] * 8
+-    term, trunc = compare(fns, m, 100)
++    term, trunc = compare(fns, m, 100, probe=probe)
+     assert term + trunc >= 16 and (repeat == 1 or term > 0), (term, trunc)
+ 
+ 
+@@ -113,14 +133,14 @@ def hook(i, rng):
+ class Hooked(gymnasium.Wrapper):
+     """The reference for sample_options: the same hook called at each option-less reset, rng seeded seed + i."""
+ 
+-    def __init__(self, env, i):
++    def __init__(self, env, i, fn=hook):
+         super().__init__(env)
+-        self.i, self.rng = i, np.random.default_rng(i)
++        self.i, self.rng, self.fn = i, np.random.default_rng(i), fn
+ 
+     def reset(self, *, seed=None, options=None):
+         if seed is not None:
+             self.rng = np.random.default_rng(seed)
+-        return self.env.reset(seed=seed, options=hook(self.i, self.rng) if options is None else options)
++        return self.env.reset(seed=seed, options=self.fn(self.i, self.rng) if options is None else options)
+ 
+ 
+ def test_sample_options(server):
+@@ -129,3 +149,51 @@ def test_sample_options(server):
+     ref = [lambda i=i: Hooked(make(), i) for i in range(4)]
+     term, trunc = compare([make] * 4, 2, 80, sample_options=hook, ref_fns=ref)
+     assert term + trunc >= 4
++
++
++# ---- the shared level pool (FireboyVecEnv pool=, envserver.ts argv[4]) against plain per-env clients ------------
++
++FEW = (("adventure", 1), ("adventure", 4), ("puzzle", 3), ("speed", 2), ("adventure", 9))
++FEW_SET = ",".join(f"{m}-{n}" for m, n in FEW)
++
++
++def few_hook(i, rng):
++    """hook over five levels, so envs keep resetting to levels another env of their server handed back."""
++    mode, num = FEW[rng.integers(len(FEW))]
++    return {**hook(i, rng), "mode": mode, "num": int(num)}
++
++
++def pool_probe(pool, evicts=False):
++    """Every server restored levels from its pool and never kept more than `pool` built; with `evicts`, it built
++    more levels than there are (evicted ones came back as builds)."""
++    def probe(vec):
++        for st in (s.client.stats() for s in vec.servers):
++            assert st["restores"] > 0 and st["built"] <= pool and (not evicts or st["builds"] > len(FEW)), st
++    return probe
++
++
++@pytest.mark.parametrize("pool", [3, 12])
++def test_pool_sample_options(server, pool):
++    """Any side, delay, partner brain, prefix, now and then the scripted bot, over five levels. Pool 3 for 2 envs
++    evicts and rebuilds all the time; 12 never evicts."""
++    def make():
++        return FireboyEnv(action_repeat=2, time_limit=60, shaping=False)
++    ref = [lambda i=i: Hooked(make(), i, few_hook) for i in range(4)]
++    term, trunc = compare([make] * 4, 2, 150, sample_options=few_hook, ref_fns=ref,
++                          probe=pool_probe(pool, evicts=pool == 3), pool=pool)
++    assert term + trunc >= 12
++
++
++def test_pool_curriculum(server):
++    """ppo.py's env: the four scripted partner styles (a scripted brain's model of a level travels with the built
++    level from env to env), both sides, delays 0-2; pool = envs per server + 2."""
++    fns = [functools.partial(curriculum_env, 3, 150, level_set=FEW_SET)] * 8
++    term, trunc = compare(fns, 4, 120, probe=pool_probe(6), pool=6)
++    assert term + trunc >= 16, (term, trunc)
++
++
++def test_pool_selfplay(server):
++    """selfplay.py's env: both records from each RESET, HumanConstraints, a pool of 6 for 4 envs."""
++    fns = [functools.partial(SelfPlayEnv, level_set=FEW_SET, action_repeat=1, time_limit=45)] * 8
++    term, trunc = compare(fns, 4, 100, probe=pool_probe(6), pool=6)
++    assert term + trunc >= 16, (term, trunc)
+diff --git a/bot/vecenv.py b/bot/vecenv.py
+index 15ddd4a..71120c8 100644
+--- a/bot/vecenv.py
++++ b/bot/vecenv.py
+@@ -42,7 +42,7 @@ from gymnasium.vector import AutoresetMode, VectorEnv
+ from gymnasium.vector.utils import batch_space
+ 
+ import fbwg_env
+-from fbwg_env import OP_STEP, OP_STEP_BOTH, STATE_BYTES, EnvClient
++from fbwg_env import OP_STEP, OP_STEP_BOTH, STATE_BYTES, EnvClient, State
+ 
+ 
+ class _Server:
+@@ -81,17 +81,35 @@ class _Server:
+             raise RuntimeError(f"reply is {length} bytes ({len(self.reply)} read), want {want}")
+ 
+ 
++def _copy(s: State) -> State:
++    return State(s.vec.copy(), s.hash, s.dyn.copy())
++
++
+ class _Slot:
+     """The EnvClient a FireboyEnv / SelfPlayEnv holds: env `local` of a shared server, vector env index `index`."""
+ 
+     def __init__(self, server: _Server, local: int, park: Callable[[], None]):
+         self.server, self.client, self.local, self.park = server, server.client, local, park
++        # Both sides' records from the last reset, while no step has run since: a zero-frame step_both reads them
++        # here instead of from the server (the server's RESET returned them; nothing has changed them since).
++        self.read: tuple[State, State] | None = None
++        # Set by the vec env while this env finishes a step: the first observe() writes into these batch rows.
++        self.target: dict[str, np.ndarray] | None = None
+ 
+-    def __getattr__(self, name):  # channels, vec_floats, observe, parse_state, hello, ...
++    def __getattr__(self, name):  # channels, vec_floats, parse_state, hello, ...
+         return getattr(self.client, name)
+ 
++    def observe(self, info, state, side, out=None):
++        if out is None and self.target is not None:
++            out, self.target = self.target, None
++        return self.client.observe(info, state, side, out)
++
+     def reset(self, _env, *args, **kwargs):
+-        return self.client.reset(self.local, *args, **kwargs)
++        self.read = None
++        if "both" in kwargs or "resetBoth" not in self.client.features:
++            return self.client.reset(self.local, *args, **kwargs)
++        self.read = self.client.reset(self.local, *args, both=True, **kwargs)
++        return _copy(self.read[0])
+ 
+     def info(self, _env):
+         return self.client.info(self.local)
+@@ -104,6 +122,7 @@ class _Slot:
+ 
+     def step(self, bits, repeat=1):
+         (b,) = bits
++        self.read = None
+         self.server.submit(self.local, b, repeat, OP_STEP)
+         self.park()
+         return [self.client.parse_state(self.server.reply, self.local * STATE_BYTES)]
+@@ -111,7 +130,10 @@ class _Slot:
+     def step_both(self, bits, repeat=1):
+         (b,) = bits
+         if repeat == 0:  # a read (SelfPlayEnv.reset): runs no frame on any env of the server, touches nothing
++            if self.read is not None:
++                return [(_copy(self.read[0]), _copy(self.read[1]))]
+             return [self.client.step_both([0] * self.server.m, 0)[self.local]]
++        self.read = None
+         self.server.submit(self.local, b, repeat, OP_STEP_BOTH)
+         self.park()
+         at = 2 * self.local * STATE_BYTES
+@@ -124,23 +146,28 @@ class _Slot:
+ 
+ class FireboyVecEnv(VectorEnv):
+     """len(env_fns) envs on len(env_fns) / envs_per_server Node servers. `cache`: levels each env keeps built
+-    (the server's argument; a reset to an evicted level rebuilds it, 30-90 ms, exactly)."""
++    (the server's argument; a reset to an evicted level rebuilds it, 30-90 ms, exactly). `pool` > 0: instead, each
++    server keeps one pool of at most `pool` built levels shared by its envs (EnvClient's `pool`); with pool >=
++    envs_per_server + the levels sampled, nearly every reset is a 3-6 ms restore. Same results either way."""
+ 
+     def __init__(self, env_fns: list[Callable[[], gymnasium.Env]], envs_per_server: int = 8, cache: int = 4,
+-                 sample_options: Callable[[int, np.random.Generator], dict] | None = None, node: str = "node"):
++                 sample_options: Callable[[int, np.random.Generator], dict] | None = None, node: str = "node",
++                 pool: int = 0):
+         super().__init__()
+         n, m = len(env_fns), envs_per_server
+         if n % m:
+             raise ValueError(f"{n} envs do not split into servers of {m}")
+         self.num_envs, self.m = n, m
+         self._pool = ThreadPoolExecutor(n // m)
+-        clients = list(self._pool.map(lambda _: EnvClient(m, node=node, cache=cache), range(n // m)))
+-        # A zero-frame STEP_BOTH (SelfPlayEnv.reset) reads every env of its server, and the server refuses an env
+-        # never reset: give each a level first. Invisible: every reset restores or rebuilds a level exactly.
+-        list(self._pool.map(lambda c: [c.reset(j, "adventure", 1) for j in range(m)], clients))
++        clients = list(self._pool.map(lambda _: EnvClient(m, node=node, cache=cache, pool=pool), range(n // m)))
++        if "resetBoth" not in clients[0].features:
++            # An older server: a zero-frame STEP_BOTH (SelfPlayEnv.reset) reads every env of its server, and the
++            # server refuses an env never reset: give each a level first. Invisible: every reset restores or
++            # rebuilds a level exactly. A newer one returns both records from the RESET (_Slot.read).
++            list(self._pool.map(lambda c: [c.reset(j, "adventure", 1) for j in range(m)], clients))
+         self.servers = [_Server(c) for c in clients]
+-        self.envs = [self._make(fn, _Slot(self.servers[i // m], i % m, functools.partial(self._park, i)))
+-                     for i, fn in enumerate(env_fns)]
++        self._slots = [_Slot(self.servers[i // m], i % m, functools.partial(self._park, i)) for i in range(n)]
++        self.envs = [self._make(fn, slot) for fn, slot in zip(env_fns, self._slots)]
+         self.sample_options = sample_options
+         self.rngs = [np.random.default_rng(i) for i in range(n)]
+         self.metadata = {**self.envs[0].metadata, "autoreset_mode": AutoresetMode.SAME_STEP}
+@@ -149,6 +176,9 @@ class FireboyVecEnv(VectorEnv):
+         self.single_action_space = self.envs[0].action_space
+         self.observation_space = batch_space(self.single_observation_space, n)
+         self.action_space = batch_space(self.single_action_space, n)
++        # Envs whose step returns EnvClient.observe's dict as is and keep no reference to it (FireboyEnv, alone or
++        # in a Curriculum) observe straight into the step's batch (_Slot.target), saving a 90 KB copy each.
++        self._direct = all(self._returns_observe(e) for e in self.envs)
+         # The baton: env i's thread runs once wake[i] is released; when it parks or finishes it releases next[i],
+         # the next env's wake or, at the end of a chain, `back`, which this (calling) thread waits on.
+         self._wake = [threading.Lock() for _ in range(n)]
+@@ -161,6 +191,13 @@ class FireboyVecEnv(VectorEnv):
+         for t in self._threads:
+             t.start()
+ 
++    @staticmethod
++    def _returns_observe(env) -> bool:
++        while type(env).__name__ == "Curriculum" and type(env).__module__ == "sampling":  # step observes nothing
++            env = env.env
++        # Exactly FireboyEnv: its step's one observe after the server's reply is the observation it returns.
++        return type(env) is fbwg_env.FireboyEnv
++
+     @staticmethod
+     def _make(fn, slot: _Slot) -> gymnasium.Env:
+         """fn() with fbwg_env.EnvClient answering `slot` (FireboyEnv and SelfPlayEnv look it up when built)."""
+@@ -257,25 +294,47 @@ class FireboyVecEnv(VectorEnv):
+         self._chain(range(self.num_envs))  # each env decides; a server's STEP goes out when its last env parks
+         if not all(self._parked):
+             self._fail()
+-        for k, s in enumerate(self.servers):  # server by server: its reply, then its envs finish their step
+-            s.receive()
+-            envs = range(k * self.m, (k + 1) * self.m)
+-            self._chain(envs)
+-            if any(self._parked[i] or isinstance(self._out[i], BaseException) for i in envs):
+-                self._fail()
++        batch = None
++        if self._direct:  # a fresh batch each step, as np.stack gives; each env's first observe from here on fills its row
++            space = self.single_observation_space
++            batch = {k: np.empty((self.num_envs, *space[k].shape), np.float32) for k in ("grid", "vec")}
++            rows = [{k: batch[k][i] for k in batch} for i in range(self.num_envs)]
++            for slot, row in zip(self._slots, rows):
++                slot.target = row
++        try:
++            for k, s in enumerate(self.servers):  # server by server: its reply, then its envs finish their step
++                s.receive()
++                envs = range(k * self.m, (k + 1) * self.m)
++                self._chain(envs)
++                if any(self._parked[i] or isinstance(self._out[i], BaseException) for i in envs):
++                    self._fail()
++        finally:
++            if batch is not None:
++                for slot in self._slots:
++                    slot.target = None
+         results = self._out[:]
+         rew = np.array([r[1] for r in results], np.float64)
+         term = np.array([r[2] for r in results], np.bool_)
+         trunc = np.array([r[3] for r in results], np.bool_)
+         fresh = self._reset([(i, None, None) for i in np.flatnonzero(term | trunc)])
++        # The batch holds every observation only if each env returned the very rows it was given; otherwise stack
++        # into new arrays and leave this batch alone (an env may hold a view of it).
++        if batch is not None and not all(r[0].keys() == batch.keys() and all(r[0][k] is rows[i][k] for k in batch)
++                                         for i, r in enumerate(results)):
++            batch = None
+         infos, obs = {}, []
+         for i, (o, _, te, tr, info) in enumerate(results):  # SyncVectorEnv's order
+             if te or tr:
++                if batch is not None:  # the row takes the reset's observation; final_obs keeps its own copy
++                    o = {k: v.copy() for k, v in o.items()}
+                 infos = self._add_info(infos, {"final_obs": o, "final_info": info}, i)
+                 o, info = fresh[i]
++                if batch is not None:
++                    for k in batch:
++                        batch[k][i] = o[k]
+             infos = self._add_info(infos, info, i)
+             obs.append(o)
+-        return self._stack(obs), rew, term, trunc, infos
++        return (batch if batch is not None else self._stack(obs)), rew, term, trunc, infos
+ 
+     @staticmethod
+     def _stack(obs: list) -> dict[str, np.ndarray]:
+diff --git a/engine/src/bot/envserver.ts b/engine/src/bot/envserver.ts
+index 9025831..3375853 100644
+--- a/engine/src/bot/envserver.ts
++++ b/engine/src/bot/envserver.ts
+@@ -1,15 +1,16 @@
+ /**
+  * The training env server: many copies of the real game, driven over a pipe.
+  *
+- * Python starts `node engine/dist/bot/envserver.js <N> [cache]` and owns its
+- * stdin and stdout. Every request and reply is `u32 length` + that many bytes,
++ * Python starts `node engine/dist/bot/envserver.js <N> [cache] [pool]` and owns
++ * its stdin and stdout. Every request and reply is `u32 length` + that many bytes,
+  * little-endian throughout; the first request byte is the op. The messages,
+  * every field, and what the policy may not see are in bot/contract.md.
+  *
+  *   OP_HELLO   -> JSON {schema, engine, state, channels, scale, offset, angles, ...}
+  *   OP_RESET   u16 env, u8 modeLen, mode, u8 num, u8 delay, u8 side, u8 first,
+  *              u8 partner, u8 bot, u8 shadow, u32 seed, u16 prefixLen,
+- *              prefixLen x u8 joint bits                             -> 1 record
++ *              prefixLen x u8 joint bits [, u8 flags]                -> 1 record;
++ *              flags bit 0: 2 records, the bot side's then the other side's
+  *   OP_STEP    u8 repeat, N x u8 joint bits                          -> N records
+  *   OP_STEP_BOTH  as OP_STEP -> 2N records: per env the bot side's, then the
+  *              other side's (with its own partner history); repeat 0 reads only
+@@ -20,6 +21,8 @@
+  *              (shadow, else bot brain) decided for the last frame; 0 if none
+  *   OP_TRACE   u16 env -> JSON {bot, partner}: each server brain's FSM state,
+  *              state trace and plan (scripted brains; null otherwise), for logs
++ *   OP_STATS   (nothing) -> JSON {builds, restores, built}: resets so far that
++ *              built a level or restored one, and the levels built now
+  *
+  * A record is STATE_FLOATS x f32 (state.ts STATE_NAMES), u32 hashLevel, and
+  * ROWS*COLS x u8 dyn bits.
+@@ -29,7 +32,10 @@
+  * with the partner's keys only (frame.ts); only the bot's bits wait out the
+  * delay; the key fields are the bits each frame ran with; each env saves the
+  * global clock around its own frames; each env keeps an LRU of `cache` built
+- * levels (a level plus its snapshot is ~7.5 MB).
++ * levels (a level plus its snapshot is ~7.5 MB). With `pool` > 0 the envs share
++ * one pool of at most `pool` built levels instead (never fewer than the envs
++ * hold): a reset hands its old level back and takes a spare built copy of the
++ * new one, restored, so every level stays built somewhere for the same memory.
+  */
+ import { getClock, setClock } from "../game/game.js";
+ import { SoundBus } from "../flash/flash.js";
+@@ -55,11 +61,49 @@ export const OP_ENCODE = 5;
+ export const OP_TRACE = 6;
+ export const OP_BRAIN = 7;
+ export const OP_STEP_BOTH = 8;
++export const OP_STATS = 9;
++
++/** Resets that built a level and resets that restored one, for OP_STATS. */
++const counts = { builds: 0, restores: 0 };
++
++function build(mode: string, num: number): Built {
++  counts.builds++;
++  return buildLevel(mode, num);
++}
++
++function restore(b: Built): Built {
++  counts.restores++;
++  b.snap.restore();
++  return b;
++}
+ 
+ const CACHE = Number(process.argv[3] ?? 4);
+ if (!(CACHE >= 1)) throw new Error(`cache must be at least 1, got ${process.argv[3]}`);
++const POOL = Number(process.argv[4] ?? 0);
++if (!Number.isInteger(POOL) || POOL < 0) throw new Error(`pool must be a whole number, got ${process.argv[4]}`);
+ if (new Uint8Array(new Float32Array([1]).buffer)[3] !== 0x3f) throw new Error("records are little-endian");
+ 
++/** The shared pool (POOL > 0): built levels no env holds, least recently handed back first; `held` are in use. */
++const spare = new Set<Built>();
++let held = 0;
++
++/** A built copy of the level for a resetting env that has handed its own back: a spare one restored, else built. */
++function fromPool(mode: string, num: number): Built {
++  const key = `${mode}-${num}`;
++  for (const b of spare) {
++    if (b.key === key) {
++      spare.delete(b);
++      return restore(b);
++    }
++  }
++  // ponytail: linear scans of a few dozen spares, a Map per key if POOL ever grows large.
++  for (const b of spare) {
++    if (spare.size + held < POOL) break;
++    spare.delete(b);
++  }
++  return build(mode, num);
++}
++
+ class Env {
+   /** "mode-num" -> built level, least recently reset first. */
+   private cache = new Map<string, Built>();
+@@ -89,16 +133,23 @@ class Env {
+     if (first > 63) throw new Error(`first must be 6-bit, got ${first}`);
+     for (const id of [partner, bot, shadow]) if (id && !BRAIN_IDS[id - 1]) throw new Error(`no brain ${id}`);
+     if (bot && shadow) throw new Error("a bot brain and a shadow brain both on the bot side");
+-    const key = `${mode}-${num}`;
+-    let c = this.cache.get(key);
+-    if (c) {
+-      this.cache.delete(key);
+-      c.snap.restore();
++    let c: Built;
++    if (POOL) {
++      if (this.cur) {
++        spare.add(this.cur);
++        held--;
++        this.cur = null;
++      }
++      c = fromPool(mode, num);
++      held++;
+     } else {
+-      c = buildLevel(mode, num);
++      const key = `${mode}-${num}`;
++      const hit = this.cache.get(key);
++      this.cache.delete(key);
++      c = hit ? restore(hit) : build(mode, num);
++      this.cache.set(key, c);
++      if (this.cache.size > CACHE) this.cache.delete(this.cache.keys().next().value!);
+     }
+-    this.cache.set(key, c);
+-    if (this.cache.size > CACHE) this.cache.delete(this.cache.keys().next().value!);
+     this.cur = c;
+     this.side = side;
+     this.mine = side ? 56 : 7;
+@@ -163,6 +214,9 @@ class Env {
+ 
+   get botSide(): number { return this.side; }
+ 
++  /** Levels this env keeps built (its LRU; 0 with the shared pool). */
++  get built(): number { return this.cache.size; }
++
+   /** The bot-side brain's bits for the last frame (OP_BRAIN). */
+   get lastBrainBits(): number { return this.brainBits; }
+ 
+@@ -235,6 +289,8 @@ const HELLO = Buffer.from(JSON.stringify({
+   slots: { lever: LEVER_SLOTS, pusher: PUSHER_SLOTS, entity: ENTITY_SLOTS, fan: FAN_SLOTS, history: HISTORY },
+   fields: { entity: ENTITY_FIELDS, fan: FAN_FIELDS, history: HISTORY_FIELDS },
+   kinds: KIND, brains: BRAIN_IDS,
++  // Additions a client may use when listed; older servers list none.
++  features: ["pool", "resetBoth", "stats"], cache: CACHE, pool: POOL,
+ }));
+ 
+ /** Decode one request payload and return the reply payload. */
+@@ -246,12 +302,16 @@ function handle(req: Buffer): Uint8Array {
+       const len = req[3];
+       const mode = req.toString("ascii", 4, 4 + len);
+       const at = 4 + len;
+-      const n = req.readUInt16LE(at + 11);
+-      if (req.length !== at + 13 + n) throw new Error(`reset is ${req.length} bytes, want ${at + 13 + n}`);
++      const end = at + 13 + req.readUInt16LE(at + 11);
++      // An optional flags byte after the prefix; bit 0 appends the other side's record (STEP_BOTH's order).
++      if (req.length !== end && req.length !== end + 1) throw new Error(`reset is ${req.length} bytes, want ${end}`);
++      const flags = req.length > end ? req[end] : 0;
++      if (flags & ~1) throw new Error(`unknown reset flags ${flags}`);
+       env.reset(mode, req[at], req[at + 1], req[at + 2], req[at + 3], req[at + 4], req[at + 5], req[at + 6],
+-        req.readUInt32LE(at + 7), req.subarray(at + 13));
+-      const out = new Uint8Array(STATE_BYTES);
++        req.readUInt32LE(at + 7), req.subarray(at + 13, end));
++      const out = new Uint8Array(STATE_BYTES * (1 + (flags & 1)));
+       env.writeState(out, 0);
++      if (flags & 1) env.writeState(out, STATE_BYTES, 1 - env.botSide);
+       return out;
+     }
+     case OP_STEP:
+@@ -279,6 +339,8 @@ function handle(req: Buffer): Uint8Array {
+       return envAt(req.readUInt16LE(1)).traces();
+     case OP_HELLO:
+       return HELLO;
++    case OP_STATS:
++      return Buffer.from(JSON.stringify({ ...counts, built: spare.size + held + envs.reduce((n, e) => n + e.built, 0) }));
+     default:
+       throw new Error(`unknown op ${op}`);
+   }

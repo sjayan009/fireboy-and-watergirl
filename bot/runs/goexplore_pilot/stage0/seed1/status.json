@@ -1,0 +1,24 @@
+{
+ "stage": "stage0",
+ "global_step": 4997120,
+ "total_steps": 4997120,
+ "sps": 1631,
+ "eta_s": 0,
+ "time": "2026-12-05 12:42:30",
+ "update": 1220,
+ "return_mean": 0.11015451987382416,
+ "completion": 0.0,
+ "episodes": 4335,
+ "curriculum": {
+  "adventure-1": {
+   "start": 0.9,
+   "success": 0.0,
+   "spawn": 0.0
+  },
+  "adventure-2": {
+   "start": 0.899874319229158,
+   "success": 0.0,
+   "spawn": 0.0
+  }
+ }
+}

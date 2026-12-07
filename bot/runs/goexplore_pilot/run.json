@@ -1,0 +1,5 @@
+{
+    "stages":  "explore,0",
+    "ship":  false,
+    "train_args":  "--device cuda --levels adventure-1,adventure-2,adventure-3 --explore-minutes 75 --backward-curriculum --stage0-steps 5000000 --num-envs 16 --envs-per-server 4 --repeat 3 --gamma 0.995 --progress-shaping --shaping-scale 10"
+}

@@ -1,0 +1,2 @@
+2026-12-05T19:04:54 start explore try 1 : C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\.venv-train\Scripts\python.exe -u bot\train.py --out "C:\Users\jayan\GeorgiaTech\Research\fireboy-and-watergirl\.claude\worktrees\ai-rl-bot\bot\runs\stuck_a3" --stages explore --resume --levels adventure-3 --explore-minutes 40 --repeat 3 --explore "--mech-weight 1.0 --stratify --servers 4"
+2026-12-05T19:46:08 end explore try 1 : exit 0

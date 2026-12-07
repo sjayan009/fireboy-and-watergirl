@@ -1,0 +1,115 @@
+{
+ "level": "adventure-14",
+ "cells": 37081,
+ "elapsed_s": 359.5,
+ "first_win_s": 58.80419850349426,
+ "best_win_s": 240.8629765510559,
+ "win_decisions": 247,
+ "best_progress": 2.342874706722796,
+ "dps": 2537,
+ "frames_per_s": 31516,
+ "decisions": 911588,
+ "resets": 12145,
+ "replay_frames": 8594412,
+ "rollouts": 12097,
+ "deaths": 916,
+ "wins": 107,
+ "history": [
+  {
+   "t": 30.7,
+   "cells": 7561,
+   "best_progress": 2.1524,
+   "decisions": 108812,
+   "dps": 3547,
+   "win_frames": null
+  },
+  {
+   "t": 60.9,
+   "cells": 12855,
+   "best_progress": 2.2672,
+   "decisions": 191848,
+   "dps": 3152,
+   "win_frames": 903
+  },
+  {
+   "t": 91.1,
+   "cells": 17301,
+   "best_progress": 2.3429,
+   "decisions": 271128,
+   "dps": 2977,
+   "win_frames": 903
+  },
+  {
+   "t": 121.3,
+   "cells": 21090,
+   "best_progress": 2.3429,
+   "decisions": 350676,
+   "dps": 2891,
+   "win_frames": 819
+  },
+  {
+   "t": 151.5,
+   "cells": 23978,
+   "best_progress": 2.3429,
+   "decisions": 426340,
+   "dps": 2813,
+   "win_frames": 774
+  },
+  {
+   "t": 181.8,
+   "cells": 26463,
+   "best_progress": 2.3429,
+   "decisions": 501520,
+   "dps": 2759,
+   "win_frames": 774
+  },
+  {
+   "t": 212.0,
+   "cells": 28707,
+   "best_progress": 2.3429,
+   "decisions": 574168,
+   "dps": 2708,
+   "win_frames": 774
+  },
+  {
+   "t": 242.3,
+   "cells": 30595,
+   "best_progress": 2.3429,
+   "decisions": 638960,
+   "dps": 2637,
+   "win_frames": 741
+  },
+  {
+   "t": 272.6,
+   "cells": 32340,
+   "best_progress": 2.3429,
+   "decisions": 707896,
+   "dps": 2597,
+   "win_frames": 741
+  },
+  {
+   "t": 302.8,
+   "cells": 33904,
+   "best_progress": 2.3429,
+   "decisions": 779164,
+   "dps": 2573,
+   "win_frames": 741
+  },
+  {
+   "t": 333.0,
+   "cells": 35731,
+   "best_progress": 2.3429,
+   "decisions": 850792,
+   "dps": 2555,
+   "win_frames": 741
+  },
+  {
+   "t": 359.2,
+   "cells": 37080,
+   "best_progress": 2.3429,
+   "decisions": 911576,
+   "dps": 2537,
+   "win_frames": 741
+  }
+ ]
+}

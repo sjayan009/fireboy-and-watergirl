@@ -1,0 +1,627 @@
+{
+ "level": "puzzle-5",
+ "cells": 282831,
+ "elapsed_s": 2285.1,
+ "first_win_s": 1827.116456270218,
+ "best_win_s": 1827.116456270218,
+ "win_decisions": 386,
+ "best_progress": 2.301811909303069,
+ "dps": 1747,
+ "frames_per_s": 27257,
+ "decisions": 3991456,
+ "resets": 49932,
+ "replay_frames": 50308755,
+ "rollouts": 49884,
+ "deaths": 0,
+ "wins": 1,
+ "history": [
+  {
+   "t": 30.6,
+   "cells": 9708,
+   "best_progress": 1.8334,
+   "decisions": 106280,
+   "dps": 3468,
+   "win_frames": null
+  },
+  {
+   "t": 60.8,
+   "cells": 16351,
+   "best_progress": 1.8693,
+   "decisions": 178220,
+   "dps": 2930,
+   "win_frames": null
+  },
+  {
+   "t": 91.0,
+   "cells": 21252,
+   "best_progress": 1.8693,
+   "decisions": 234244,
+   "dps": 2573,
+   "win_frames": null
+  },
+  {
+   "t": 121.3,
+   "cells": 26202,
+   "best_progress": 1.8693,
+   "decisions": 290720,
+   "dps": 2397,
+   "win_frames": null
+  },
+  {
+   "t": 151.5,
+   "cells": 31928,
+   "best_progress": 1.8448,
+   "decisions": 352740,
+   "dps": 2328,
+   "win_frames": null
+  },
+  {
+   "t": 181.7,
+   "cells": 37274,
+   "best_progress": 1.8452,
+   "decisions": 410760,
+   "dps": 2260,
+   "win_frames": null
+  },
+  {
+   "t": 212.0,
+   "cells": 42404,
+   "best_progress": 1.8794,
+   "decisions": 467376,
+   "dps": 2205,
+   "win_frames": null
+  },
+  {
+   "t": 242.3,
+   "cells": 47020,
+   "best_progress": 2.1601,
+   "decisions": 520592,
+   "dps": 2149,
+   "win_frames": null
+  },
+  {
+   "t": 272.6,
+   "cells": 52361,
+   "best_progress": 2.1672,
+   "decisions": 580504,
+   "dps": 2130,
+   "win_frames": null
+  },
+  {
+   "t": 302.8,
+   "cells": 57670,
+   "best_progress": 2.1672,
+   "decisions": 635680,
+   "dps": 2099,
+   "win_frames": null
+  },
+  {
+   "t": 333.1,
+   "cells": 62474,
+   "best_progress": 2.1672,
+   "decisions": 686084,
+   "dps": 2059,
+   "win_frames": null
+  },
+  {
+   "t": 363.7,
+   "cells": 67714,
+   "best_progress": 2.1601,
+   "decisions": 745500,
+   "dps": 2050,
+   "win_frames": null
+  },
+  {
+   "t": 393.9,
+   "cells": 72783,
+   "best_progress": 2.1601,
+   "decisions": 803356,
+   "dps": 2039,
+   "win_frames": null
+  },
+  {
+   "t": 424.2,
+   "cells": 77503,
+   "best_progress": 2.1601,
+   "decisions": 859248,
+   "dps": 2026,
+   "win_frames": null
+  },
+  {
+   "t": 454.5,
+   "cells": 82261,
+   "best_progress": 2.1601,
+   "decisions": 912020,
+   "dps": 2007,
+   "win_frames": null
+  },
+  {
+   "t": 485.1,
+   "cells": 86970,
+   "best_progress": 2.1601,
+   "decisions": 970728,
+   "dps": 2001,
+   "win_frames": null
+  },
+  {
+   "t": 515.3,
+   "cells": 91559,
+   "best_progress": 2.1601,
+   "decisions": 1026196,
+   "dps": 1991,
+   "win_frames": null
+  },
+  {
+   "t": 545.6,
+   "cells": 95509,
+   "best_progress": 2.1601,
+   "decisions": 1077992,
+   "dps": 1976,
+   "win_frames": null
+  },
+  {
+   "t": 576.0,
+   "cells": 99718,
+   "best_progress": 2.1601,
+   "decisions": 1131040,
+   "dps": 1964,
+   "win_frames": null
+  },
+  {
+   "t": 606.6,
+   "cells": 104327,
+   "best_progress": 2.1601,
+   "decisions": 1188312,
+   "dps": 1959,
+   "win_frames": null
+  },
+  {
+   "t": 636.9,
+   "cells": 108573,
+   "best_progress": 2.1601,
+   "decisions": 1244128,
+   "dps": 1953,
+   "win_frames": null
+  },
+  {
+   "t": 667.3,
+   "cells": 112418,
+   "best_progress": 2.1601,
+   "decisions": 1294360,
+   "dps": 1940,
+   "win_frames": null
+  },
+  {
+   "t": 697.7,
+   "cells": 116234,
+   "best_progress": 2.1601,
+   "decisions": 1348516,
+   "dps": 1933,
+   "win_frames": null
+  },
+  {
+   "t": 728.4,
+   "cells": 120535,
+   "best_progress": 2.1601,
+   "decisions": 1404292,
+   "dps": 1928,
+   "win_frames": null
+  },
+  {
+   "t": 758.8,
+   "cells": 124358,
+   "best_progress": 2.1601,
+   "decisions": 1455044,
+   "dps": 1918,
+   "win_frames": null
+  },
+  {
+   "t": 789.1,
+   "cells": 128275,
+   "best_progress": 2.1601,
+   "decisions": 1511436,
+   "dps": 1915,
+   "win_frames": null
+  },
+  {
+   "t": 819.5,
+   "cells": 132228,
+   "best_progress": 2.1601,
+   "decisions": 1563760,
+   "dps": 1908,
+   "win_frames": null
+  },
+  {
+   "t": 850.3,
+   "cells": 136161,
+   "best_progress": 2.1601,
+   "decisions": 1615692,
+   "dps": 1900,
+   "win_frames": null
+  },
+  {
+   "t": 880.8,
+   "cells": 139725,
+   "best_progress": 2.1601,
+   "decisions": 1666136,
+   "dps": 1892,
+   "win_frames": null
+  },
+  {
+   "t": 911.2,
+   "cells": 143396,
+   "best_progress": 2.1601,
+   "decisions": 1718888,
+   "dps": 1886,
+   "win_frames": null
+  },
+  {
+   "t": 941.6,
+   "cells": 146869,
+   "best_progress": 2.1601,
+   "decisions": 1766956,
+   "dps": 1876,
+   "win_frames": null
+  },
+  {
+   "t": 971.7,
+   "cells": 150214,
+   "best_progress": 2.1601,
+   "decisions": 1814016,
+   "dps": 1867,
+   "win_frames": null
+  },
+  {
+   "t": 1002.2,
+   "cells": 153272,
+   "best_progress": 2.1601,
+   "decisions": 1860716,
+   "dps": 1857,
+   "win_frames": null
+  },
+  {
+   "t": 1032.6,
+   "cells": 157049,
+   "best_progress": 2.1601,
+   "decisions": 1912732,
+   "dps": 1852,
+   "win_frames": null
+  },
+  {
+   "t": 1063.1,
+   "cells": 160497,
+   "best_progress": 2.1601,
+   "decisions": 1960436,
+   "dps": 1844,
+   "win_frames": null
+  },
+  {
+   "t": 1094.0,
+   "cells": 163903,
+   "best_progress": 2.1601,
+   "decisions": 2008572,
+   "dps": 1836,
+   "win_frames": null
+  },
+  {
+   "t": 1124.4,
+   "cells": 167097,
+   "best_progress": 2.1601,
+   "decisions": 2061608,
+   "dps": 1833,
+   "win_frames": null
+  },
+  {
+   "t": 1154.9,
+   "cells": 170316,
+   "best_progress": 2.1601,
+   "decisions": 2109104,
+   "dps": 1826,
+   "win_frames": null
+  },
+  {
+   "t": 1185.3,
+   "cells": 173927,
+   "best_progress": 2.1601,
+   "decisions": 2163392,
+   "dps": 1825,
+   "win_frames": null
+  },
+  {
+   "t": 1215.5,
+   "cells": 177215,
+   "best_progress": 2.1601,
+   "decisions": 2213408,
+   "dps": 1821,
+   "win_frames": null
+  },
+  {
+   "t": 1246.0,
+   "cells": 180205,
+   "best_progress": 2.1672,
+   "decisions": 2261760,
+   "dps": 1815,
+   "win_frames": null
+  },
+  {
+   "t": 1276.4,
+   "cells": 183680,
+   "best_progress": 2.1672,
+   "decisions": 2315384,
+   "dps": 1814,
+   "win_frames": null
+  },
+  {
+   "t": 1306.9,
+   "cells": 187417,
+   "best_progress": 2.1672,
+   "decisions": 2370140,
+   "dps": 1814,
+   "win_frames": null
+  },
+  {
+   "t": 1337.1,
+   "cells": 190792,
+   "best_progress": 2.1672,
+   "decisions": 2423696,
+   "dps": 1813,
+   "win_frames": null
+  },
+  {
+   "t": 1367.6,
+   "cells": 193808,
+   "best_progress": 2.1672,
+   "decisions": 2470784,
+   "dps": 1807,
+   "win_frames": null
+  },
+  {
+   "t": 1398.1,
+   "cells": 197630,
+   "best_progress": 2.1672,
+   "decisions": 2525852,
+   "dps": 1807,
+   "win_frames": null
+  },
+  {
+   "t": 1428.5,
+   "cells": 201261,
+   "best_progress": 2.1672,
+   "decisions": 2580568,
+   "dps": 1806,
+   "win_frames": null
+  },
+  {
+   "t": 1458.7,
+   "cells": 204328,
+   "best_progress": 2.1672,
+   "decisions": 2629016,
+   "dps": 1802,
+   "win_frames": null
+  },
+  {
+   "t": 1489.1,
+   "cells": 207307,
+   "best_progress": 2.1672,
+   "decisions": 2679696,
+   "dps": 1799,
+   "win_frames": null
+  },
+  {
+   "t": 1519.6,
+   "cells": 210684,
+   "best_progress": 2.1672,
+   "decisions": 2734752,
+   "dps": 1800,
+   "win_frames": null
+  },
+  {
+   "t": 1550.0,
+   "cells": 214012,
+   "best_progress": 2.1672,
+   "decisions": 2790088,
+   "dps": 1800,
+   "win_frames": null
+  },
+  {
+   "t": 1580.5,
+   "cells": 217422,
+   "best_progress": 2.1672,
+   "decisions": 2843520,
+   "dps": 1799,
+   "win_frames": null
+  },
+  {
+   "t": 1610.9,
+   "cells": 220512,
+   "best_progress": 2.1672,
+   "decisions": 2896124,
+   "dps": 1798,
+   "win_frames": null
+  },
+  {
+   "t": 1641.3,
+   "cells": 223758,
+   "best_progress": 2.1672,
+   "decisions": 2949704,
+   "dps": 1797,
+   "win_frames": null
+  },
+  {
+   "t": 1671.8,
+   "cells": 226835,
+   "best_progress": 2.1672,
+   "decisions": 3000160,
+   "dps": 1795,
+   "win_frames": null
+  },
+  {
+   "t": 1702.1,
+   "cells": 229578,
+   "best_progress": 2.1672,
+   "decisions": 3045228,
+   "dps": 1789,
+   "win_frames": null
+  },
+  {
+   "t": 1732.5,
+   "cells": 232842,
+   "best_progress": 2.1672,
+   "decisions": 3101472,
+   "dps": 1790,
+   "win_frames": null
+  },
+  {
+   "t": 1763.0,
+   "cells": 235568,
+   "best_progress": 2.1672,
+   "decisions": 3150988,
+   "dps": 1787,
+   "win_frames": null
+  },
+  {
+   "t": 1793.6,
+   "cells": 238130,
+   "best_progress": 2.1672,
+   "decisions": 3194560,
+   "dps": 1781,
+   "win_frames": null
+  },
+  {
+   "t": 1824.1,
+   "cells": 241009,
+   "best_progress": 2.1672,
+   "decisions": 3243804,
+   "dps": 1778,
+   "win_frames": null
+  },
+  {
+   "t": 1854.6,
+   "cells": 244183,
+   "best_progress": 2.3018,
+   "decisions": 3298468,
+   "dps": 1779,
+   "win_frames": 1158
+  },
+  {
+   "t": 1885.2,
+   "cells": 246893,
+   "best_progress": 2.3018,
+   "decisions": 3347084,
+   "dps": 1775,
+   "win_frames": 1158
+  },
+  {
+   "t": 1915.7,
+   "cells": 249625,
+   "best_progress": 2.3018,
+   "decisions": 3397052,
+   "dps": 1773,
+   "win_frames": 1158
+  },
+  {
+   "t": 1946.0,
+   "cells": 252587,
+   "best_progress": 2.3018,
+   "decisions": 3450020,
+   "dps": 1773,
+   "win_frames": 1158
+  },
+  {
+   "t": 1976.6,
+   "cells": 255654,
+   "best_progress": 2.3018,
+   "decisions": 3503008,
+   "dps": 1772,
+   "win_frames": 1158
+  },
+  {
+   "t": 2007.3,
+   "cells": 257939,
+   "best_progress": 2.3018,
+   "decisions": 3547260,
+   "dps": 1767,
+   "win_frames": 1158
+  },
+  {
+   "t": 2037.8,
+   "cells": 260635,
+   "best_progress": 2.3018,
+   "decisions": 3595456,
+   "dps": 1764,
+   "win_frames": 1158
+  },
+  {
+   "t": 2068.2,
+   "cells": 263547,
+   "best_progress": 2.3018,
+   "decisions": 3647060,
+   "dps": 1763,
+   "win_frames": 1158
+  },
+  {
+   "t": 2098.7,
+   "cells": 266690,
+   "best_progress": 2.3018,
+   "decisions": 3700212,
+   "dps": 1763,
+   "win_frames": 1158
+  },
+  {
+   "t": 2129.3,
+   "cells": 269141,
+   "best_progress": 2.3018,
+   "decisions": 3745840,
+   "dps": 1759,
+   "win_frames": 1158
+  },
+  {
+   "t": 2159.8,
+   "cells": 272212,
+   "best_progress": 2.3018,
+   "decisions": 3799332,
+   "dps": 1759,
+   "win_frames": 1158
+  },
+  {
+   "t": 2190.3,
+   "cells": 274872,
+   "best_progress": 2.3018,
+   "decisions": 3849440,
+   "dps": 1758,
+   "win_frames": 1158
+  },
+  {
+   "t": 2221.0,
+   "cells": 277276,
+   "best_progress": 2.3018,
+   "decisions": 3893928,
+   "dps": 1753,
+   "win_frames": 1158
+  },
+  {
+   "t": 2251.6,
+   "cells": 280030,
+   "best_progress": 2.3018,
+   "decisions": 3939392,
+   "dps": 1750,
+   "win_frames": 1158
+  },
+  {
+   "t": 2282.1,
+   "cells": 282702,
+   "best_progress": 2.3018,
+   "decisions": 3988420,
+   "dps": 1748,
+   "win_frames": 1158
+  },
+  {
+   "t": 2284.2,
+   "cells": 282829,
+   "best_progress": 2.3018,
+   "decisions": 3991432,
+   "dps": 1747,
+   "win_frames": 1158
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "level": "adventure-6",
+ "cells": 65868,
+ "elapsed_s": 442.4,
+ "first_win_s": 141.55886101722717,
+ "best_win_s": 170.1508011817932,
+ "win_decisions": 676,
+ "best_progress": 1.4943181816488504,
+ "dps": 3744,
+ "frames_per_s": 94648,
+ "decisions": 1656020,
+ "resets": 30602,
+ "replay_frames": 36902223,
+ "rollouts": 30554,
+ "deaths": 14952,
+ "wins": 65,
+ "won": true,
+ "demo_frames": 1332,
+ "raw_frames": 2028,
+ "demo_seconds": 51.2,
+ "raw_hash": 1637600208,
+ "verified": true,
+ "routes": 1,
+ "route_frames": [
+  1332
+ ],
+ "wins_kept": 60
+}

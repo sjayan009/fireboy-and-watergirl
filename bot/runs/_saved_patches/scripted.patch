@@ -1,0 +1,242 @@
+﻿diff --git a/engine/src/bot/nav.ts b/engine/src/bot/nav.ts
+index 6e575fc..68b7c3c 100644
+--- a/engine/src/bot/nav.ts
++++ b/engine/src/bot/nav.ts
+@@ -322,11 +322,12 @@ export class NavGraph {
+   id = "";
+   private get windSig(): string { return this.winds.map((w) => `${w.x0},${w.y0},${w.x1},${w.y1},${w.dir}`).join(";"); }
+ 
++  /** `noStand`: solid cells with nothing to stand on over their middle (a platform's end that stops mid-cell). */
+   constructor(readonly g: Uint8Array, readonly soft?: Uint8Array, readonly shared?: Map<string, Edge[]>,
+-    readonly winds: readonly Wind[] = []) {
++    readonly winds: readonly Wind[] = [], readonly noStand?: Uint8Array) {
+     for (let r = 1; r < ROWS - 1; r++) {
+       for (let c = 0; c < COLS; c++) {
+-        if (g[r * COLS + c] !== FREE) continue;
++        if (g[r * COLS + c] !== FREE || noStand?.[(r + 1) * COLS + c]) continue;
+         const head = kindAt(g, r - 1, c);
+         if (head === WALL || head === CR || head === CL) continue;
+         const k = kindAt(g, r + 1, c);
+@@ -408,7 +409,9 @@ export class NavGraph {
+         // Landed: brake toward the landing column for a few frames, as the controller does; where that column has
+         // nowhere to stand (the low end of a slope), on to a target column next to it, as the controller goes on.
+         const land = { ...b };
+-        for (const tcol of jump && Math.abs(tc - b.x) < 1.2 && Math.round(b.x) !== tc ? [Math.round(b.x), tc] : [Math.round(b.x)]) {
++        // (Not off something with nowhere to stand: a hanging platform's end tips under a walk.)
++        const bare = !!this.noStand?.[Math.round(b.y + FEET + 0.3) * COLS + Math.round(b.x)];
++        for (const tcol of jump && !bare && Math.abs(tc - b.x) < 1.2 && Math.round(b.x) !== tc ? [Math.round(b.x), tc] : [Math.round(b.x)]) {
+           Object.assign(b, land);
+           let ok = true;
+           for (let k = 0; k < 10 && (Math.abs(b.vx) > 0.3 || k < 2); k++) {
+@@ -463,7 +466,7 @@ export class NavGraph {
+     let h1 = 2166136261, h2 = 5381;
+     for (let rr = Math.max(0, r - 5); rr < ROWS; rr++) {
+       for (let cc = Math.max(0, c - 8); cc <= Math.min(COLS - 1, c + 8); cc++) {
+-        const v = this.g[rr * COLS + cc];
++        const v = this.g[rr * COLS + cc] + (this.noStand?.[rr * COLS + cc] ? 16 : 0);
+         h1 = Math.imul(h1 ^ v, 16777619);
+         h2 = (Math.imul(h2, 33) + v) | 0;
+       }
+diff --git a/engine/src/bot/scripted.ts b/engine/src/bot/scripted.ts
+index d8d9275..82336f2 100644
+--- a/engine/src/bot/scripted.ts
++++ b/engine/src/bot/scripted.ts
+@@ -152,6 +152,7 @@ interface Model {
+   /** Graphs by arrangement, the loose bodies' cells now, and how many new graphs the current plan may still build. */
+   byConfig: Map<string, NavGraph>;
+   othersCov: Set<number>;
++  othersHalf: Set<number>;
+   othersSig: string;
+   boxSig: string[];
+   othersAt: number;
+@@ -191,8 +192,12 @@ const livePose = (b: Ported): Pose => ({ x: b.GetPosition().x, y: b.GetPosition(
+ 
+ const SAMPLES: [number, number][] = [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]];
+ 
+-/** Cells a body covers at a pose: at least two of four sample points per cell inside a shape. */
+-function raster(body: Ported, pose: Pose, out: Set<number>): void {
++/**
++ * Cells a body covers at a pose: at least two of four sample points per cell inside a shape. `half` gets the
++ * covered cells only one side of whose middle is inside (a platform's end that stops mid-cell: solid, but
++ * nothing to stand on over the cell's middle), and -1 - i for a cell i covered on both sides (see standless).
++ */
++function raster(body: Ported, pose: Pose, out: Set<number>, half?: Set<number>): void {
+   const cs = Math.cos(pose.a), sn = Math.sin(pose.a);
+   for (let s = body.GetShapeList(); s; s = s.GetNext()) {
+     if (s.IsSensor()) continue;
+@@ -227,9 +232,15 @@ function raster(body: Ported, pose: Pose, out: Set<number>): void {
+     const c0 = Math.max(0, Math.round(Math.min(...xs))), c1 = Math.min(COLS - 1, Math.round(Math.max(...xs)));
+     for (let r = r0; r <= r1; r++) {
+       for (let c = c0; c <= c1; c++) {
+-        let n = 0;
+-        for (const [dx, dy] of SAMPLES) if (inside(c + dx, r + dy)) n++;
+-        if (n >= 2) out.add(r * COLS + c);
++        let n = 0, sides = 0;
++        SAMPLES.forEach(([dx, dy], k) => { if (inside(c + dx, r + dy)) { n++; sides |= 1 << (k & 1); } });
++        if (n >= 2) {
++          out.add(r * COLS + c);
++          if (half) {
++            if (sides !== 3) half.add(r * COLS + c);
++            else half.add(-1 - (r * COLS + c));
++          }
++        }
+       }
+     }
+   }
+@@ -399,7 +410,7 @@ function buildModel(lv: Ported): Model {
+   const soft = new Uint8Array(ROWS * COLS);
+   for (const k of keys) if (k.kind === K.Lever) for (const c of k.cells) soft[c] = 1;
+   return { table, base, movers, leverMover, leverFan, fans, buttonMover, buttonKey, boxes, others, hanging, keys, doors, soft, graphs: new Map(),
+-    paths: new Map(), byConfig: new Map(), othersCov: new Set(), othersSig: "", boxSig: [], othersAt: -1, edgeCache: [new Map(), new Map()] };
++    paths: new Map(), byConfig: new Map(), othersCov: new Set(), othersHalf: new Set(), othersSig: "", boxSig: [], othersAt: -1, edgeCache: [new Map(), new Map()] };
+ }
+ 
+ // ---- arrangements and graphs ----------------------------------------------
+@@ -426,14 +437,18 @@ function graphFor(md: Model, who: number, cfg: Config): NavGraph {
+   const known = md.byConfig.get(key);
+   if (known) return known;
+   const cov = new Set<number>(md.othersCov);
+-  md.movers.forEach((m, i) => raster(m.body, poseAt(m, (trig >> i) & 1 ? m.trig : m.rest), cov));
+-  md.boxes.forEach((b, i) => raster(b.body, cfg.boxes[i] ? b.places[cfg.boxes[i] - 1] : livePose(b.body), cov));
+-  const sig = `${who}:${fanBits}:${[...cov].sort((a, b) => a - b).join(",")}`;
++  const half = new Set<number>(md.othersHalf);
++  md.movers.forEach((m, i) => raster(m.body, poseAt(m, (trig >> i) & 1 ? m.trig : m.rest), cov, half));
++  md.boxes.forEach((b, i) => raster(b.body, cfg.boxes[i] ? b.places[cfg.boxes[i] - 1] : livePose(b.body), cov, half));
++  const bare = standless(md.base[who], half);
++  const sig = `${who}:${fanBits}:${[...cov].sort((a, b) => a - b).join(",")}:${bare.join(",")}`;
+   let g = md.graphs.get(sig);
+   if (!g) {
+     const cells = md.base[who].slice();
+     for (const i of cov) cells[i] = WALL;
+-    g = new NavGraph(cells, md.soft, md.edgeCache[who], md.fans.filter((_, j) => (fanBits >> j) & 1).map((f) => f.wind));
++    let noStand: Uint8Array | undefined;
++    if (bare.length) { noStand = new Uint8Array(ROWS * COLS); for (const i of bare) noStand[i] = 1; }
++    g = new NavGraph(cells, md.soft, md.edgeCache[who], md.fans.filter((_, j) => (fanBits >> j) & 1).map((f) => f.wind), noStand);
+     let h = 2166136261;
+     for (let i = 0; i < sig.length; i++) h = Math.imul(h ^ sig.charCodeAt(i), 16777619);
+     g.id = `${who}:${cov.size}:${h >>> 0}`;
+@@ -444,21 +459,40 @@ function graphFor(md: Model, who: number, cfg: Config): NavGraph {
+   return g;
+ }
+ 
++/**
++ * Body cells with nothing under the middle of their column to stand on: only half covered (by every body
++ * there), over nothing solid in the level itself.
++ */
++function standless(base: Uint8Array, half: Set<number>): number[] {
++  const out: number[] = [];
++  for (const i of half) if (i >= 0 && !half.has(-1 - i) && base[i] !== WALL) out.push(i);
++  return out.sort((a, b) => a - b);
++}
++
+ /** Rasterise the bodies nobody drives (balls, seesaws, pulleys, loose platforms) as they are now. */
+ function refreshOthers(md: Model): void {
+   const cov = new Set<number>();
++  const half = new Set<number>();
++  md.othersHalf = half;
+   for (const o of md.others) {
+-    if (!md.hanging.includes(o)) { raster(o, livePose(o), cov); continue; }
+-    // A hanging platform tips under a character near either end (it hangs from one point): only its middle counts
+-    // as somewhere to stand.
+-    const own = new Set<number>();
+-    raster(o, livePose(o), own);
+-    const cols = [...own].map((i) => i % COLS);
+-    const lo = Math.min(...cols), hi = Math.max(...cols);
+-    for (const i of own) if (hi - lo < 2 || (i % COLS !== lo && i % COLS !== hi)) cov.add(i);
++    if (!md.hanging.includes(o)) { raster(o, livePose(o), cov, half); continue; }
++    // A hanging platform hangs from its centre and turns freely about it: a character standing 0.3 off the
++    // centre tips it over within 3 s, and one landing or taking off off-centre sets it spinning for good
++    // (measured headlessly, adventure 2). Only the column over its centre, and only while it lies flat, is
++    // somewhere to stand; the rest of it is solid all the same.
++    const pose = livePose(o);
++    const flat = Math.abs(Math.sin(pose.a)) < 0.15;
++    const own = new Set<number>(), ownHalf = new Set<number>();
++    raster(o, pose, own, ownHalf);
++    const mid = Math.round(pose.x);
++    for (const i of own) {
++      cov.add(i);
++      if (!flat || i % COLS !== mid) half.add(i);
++      else half.add(ownHalf.has(i) ? i : -1 - i);
++    }
+   }
+   md.othersCov = cov;
+-  md.othersSig = [...cov].sort((a, b) => a - b).join(",");
++  md.othersSig = [...cov].sort((a, b) => a - b).join(",") + "|" + [...half].sort((a, b) => a - b).join(",");
+ }
+ 
+ /** The boxes' cells as they are now (every frame: pushing moves them). */
+@@ -732,6 +766,7 @@ export class ScriptedBrain implements BotBrain {
+   private seen = new Set<string>();
+   private othersAt = -1;
+   private othersCov = new Set<number>();
++  private othersHalf = new Set<number>();
+   private othersSig = "";
+   private stuck = { x: 0, y: 0, frames: 0 };
+   private retreat = 0;
+@@ -808,6 +843,7 @@ export class ScriptedBrain implements BotBrain {
+     this.seen = new Set();
+     this.othersAt = -1;
+     this.othersCov = new Set();
++    this.othersHalf = new Set();
+     this.othersSig = "";
+     this.stuck = { x: 0, y: 0, frames: 0 };
+     this.retreat = 0;
+@@ -975,9 +1011,11 @@ export class ScriptedBrain implements BotBrain {
+       refreshOthers(md);
+       this.othersAt = lv.timecount;
+       this.othersCov = md.othersCov;
++      this.othersHalf = md.othersHalf;
+       this.othersSig = md.othersSig;
+     }
+     md.othersCov = this.othersCov;
++    md.othersHalf = this.othersHalf;
+     md.othersSig = this.othersSig;
+     refreshBoxes(md);
+     const cfg = this.liveConfig(lv);
+@@ -1435,7 +1473,7 @@ export class ScriptedBrain implements BotBrain {
+     if (me.latched) return this.bits(0, false);
+     // A landing on a platform that swings: wait until it is nearly still (it is where the cells say only then).
+     const to = g.nodes[e.to];
+-    if (to && this.swinging(cellOf(to.r + 1, to.c))) return this.bits(steer(me.x, me.vx, node.c), false);
++    if (to && this.md!.hanging.length && this.plank(cellOf(to.r + 1, to.c)) === 1) return this.bits(steer(me.x, me.vx, node.c), false);
+     const want = along.indexOf(e.to);
+     // Jump now if the predictor lands it on the move's target (or further along the way), and survives a
+     // take-off a little off from here: more so the more frames our keys take to arrive.
+@@ -1468,6 +1506,11 @@ export class ScriptedBrain implements BotBrain {
+       return this.bits(0, false);
+     };
+     if (e.vx0 === 0) {
++      // Up on a hanging platform there is no waiting: it tips. Go as soon as the predictor allows.
++      if (this.md!.hanging.length && this.plank(cellOf(node.r + 1, node.c)) >= 0 && ok(steer(me.x, me.vx, node.c))) {
++        this.jumpTries = 0;
++        return this.leap(e, 0);
++      }
+       const tx0 = node.c + (e.x0 ?? 0);
+       // On a slope there is no standing still to line up: go as soon as the predictor allows (with keys that land
+       // late, only while we really are on our feet: a jump pressed in the air is lost).
+@@ -1501,16 +1544,19 @@ export class ScriptedBrain implements BotBrain {
+     return this.bits(this.guard(g, me, d), false);
+   }
+ 
+-  /** True if a hanging platform moving faster than a crawl covers the cell. */
+-  private swinging(cell: number): boolean {
++  /**
++   * The hanging platform covering the cell: 1 if it is moving faster than a crawl or tilted (it is where the
++   * cells say only when still and flat), 0 if it is still, -1 if none covers it.
++   */
++  private plank(cell: number): number {
+     for (const b of this.md!.hanging) {
+-      const v = b.GetLinearVelocity();
+-      if (Math.abs(v.x) + Math.abs(v.y) < 0.6) continue;
+       const cov = new Set<number>();
+       raster(b, livePose(b), cov);
+-      if (cov.has(cell)) return true;
++      if (!cov.has(cell)) continue;
++      const v = b.GetLinearVelocity();
++      return Math.abs(v.x) + Math.abs(v.y) + 2 * Math.abs(b.GetAngularVelocity()) > 0.6 || Math.abs(Math.sin(b.GetAngle())) > 0.15 ? 1 : 0;
+     }
+-    return false;
++    return -1;
+   }
+ 
+   /** Jump for edge e: in the air, only a jump we took steers to its column. */

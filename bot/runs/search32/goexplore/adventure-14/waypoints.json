@@ -1,0 +1,190 @@
+{
+ "level": "adventure-14",
+ "spacing": 3.0,
+ "radius": 1.5,
+ "lookahead": 3,
+ "routes": [
+  {
+   "frames": 411,
+   "fire": [
+    {
+     "kind": "move",
+     "frame": 47,
+     "x": 12.972,
+     "y": 15.054
+    },
+    {
+     "kind": "move",
+     "frame": 70,
+     "x": 10.261,
+     "y": 13.339
+    },
+    {
+     "kind": "move",
+     "frame": 91,
+     "x": 4.91,
+     "y": 14.687
+    },
+    {
+     "kind": "move",
+     "frame": 142,
+     "x": 2.05,
+     "y": 25.247
+    },
+    {
+     "kind": "move",
+     "frame": 175,
+     "x": 4.565,
+     "y": 23.518
+    },
+    {
+     "kind": "move",
+     "frame": 209,
+     "x": 8.261,
+     "y": 18.83
+    },
+    {
+     "kind": "move",
+     "frame": 227,
+     "x": 11.413,
+     "y": 19.714
+    },
+    {
+     "kind": "lever",
+     "frame": 241,
+     "x": 11.164,
+     "y": 21.023,
+     "slot": 0,
+     "value": 0
+    },
+    {
+     "kind": "lever",
+     "frame": 241,
+     "x": 11.166,
+     "y": 21.023,
+     "slot": 1,
+     "value": 0
+    },
+    {
+     "kind": "lever",
+     "frame": 247,
+     "x": 10.785,
+     "y": 21.04,
+     "slot": 0,
+     "value": -1
+    },
+    {
+     "kind": "lever",
+     "frame": 249,
+     "x": 10.765,
+     "y": 21.048,
+     "slot": 1,
+     "value": -1
+    },
+    {
+     "kind": "move",
+     "frame": 309,
+     "x": 16.579,
+     "y": 22.706
+    },
+    {
+     "kind": "move",
+     "frame": 324,
+     "x": 20.513,
+     "y": 26.562
+    },
+    {
+     "kind": "move",
+     "frame": 352,
+     "x": 27.769,
+     "y": 26.691
+    },
+    {
+     "kind": "move",
+     "frame": 389,
+     "x": 34.039,
+     "y": 26.665
+    },
+    {
+     "kind": "end",
+     "frame": 411,
+     "x": 34.059,
+     "y": 26.665
+    }
+   ],
+   "water": [
+    {
+     "kind": "move",
+     "frame": 27,
+     "x": 25.154,
+     "y": 14.907
+    },
+    {
+     "kind": "move",
+     "frame": 69,
+     "x": 22.511,
+     "y": 17.176
+    },
+    {
+     "kind": "move",
+     "frame": 94,
+     "x": 19.781,
+     "y": 19.864
+    },
+    {
+     "kind": "move",
+     "frame": 290,
+     "x": 22.283,
+     "y": 23.797
+    },
+    {
+     "kind": "move",
+     "frame": 310,
+     "x": 20.626,
+     "y": 26.443
+    },
+    {
+     "kind": "move",
+     "frame": 336,
+     "x": 17.355,
+     "y": 23.436
+    },
+    {
+     "kind": "move",
+     "frame": 361,
+     "x": 11.799,
+     "y": 26.665
+    },
+    {
+     "kind": "end",
+     "frame": 411,
+     "x": 11.063,
+     "y": 26.665
+    }
+   ]
+  }
+ ],
+ "report": {
+  "level": "adventure-14",
+  "routes": 1,
+  "route_frames": [
+   411
+  ],
+  "waypoints": [
+   [
+    16,
+    8
+   ]
+  ],
+  "own": [
+   1.0
+  ],
+  "cross_route0": [],
+  "late_route0": {
+   "delay": 2,
+   "won": true,
+   "progress": 1.0
+  },
+  "idle": 0.0
+ }
+}

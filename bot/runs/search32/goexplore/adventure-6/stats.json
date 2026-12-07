@@ -1,0 +1,139 @@
+{
+ "level": "adventure-6",
+ "cells": 65868,
+ "elapsed_s": 442.4,
+ "first_win_s": 141.55886101722717,
+ "best_win_s": 170.1508011817932,
+ "win_decisions": 676,
+ "best_progress": 1.4943181816488504,
+ "dps": 3744,
+ "frames_per_s": 94648,
+ "decisions": 1656020,
+ "resets": 30602,
+ "replay_frames": 36902223,
+ "rollouts": 30554,
+ "deaths": 14952,
+ "wins": 65,
+ "history": [
+  {
+   "t": 30.5,
+   "cells": 9966,
+   "best_progress": 0.8676,
+   "decisions": 149344,
+   "dps": 4901,
+   "win_frames": null
+  },
+  {
+   "t": 60.7,
+   "cells": 19335,
+   "best_progress": 0.9866,
+   "decisions": 285180,
+   "dps": 4700,
+   "win_frames": null
+  },
+  {
+   "t": 90.9,
+   "cells": 25891,
+   "best_progress": 1.1586,
+   "decisions": 417304,
+   "dps": 4591,
+   "win_frames": null
+  },
+  {
+   "t": 121.1,
+   "cells": 31106,
+   "best_progress": 1.1875,
+   "decisions": 541400,
+   "dps": 4470,
+   "win_frames": null
+  },
+  {
+   "t": 151.4,
+   "cells": 37589,
+   "best_progress": 1.4714,
+   "decisions": 657312,
+   "dps": 4341,
+   "win_frames": 2241
+  },
+  {
+   "t": 181.7,
+   "cells": 42446,
+   "best_progress": 1.4889,
+   "decisions": 763400,
+   "dps": 4202,
+   "win_frames": 2028
+  },
+  {
+   "t": 211.9,
+   "cells": 46389,
+   "best_progress": 1.4889,
+   "decisions": 865468,
+   "dps": 4083,
+   "win_frames": 2028
+  },
+  {
+   "t": 242.4,
+   "cells": 49907,
+   "best_progress": 1.4943,
+   "decisions": 969428,
+   "dps": 4000,
+   "win_frames": 2028
+  },
+  {
+   "t": 272.6,
+   "cells": 52823,
+   "best_progress": 1.4943,
+   "decisions": 1071272,
+   "dps": 3930,
+   "win_frames": 2028
+  },
+  {
+   "t": 302.9,
+   "cells": 55561,
+   "best_progress": 1.4943,
+   "decisions": 1174524,
+   "dps": 3878,
+   "win_frames": 2028
+  },
+  {
+   "t": 333.1,
+   "cells": 58137,
+   "best_progress": 1.4943,
+   "decisions": 1275772,
+   "dps": 3829,
+   "win_frames": 2028
+  },
+  {
+   "t": 363.6,
+   "cells": 60365,
+   "best_progress": 1.4943,
+   "decisions": 1382484,
+   "dps": 3802,
+   "win_frames": 2028
+  },
+  {
+   "t": 393.8,
+   "cells": 62496,
+   "best_progress": 1.4943,
+   "decisions": 1489204,
+   "dps": 3781,
+   "win_frames": 2028
+  },
+  {
+   "t": 424.1,
+   "cells": 64627,
+   "best_progress": 1.4943,
+   "decisions": 1593632,
+   "dps": 3758,
+   "win_frames": 2028
+  },
+  {
+   "t": 442.3,
+   "cells": 65868,
+   "best_progress": 1.4943,
+   "decisions": 1656004,
+   "dps": 3744,
+   "win_frames": 2028
+  }
+ ]
+}

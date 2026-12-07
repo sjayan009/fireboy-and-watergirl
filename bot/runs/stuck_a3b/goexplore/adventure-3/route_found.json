@@ -1,0 +1,9 @@
+{
+ "level": "adventure-3",
+ "won": true,
+ "demo_frames": 921,
+ "raw_frames": 1807,
+ "demo_seconds": 35.4,
+ "verified": true,
+ "how": "stuck_a3b search (--stratify levers+buttons, --mech-weight 1.0, 80 min) to Fireboy home with the lever pulled, then Watergirl walking left into her door from the search's best positions"
+}

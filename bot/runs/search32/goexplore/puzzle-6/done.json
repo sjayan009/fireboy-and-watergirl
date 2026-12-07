@@ -1,0 +1,28 @@
+{
+ "level": "puzzle-6",
+ "cells": 48212,
+ "elapsed_s": 3092.2,
+ "first_win_s": 2472.683887243271,
+ "best_win_s": 2631.0099914073944,
+ "win_decisions": 1213,
+ "best_progress": 1.9112380887381732,
+ "dps": 1541,
+ "frames_per_s": 41893,
+ "decisions": 4763988,
+ "resets": 105833,
+ "replay_frames": 115246098,
+ "rollouts": 105785,
+ "deaths": 65084,
+ "wins": 207,
+ "won": true,
+ "demo_frames": 2538,
+ "raw_frames": 3637,
+ "demo_seconds": 97.6,
+ "raw_hash": 3988119539,
+ "verified": true,
+ "routes": 1,
+ "route_frames": [
+  2538
+ ],
+ "wins_kept": 60
+}
