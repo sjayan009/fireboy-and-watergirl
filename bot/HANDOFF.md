@@ -7,7 +7,24 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
-## UPDATE ~20:45 Dec 6: batch 2 done; newest
+## UPDATE ~01:30 Dec 7: plan v2 approved, M0 under way; NEWEST, read this first
+- Plan: bot/results/plan_v2_2026-12-07.md = the core rebuild plan + the ChatGPT audit's checked claims. Owner calls:
+  controller spike (M1c) in parallel with M1; one branch now; adventure 4 by bisect, not the full ablation;
+  personal project, not GT research.
+- ONE BRANCH: ai-rl-bot-nav and origin/main are merged into ai-rl-bot (202464f, ab3a027). Work here, not in the nav
+  worktree. Keep that worktree on disk: its bot/runs (seg_pilot1, wp_pilot1/2) is the only copy of the RL baselines.
+- Runs `full` and `search32` were restarted at 22:22 Dec 6 by the logon task (stop_run never wrote `stopped`). Both
+  stopped; stop_run now writes the marker and start_run clears it (6d7d602).
+- Recording guard (in the main merge): an attempt a bot drove at any frame is never handed to onLocalAttempt;
+  solobottest covers it (mutation-checked).
+- dd47304: sampling.training_levels (held-out guard that fires), Wilson intervals in evalselfplay, CI skips the two
+  torch tests, move-cache bug fixed (off-graph spots all shared node -1), routes carry `lens` (frames per move),
+  plan_all records sha/settings/budgets/seconds-cap hits. Suites: engine test, pytest 229 passed, app tsc clean.
+- Next in M0: adventure 4 cause (loose-body novelty on vs FBWG_MS_LOOSE=0 on today's build), then the clean all-32
+  baseline (`plan_all.py --levels all --procs 8 --expansions 1500 --gems-expansions 1500 --seconds 3600
+  --gems-seconds 3600`, free CPU, gate: no level hits the seconds cap), then routes_index.md.
+
+## UPDATE ~20:45 Dec 6: batch 2 done
 - **16 of 32 won** (baseline 10). New: adventures 2, 5, 13 and 15, puzzles 5 and 7. Adventure 4 regressed (novelty 600 does not fix it).
 - Details: bot/results/planner_failures_2026-12-06.md, section "Results after the fixes".
 - Commits (ai-rl-bot-nav):
