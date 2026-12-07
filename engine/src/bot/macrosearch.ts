@@ -138,6 +138,8 @@ export interface Found {
   simFrames?: number;
   /** Settles the cap ended; split checks run, and how many found the two states of a cell parting. */
   settleCapped?: number; splitChecks?: number; splitDiffer?: number; splitLog?: number[][];
+  /** The coarse search ran out of states and this came from the second try, places to the quarter tile. */
+  finer?: true;
 }
 
 /** A level's diamonds from its extracted grid: [kind ("rd" Fireboy's, "bd" Watergirl's, "gd" either), x, y]. */
@@ -164,11 +166,24 @@ const popcount = (m: bigint): number => { let c = 0; for (; m; m &= m - 1n) c++;
  */
 export function search(b: Built, seconds: number, log = (_: string): void => {}, goal: "win" | "gems" = "win",
   seedRoute?: number[]): Found {
-  return attempt(b, seconds, EXPANSIONS, log, goal, seedRoute);
+  const start = new Snapshot().capture([b.host]), clock = getClock(), t0 = performance.now();
+  const r = attempt(b, seconds, EXPANSIONS, log, goal, seedRoute, false);
+  const used = (performance.now() - t0) / 1000;
+  // Ran out of states with budget left: no route at this resolution (the first state in each cell keeps it, and the
+  // one that leads on can lose its cell to a worse one: puzzle 2 at 493 expansions). Again from the first frame,
+  // places to the quarter tile, with what is left.
+  if (r.won || r.expanded >= EXPANSIONS || used >= 0.98 * seconds) return r;
+  log(`no states left after ${r.expanded} expansions: again with places to the quarter tile`);
+  start.restore();
+  setClock(clock);
+  const r2 = attempt(b, seconds - used, EXPANSIONS - r.expanded, log, goal, seedRoute, true);
+  return { ...r2, expanded: r.expanded + r2.expanded, states: r.states + r2.states, seconds: used + r2.seconds,
+    simFrames: (r.simFrames ?? 0) + (r2.simFrames ?? 0), settleCapped: (r.settleCapped ?? 0) + (r2.settleCapped ?? 0),
+    finer: true };
 }
 
 function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) => void, goal: "win" | "gems",
-  seedRoute: number[] | undefined): Found {
+  seedRoute: number[] | undefined, fine: boolean): Found {
   const { lv, host, table, nav } = b;
   const st = new Float32Array(STATE_FLOATS);
   const hist = new PartnerHistory();
@@ -200,12 +215,14 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
     });
     return mask;
   };
-  /** The place: the graph node, else the rounded cell. (A key to the quarter tile was tried on 2026-12-07: about
-   * 60% more expansions and 45% more engine frames over six levels, and no more wins.) */
+  /** The place: the graph node, else the rounded cell; `fine` (search's second try) adds the position to the quarter
+   * tile. (As the first try's key it was measured on 2026-12-07: about 60% more expansions and 45% more engine
+   * frames over six levels, and no more wins; so only after the coarse key runs out of states.) */
   const place = (who: 0 | 1): [number, string] => {
     const p = bodies[who].GetPosition();
     const n = landing(graphs[who], p.x, p.y);
-    return [n, n >= 0 ? `${n}` : `c${Math.round(p.x)},${Math.round(p.y)}`];
+    const q = fine ? `@${Math.round(4 * p.x)},${Math.round(4 * p.y)}` : "";
+    return [n, (n >= 0 ? `${n}` : `c${Math.round(p.x)},${Math.round(p.y)}`) + q];
   };
   const onSlope = (who: 0 | 1): boolean => {
     const p = bodies[who].GetPosition(), n = landing(graphs[who], p.x, p.y);
