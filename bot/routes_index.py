@@ -32,6 +32,13 @@ def routes(baseline: Path) -> list[dict]:
                 r = json.loads(p.read_text())
                 if r.get("won") and r.get("route"):
                     out.append({"level": lv, "source": src, "route": r["route"]})
+        # Later planner batches (M1's gate, M2's trials): one route per level per folder, wins only.
+        for d in sorted((ROOT / "bot" / "results").glob("macrosearch_m[12]*")):
+            p = d / f"{lv}.json"
+            if d.is_dir() and p.exists():
+                r = json.loads(p.read_text())
+                if r.get("won") and r.get("route"):
+                    out.append({"level": lv, "source": f"planner {d.name.removeprefix('macrosearch_')}", "route": r["route"]})
         p = ROOT / "bot" / "runs" / "search32" / "goexplore" / lv / "demo.json"
         if p.exists():
             out.append({"level": lv, "source": "search32 (referee)", "route": json.loads(p.read_text())["frames"]})
