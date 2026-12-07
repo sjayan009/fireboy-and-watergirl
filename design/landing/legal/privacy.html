@@ -31,13 +31,13 @@
 </nav>
 <main class="wrap legal">
   <div class="dev-hero">
-    <p class="t-eyebrow">Effective 8 October 2026</p>
+    <p class="t-eyebrow">Effective 5 December 2026</p>
     <h1 class="t-display" style="font-size:clamp(2rem,4vw,3rem)">Privacy Policy</h1>
-    <p class="t-lede">This site is an unofficial, non-commercial fan project run by Jayan Sirikonda. It collects only what online play needs. It sells nothing, shows no ads, and runs no analytics or tracking cookies.</p>
+    <p class="t-lede">This site is an unofficial, non-commercial fan project run by Jayan Sirikonda. It collects only what online play needs, plus recordings of play from people who choose to contribute them. It sells nothing, shows no ads, and runs no analytics or tracking cookies.</p>
   </div>
 
   <h2 class="t-heading">Playing without an account</h2>
-  <p>Playing as a guest, two players on one keyboard, needs no account. Your progress stays in your browser's local storage and is not sent to us, unless you later sign in and choose to add it to your account.</p>
+  <p>Playing as a guest, two players on one keyboard, needs no account. Your progress stays in your browser's local storage and is not sent to us, unless you later sign in and choose to add it to your account, or turn on contributing play (below).</p>
 
   <h2 class="t-heading">What an account stores</h2>
   <ul>
@@ -52,12 +52,22 @@
   </ul>
   <p>We also keep limited counters, such as how many friend requests or username checks an account has made, to stop abuse.</p>
 
+  <h2 class="t-heading">Contributing play (opt-in)</h2>
+  <p>On the <a href="../#/contribute">Contribute</a> page you can choose to have your games recorded to train and test an AI partner for this site. It is off unless you turn it on, and it is for people aged 13 and over.</p>
+  <ul>
+    <li><b>What a recording holds</b>: the level, which keys each character had held down on every frame, whether the level was won, lost or left, the game version and, for Local Play, whether one or two people play on your device. No names, emails, chat, voice or video.</li>
+    <li><b>What is recorded</b>: Local Play (two players on one keyboard) and online games. Each online player's copy holds both players' keys, so an online game is used only if both players turned contributing on.</li>
+    <li><b>Who it is linked to</b>: your account if you are signed in; otherwise a random guest ID that Supabase creates for this purpose and that is kept in your browser. It is not linked to anything else about you.</li>
+    <li><b>How it is used</b>: to train and evaluate the AI partner, and possibly in research based on this project, including a published dataset of recordings. Anything published leaves out account and guest IDs.</li>
+    <li><b>Stopping</b>: <b>Contribute → Stop and Delete My Recordings</b> deletes every recording you sent, immediately, and stops recording. Deleting your account does the same. Recordings already included in a published dataset cannot be recalled from copies others have downloaded.</li>
+  </ul>
+
   <h2 class="t-heading">Network data</h2>
   <p>Like any website, the services below see your IP address when your browser connects to them. Online play uses WebRTC, which can share your IP address with the friend you are playing with so the two of you can connect directly. If a direct connection is not possible, the game routes through a relay instead.</p>
 
   <h2 class="t-heading">Who processes it</h2>
   <ul>
-    <li><b>Cloudflare</b> hosts the website, relays game traffic when a direct connection is not possible, and runs Turnstile, the check on the sign-up, sign-in and password-reset forms that keeps bots out. Turnstile looks at signals from your browser to tell people from bots; it does not set advertising cookies.</li>
+    <li><b>Cloudflare</b> hosts the website, relays game traffic when a direct connection is not possible, and runs Turnstile, the check on the sign-up, sign-in and password-reset forms and on turning on contributing as a guest, that keeps bots out. Turnstile looks at signals from your browser to tell people from bots; it does not set advertising cookies.</li>
     <li><b>Supabase</b> runs the accounts, the database and the real-time connections.</li>
     <li><b>Google</b>, if you choose Google sign-in.</li>
     <li><b>Brevo</b> sends sign-up, sign-in and password-reset emails.</li>
@@ -65,7 +75,7 @@
   <p>They process data only to provide these services. We do not sell or share personal information for advertising.</p>
 
   <h2 class="t-heading">Children</h2>
-  <p>Accounts are for people aged 13 and over. Sign-up asks for your date of birth first; only whether you passed is kept in your browser, never the date itself. If you believe a child under 13 has made an account, email us and we will delete it. Anyone, of any age, can play locally without an account.</p>
+  <p>Accounts are for people aged 13 and over. Sign-up asks for your date of birth first; only whether you passed is kept in your browser, never the date itself. If you believe a child under 13 has made an account, email us and we will delete it. Anyone, of any age, can play locally without an account. Contributing play is also for people aged 13 and over, who confirm it before anything is recorded.</p>
 
   <h2 class="t-heading">Keeping and deleting it</h2>
   <p>Your data is kept until you delete your account. <b>Settings → Delete This Account</b> removes your profile, friendships and progress immediately. If you signed in with Google, you can also remove this game's access from your Google account. You can also ask us by email to access, correct, export or delete your data, and we will respond within 30 days. Depending on where you live (for example in the EU, UK or California), you may have additional rights, including the right to complain to your data-protection authority.</p>

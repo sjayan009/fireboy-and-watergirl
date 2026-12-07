@@ -37,14 +37,14 @@ class Spy implements BotBrain {
 }
 
 /** A GameView over a fresh adventure 1, minus the canvas, the loop and the art. */
-function view(bot: SoloBot | null): Ported {
+function view(bot: SoloBot | null, onLocalAttempt: ((a: unknown) => void) | null = null): Ported {
   const game: Ported = new (Game as Ported)();
   new GameHost(game).start("adventure", 1);
   const v: Ported = Object.create(GameView.prototype);
   Object.assign(v, {
     game, shell: new ShellInput(game, game.stage), held: new Set<string>(), inputEnabled: true,
     visuals: { inputChanged() {} }, session: null, watching: false, frame: 0, captureVisuals() {},
-    soloBot: null,
+    soloBot: null, onLocalAttempt, recLevel: null, recMode: "", recNum: 0, recBits: [], recBot: false,
   });
   v.setSoloBot(bot);
   return v;
@@ -137,6 +137,29 @@ console.log("\npause, death and R");
   check("the level's first frame asks the brain nothing", spy.joints, []);
   step(v);
   check("then it decides from that frame, with a clean lastJoint", spy.joints, [0]);
+}
+
+console.log("\nrecordings (#/contribute): a bot-driven attempt is never handed over");
+{
+  // Ends the attempt in progress, as leaving or rebuilding the level does.
+  const attempts = (bot: SoloBot | null, play: (v: Ported) => void): number => {
+    const got: unknown[] = [];
+    const v = view(bot, (a) => got.push(a));
+    play(v);
+    v.finishAttempt();
+    return got.length;
+  };
+  check("two players: the attempt is recorded", attempts(null, (v) => step(v, 60)), 1);
+  check("the bot from the start: nothing", attempts(new SoloBot(new IdleBrain(), WATERGIRL), (v) => step(v, 60)), 0);
+  check("the bot attached mid-level: nothing", attempts(null, (v) => {
+    step(v, 30); v.setSoloBot(new SoloBot(new IdleBrain(), WATERGIRL)); step(v, 30);
+  }), 0);
+  check("the bot detached mid-level: nothing", attempts(new SoloBot(new IdleBrain(), WATERGIRL), (v) => {
+    step(v, 30); v.setSoloBot(null); step(v, 30);
+  }), 0);
+  check("and the next attempt without it is recorded", attempts(new SoloBot(new IdleBrain(), WATERGIRL), (v) => {
+    step(v, 30); v.setSoloBot(null); step(v, 30); v.finishAttempt(); step(v, 60);
+  }), 1);
 }
 
 console.log("\nno bot: two players on one keyboard, unchanged");

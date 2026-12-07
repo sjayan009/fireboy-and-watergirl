@@ -19,6 +19,7 @@
  */
 import { Game, tickClock, resetClock } from "./game/game.js";
 import { hashLevel } from "./net/hash.js";
+import { attemptHash } from "./attempthash.js";
 import {
   SoundBus, Keyboard, advanceTree, enterFrameTree,
 } from "./flash/flash.js";
@@ -118,6 +119,25 @@ export interface RenderTiming {
 
 export type RefusedReason = "not-your-pick" | "preparation-failed";
 
+/**
+ * One local attempt at a level, as `GameView.onLocalAttempt` hands it over:
+ * from the level being built to it being left (won, died and retried, quit).
+ *
+ * `inputs` holds one byte per frame the level actually ran -- the six key bits
+ * both characters' flags held going into that frame -- and skips the frames it
+ * sat paused (the pause tray, the death and win screens), which change nothing
+ * in the world. Replaying those bytes through `applyInput` one frame each from
+ * a fresh build ends on `finalHash` (`attemptHash`); a recording that does not
+ * is to be dropped, not trusted.
+ */
+export interface LocalAttempt {
+  mode: string;
+  num: number;
+  inputs: Uint8Array;
+  outcome: "won" | "died" | "quit";
+  finalHash: string;
+}
+
 export interface JoinOptions {
   initialLevel?: { mode: string; num: number };
   /**
@@ -146,6 +166,18 @@ export class GameView {
   private pendingInputTiming: { at: number; frame: number } | null = null;
   private readonly onState?: (v: GameView) => void;
   private readonly onConfirmed?: (v: GameView, frame: number) => void;
+  /**
+   * Set by the page only while this browser has opted in to contributing play
+   * (`app/src/contribute.ts`); null records nothing at all. Local play only:
+   * a session's own log is the record of an online game.
+   */
+  onLocalAttempt: ((a: LocalAttempt) => void) | null = null;
+  private recLevel: Ported = null;
+  private recMode = "";
+  private recNum = 0;
+  private recBits: number[] = [];
+  /** A bot drove a side at some frame of this attempt: it is not a human recording, so it is never handed over. */
+  private recBot = false;
   private lastState = "";
   private inputEnabled = true;
   private lastDrawnFrame = -1;
@@ -830,6 +862,7 @@ export class GameView {
 
   /** One frame, in Flash's order: playheads and frame scripts, then events. */
   private step(): void {
+    this.record();
     tickClock();
     SoundBus.frame = this.frame;
     const bot = this.soloBot;
@@ -842,6 +875,38 @@ export class GameView {
     this.frame++;
     this.captureVisuals();
     if (!this.session && !this.watching) this.onConfirmed?.(this, this.frame);
+  }
+
+  /** Before a local frame: the key bits it is about to run with, per `LocalAttempt`. */
+  private record(): void {
+    // `m_level` outlives the level: it still names the last one on the map, so only one on stage counts.
+    const cur = this.game.m_level;
+    const lv = this.onLocalAttempt && !this.session && !this.watching && cur?.parent ? cur : null;
+    if (lv !== this.recLevel) {
+      this.finishAttempt();
+      this.recLevel = lv;
+      if (lv) {
+        this.recMode = MODES[this.game.cur_type - 1] ?? "";
+        this.recNum = this.game.cur_lev;
+      }
+    }
+    if (this.soloBot) this.recBot = true;
+    if (!lv || lv.pause) return;
+    this.recBits.push((lv.l_pressed ? 1 : 0) | (lv.r_pressed ? 2 : 0) | (lv.u_pressed ? 4 : 0) |
+                      (lv.l_pressed2 ? 8 : 0) | (lv.r_pressed2 ? 16 : 0) | (lv.u_pressed2 ? 32 : 0));
+  }
+
+  private finishAttempt(): void {
+    const lv = this.recLevel, bits = this.recBits, bot = this.recBot;
+    this.recLevel = null;
+    this.recBits = [];
+    this.recBot = false;
+    // Under a second of play is a misclick, not an attempt; a bot-driven one is not a human recording.
+    if (!lv || bits.length < 26 || !this.recMode || !this.onLocalAttempt || bot) return;
+    const cl = lv.myContactListener;
+    const outcome = lv.getChildByName("ender") ? "won" : cl?.deadFire || cl?.deadWater ? "died" : "quit";
+    this.onLocalAttempt({ mode: this.recMode, num: this.recNum, inputs: Uint8Array.from(bits), outcome,
+                          finalHash: attemptHash(lv) });
   }
 
   private tick = (now: number): void => {
@@ -1060,6 +1125,7 @@ export class GameView {
    */
   destroy(): void {
     if (this.destroyed) return;
+    this.finishAttempt();
     this.destroyed = true;
     this.lifetime?.abort();
     this.running = false;

@@ -40,6 +40,21 @@ export function scratchClient() {
   });
 }
 
+let contributor: ReturnType<typeof createClient> | null = null;
+
+/**
+ * A guest's own client for contributing play (`contribute.ts`): an anonymous
+ * Supabase user kept under its own storage key, so it never becomes the
+ * session `auth.ts` reads -- a guest stays a guest everywhere else, and the
+ * database refuses anonymous users everything but `contribute_play` and its
+ * siblings.
+ */
+export function contributorClient() {
+  return contributor ??= createClient(__SUPABASE_URL__, __SUPABASE_KEY__, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "fbwg-contrib" },
+  });
+}
+
 export const supabase = createClient(__SUPABASE_URL__, __SUPABASE_KEY__, {
   auth: {
     persistSession: true,
