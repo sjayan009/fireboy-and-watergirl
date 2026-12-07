@@ -1,0 +1,3 @@
+guide: fire go fire door, water go water door
+expanded 200, states 2396, plan step 0/2, f 1025, best h 726, 214s
+{"level":"speed-5","won":true,"moves":35,"expanded":214,"states":2500,"seconds":223.5361727,"gems":15,"gemTotal":16,"complete":true,"simFrames":1060922,"settleCapped":15031,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":1316,"engineEdges":0}

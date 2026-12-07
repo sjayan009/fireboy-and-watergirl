@@ -1,0 +1,9 @@
+guide: fire go lever 1, fire flip lever 1, fire box button 6, fire go fire door, water go water door
+expanded 200, states 1408, plan step 1/5, f 1716, best h 1627, 191s
+expanded 400, states 1921, plan step 1/5, f 1719, best h 1627, 312s
+expanded 600, states 2445, plan step 1/5, f 1707, best h 1627, 449s
+expanded 800, states 2924, plan step 1/5, f 1724, best h 1627, 571s
+expanded 1000, states 3463, plan step 1/5, f 1726, best h 1627, 686s
+expanded 1200, states 4023, plan step 1/5, f 1728, best h 1627, 791s
+expanded 1400, states 4388, plan step 1/5, f 1729, best h 1627, 886s
+{"level":"puzzle-5","won":false,"moves":0,"expanded":1500,"states":4608,"seconds":941.8592917,"simFrames":2082315,"settleCapped":6010,"splitChecks":0,"splitDiffer":0,"verified":false,"routeFrames":0,"gems":0,"gemTotal":1,"engineEdges":0}

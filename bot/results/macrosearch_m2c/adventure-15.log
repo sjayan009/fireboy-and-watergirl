@@ -1,0 +1,7 @@
+guide: fire go lever 1, fire flip lever 1, fire go pulley 0 b (0), water box pulley 0 a (2), water go lever 2, water flip lever 2, fire go fire door, water go water door
+expanded 200, states 1545, plan step 3/8, f 2538, best h 2500, 211s
+expanded 400, states 2984, plan step 3/8, f 2613, best h 2391, 365s
+expanded 600, states 3497, plan step 3/8, f 2638, best h 2391, 473s
+expanded 800, states 4071, plan step 3/8, f 2651, best h 2391, 619s
+expanded 1000, states 6656, plan step 6/8, f 1739, best h 1556, 836s
+{"level":"adventure-15","won":true,"moves":43,"expanded":1147,"states":10519,"seconds":1096.9603570000002,"gems":8,"gemTotal":10,"complete":true,"simFrames":1974967,"settleCapped":18360,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":1370,"engineEdges":0}
