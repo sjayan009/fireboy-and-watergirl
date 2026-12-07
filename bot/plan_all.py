@@ -70,7 +70,8 @@ def run(level: str, seconds: int, expansions: int, snaps: int, gems_seconds: int
           f"gems={r.get('gems')}/{r.get('gemTotal')} refuted={len(r.get('refuted') or [])} ({time.time() - t:.0f}s)",
           flush=True)
     return {"level": level, **{k: r.get(k) for k in ("won", "verified", "routeFrames", "expanded", "states", "seconds",
-                                                    "gems", "gemTotal", "improved", "engineEdges")},
+                                                    "gems", "gemTotal", "improved", "engineEdges", "simFrames",
+                                                    "splitChecks", "splitDiffer", "settleCapped")},
             "moves": len(r.get("moves") or []), "refuted": r.get("refuted") or [], "capped": capped}
 
 
@@ -121,17 +122,25 @@ def main(argv=None):
     won = [r for r in rows if r["won"] and r["verified"]]
     capped = [f"{r['level']} ({'+'.join(r['capped'])})" for r in rows if r["capped"]]
     edges = [r["level"] for r in rows if r.get("engineEdges")]
+    # The planner since M1 reports these: engine frames run, settles cut short, and (FBWG_MS_SPLIT_EVERY) split checks.
+    m1 = any(r.get("simFrames") is not None for r in rows)
+    checks, differ = (sum(r.get(k) or 0 for r in rows) for k in ("splitChecks", "splitDiffer"))
     lines = ["# Engine-state planner over the levels (engine/src/bot/macrosearch.ts)", "", *head,
              f"Levels with navcompile edges loaded: {', '.join(edges) or 'none'}.",
-             f"Hit the seconds cap before the expansion budget: {', '.join(capped) or 'none'}.", "",
+             f"Hit the seconds cap before the expansion budget: {', '.join(capped) or 'none'}.",
+             *([f"Engine frames run: {sum(r.get('simFrames') or 0 for r in rows):,}. Settles cut by the cap: "
+                f"{sum(r.get('settleCapped') or 0 for r in rows)}."
+                + (f" Split checks: {differ} of {checks} parted ({differ / max(1, checks):.1%})." if checks else "")]
+               if m1 else []), "",
              f"{len(won)} of {len(rows)} levels won and replay-verified.", "",
-             "| level | planner | route frames | moves | gems | expansions | search s | map moves refuted | old search (referee) |",
-             "|---|---|---|---|---|---|---|---|---|"]
+             "| level | planner | route frames | moves | gems | expansions | engine frames | search s | map moves refuted | old search (referee) |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         res = "won" if r["won"] and r["verified"] else ("won, NOT verified" if r["won"] else "not solved")
         gems = f"{r['gems']}/{r['gemTotal']}" if r.get("gemTotal") else ""
         lines.append(f"| {r['level']} | {res} | {r['routeFrames'] or ''} | {r['moves'] or ''} | {gems} | "
-                     f"{r['expanded'] or ''} | {round(r['seconds'] or 0)} | {'; '.join(r['refuted'])} | {old_result(r['level'])} |")
+                     f"{r['expanded'] or ''} | {r.get('simFrames') or ''} | {round(r['seconds'] or 0)} | {'; '.join(r['refuted'])} | "
+                     f"{old_result(r['level'])} |")
     open(os.path.join(OUT, "summary.md"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))
 

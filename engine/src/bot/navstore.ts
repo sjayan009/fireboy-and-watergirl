@@ -2,8 +2,8 @@
  * The file store for navdist's finished fields (NavDistance FieldStore), Node only.
  *
  * One file per level, character and arrangement under <dir>/<version>/, where <version> hashes the compiled map
- * code (navdist.js, nav.js, scripted.js) and ENGINE_VERSION: any change to how fields are built starts a new
- * folder, so a stale field is never read. <dir> is FBWG_NAV_CACHE, else bot/cache/nav in the repo (git-ignored).
+ * code (navdist.js, nav.js, scripted.js, navcompile.js) and ENGINE_VERSION: any change to how fields are built starts
+ * a new folder, so a stale field is never read. <dir> is FBWG_NAV_CACHE, else bot/cache/nav in the repo (git-ignored).
  * Writes go to a temporary name and are renamed into place, so processes sharing the folder never read half a
  * file. Layout: int32 places, int32 edges m; int32 from,to x m; float64 cost x m; float64 dist x places.
  */
@@ -19,7 +19,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 /** The folder fields go to for this build of the map code and engine. */
 export function storeDir(base = process.env.FBWG_NAV_CACHE ?? join(HERE, "..", "..", "..", "bot", "cache", "nav")): string {
   const h = createHash("sha1").update(ENGINE_VERSION);
-  for (const f of ["navdist.js", "nav.js", "scripted.js"]) h.update(readFileSync(join(HERE, f)));
+  for (const f of ["navdist.js", "nav.js", "scripted.js", "navcompile.js"]) h.update(readFileSync(join(HERE, f)));
   return join(base, h.digest("hex").slice(0, 16));
 }
 

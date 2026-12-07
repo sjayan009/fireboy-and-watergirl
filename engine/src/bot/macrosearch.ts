@@ -9,10 +9,14 @@
  * States are told apart by a cell: both characters' standing places (navdist graph of the first arrangement, else
  * the rounded cell), lever states, buttons down, and every moving body's place rounded to half a tile.
  *
- * Search: best-first on G x frames so far + navdist's two door distances in the live arrangement. Navdist is
- * optimistic (navcompile: it promises moves the engine won't make, almost never the reverse), so as a heuristic it
- * guides without ruling anything out. Per character and place, the first expansion runs every pattern and keeps
- * one per distinct outcome; later expansions there run only those.
+ * Search: best-first on G x frames so far + the heuristic (navplan's joint plan and navdist's door distances in the
+ * live arrangement). Navdist is optimistic (navcompile: it promises moves the engine won't make, almost never the
+ * reverse), so it is only a guide and a proposal order, never a verdict: nothing is refuted. The first state in a
+ * cell wins and is never reopened: states of one cell part ways too often for a cheaper path to keep the same moves
+ * working (bot/results/m1_findings_2026-12-07.md: 17% of moves land elsewhere from a state of the same cell, because
+ * an open-loop move is sensitive to where in its tile it starts). Per character, place and lever state, the first
+ * expansion runs every move and keeps one per distinct outcome; later expansions there run only those. When the
+ * search makes no headway on the guide's next step, the step's character alone searches toward it (focus).
  *
  * Snapshots are ~0.5 MB, so at most SNAP_CAP are kept; a state whose snapshot was dropped is rebuilt by replaying
  * its keys from its nearest kept ancestor (deterministic). A found route is the joint keys of every frame from the
@@ -29,12 +33,24 @@ import type { Ported } from "../ported.js";
 import { type Built, buildLevel, firstFrame, frame } from "./frame.js";
 import { OPTIMISTIC, landing } from "./navdist.js";
 import { type JointStep, LEVER_REACH, type Place, jointPlan, leverBits, places } from "./navplan.js";
-import { useEngineEdges } from "./navcompile.js";
+import { MACROS, type Macro, SLOPE_MACROS, useEngineEdges } from "./navcompile.js";
 import { useFileStore } from "./navstore.js";
 import { ENTITY_SLOTS, KIND, LEVER_SLOTS, PUSHER_SLOTS, PartnerHistory, STATE_FLOATS, STATE_NAMES, readState } from "./state.js";
 
 const HORIZON = 70;
-const SETTLE = 12;
+/**
+ * After a move: idle frames until both characters stand (grounded, |vx| < 0.1), at most this many; each time the cap
+ * ends a settle it is counted in the result. Bodies are not waited for: platforms in transit, swinging seesaws and
+ * rolling balls are part of the cell, so a state mid-travel is a state like any other. (Waiting for every body to stop,
+ * cap 40, was tried on 2026-12-07: adventure 7 went from won in 53 expansions to lost at 1500, at ~10x the frames.)
+ */
+const SETTLE_CAP = 12;
+/** FBWG_MS_SPLIT_EVERY=n (off by default): every n-th time a move reaches a known cell, one move is run from both
+ * states and the outcomes compared (splitChecks / splitDiffer; FBWG_MS_SPLITLOG=1 keeps each check's numbers). */
+const SPLIT_EVERY = Number(process.env.FBWG_MS_SPLIT_EVERY ?? 0);
+/** Expansions without headway on the guide's next step before a focused search, and that search's expansions. */
+const STALL = Number(process.env.FBWG_MS_STALL ?? 400);
+const FOCUS = Number(process.env.FBWG_MS_VERIFY ?? 200);
 /** Priority = G x frames so far + door distance: greedy toward the doors, a little cost so it prefers short routes. */
 const G = Number(process.env.FBWG_MS_G ?? 0.25);
 /** Snapshots kept (~0.5 MB each); the rest are rebuilt by replay. FBWG_MS_SNAPS overrides (several planners at once). */
@@ -44,8 +60,6 @@ const JOINT_K = 3;
 /** Expansions per search, over all its re-plans (FBWG_MS_EXPANSIONS): the same work per level however many searches
  * share the machine. The seconds argument stays as a safety cap. */
 const EXPANSIONS = Number(process.env.FBWG_MS_EXPANSIONS ?? Infinity);
-/** Before a stalled step is refuted: expansions of a search for that one character to that place, the other idle. */
-const VERIFY = Number(process.env.FBWG_MS_VERIFY ?? 200);
 const IDX = Object.fromEntries(STATE_NAMES.map((n, i) => [n, i]));
 const WHO = ["fire", "water"] as const;
 const MOVING = new Set<number>([KIND.slide, KIND.rot, KIND.hanging, KIND.pulley, KIND.seesaw, KIND.box, KIND.ball]);
@@ -53,22 +67,23 @@ const MOVING = new Set<number>([KIND.slide, KIND.rot, KIND.hanging, KIND.pulley,
 const LOOSE = new Set<number>([KIND.pulley, KIND.seesaw, KIND.box, KIND.ball]);
 
 /** A move: per frame t, the horizontal key (-1, 0, 1) and whether up is pressed; `jump` moves end on landing. */
-interface Move { name: string; h: (t: number) => number; up: (t: number) => boolean; jump: boolean; len: number }
-const PATTERNS: [number, number, number][] = [
-  [1, HORIZON, 1], [0, HORIZON, 0], [1, 4, 0], [1, 8, 0], [1, 12, 0], [1, 4, -1], [1, 8, -1], [1, 12, -1], [-1, 6, 1],
-  [0, 8, 1], [0, 10, 1], [0, 12, 1], [0, 14, 1],
-];
+interface Move { name: string; h: (t: number) => number; up: (t: number) => boolean; jump: boolean; len: number; slope?: true }
+/** One move set (M1): the jumps are navcompile.ts's MACROS, the ones the compiler and the controller spike run. */
+const fromMacro = (m: Macro, slope = false): Move => {
+  const [a, k, then] = m.pattern;
+  return { name: `jump${m.d}p${m.pre}${m.idle ? "i" : ""}[${a},${k},${then}]`, jump: true, len: HORIZON,
+    h: (t) => m.d * (t < m.pre ? (m.idle ? 0 : 1) : t - m.pre < k ? a : then), up: (t) => t === m.pre,
+    ...(slope ? { slope: true as const } : {}) };
+};
 // Waits: a short one, and a long one for the doors (both must stand in their doors while they open: a win
-// comes only after that, so "both at the doors" is not yet a win).
+// comes only after that, so "both at the doors" is not yet a win). Walks of fixed lengths (navcompile's one walk
+// records every place it passes instead; a search needs the stops). Then the jumps, and on slopes only the
+// slide-then-jumps (adventure 14's pop onto the pillar).
 export const MOVES: Move[] = [{ name: "wait", h: () => 0, up: () => false, jump: false, len: 26 },
   { name: "waitlong", h: () => 0, up: () => false, jump: false, len: 120 }];
-for (const d of [-1, 1]) {
-  for (const len of [4, 8, 16, 32, 70]) MOVES.push({ name: `walk${d}x${len}`, h: () => d, up: () => false, jump: false, len });
-  for (const pre of [0, 3, 6, 12, 20]) for (const [a, k, then] of PATTERNS) {
-    MOVES.push({ name: `jump${d}p${pre}[${a},${k},${then}]`, jump: true, len: HORIZON,
-      h: (t) => d * (t < pre ? 1 : t - pre < k ? a : then), up: (t) => t === pre });
-  }
-}
+for (const d of [-1, 1]) for (const len of [4, 8, 16, 32, 70]) MOVES.push({ name: `walk${d}x${len}`, h: () => d, up: () => false, jump: false, len });
+for (const m of MACROS) if (m.jump) MOVES.push(fromMacro(m));
+for (const m of SLOPE_MACROS) MOVES.push(fromMacro(m, true));
 
 const bits = (who: 0 | 1, h: number, up: boolean): number => {
   const b = (h < 0 ? 1 : 0) | (h > 0 ? 2 : 0) | (up ? 4 : 0);
@@ -77,7 +92,8 @@ const bits = (who: 0 | 1, h: number, up: boolean): number => {
 
 /** k: how many steps of the guiding joint plan this state has done (see search). */
 interface State {
-  id: number; parent: number; keys: Uint8Array; frames: number; cell: string; f: number; at: [string, string]; k: number;
+  id: number; parent: number; keys: Uint8Array; move: string; frames: number; cell: string; f: number;
+  at: [string, string]; k: number;
   /** Goal "gems": bit i set once diamond i is taken. */
   gems: bigint;
   /** The heuristic (no novelty bonus), each character's part of it, and the lever|button bits. */
@@ -86,13 +102,12 @@ interface State {
 
 class Heap {
   private a: State[] = [];
-  constructor(private readonly key: (s: State) => number = (s) => s.f) {}
-  items(): readonly State[] { return this.a; }
   get size(): number { return this.a.length; }
+  items(): readonly State[] { return this.a; }
   push(s: State): void {
     const a = this.a;
     a.push(s);
-    for (let i = a.length - 1; i > 0;) { const p = (i - 1) >> 1; if (this.key(a[p]) <= this.key(a[i])) break; [a[p], a[i]] = [a[i], a[p]]; i = p; }
+    for (let i = a.length - 1; i > 0;) { const p = (i - 1) >> 1; if (a[p].f <= a[i].f) break; [a[p], a[i]] = [a[i], a[p]]; i = p; }
   }
   pop(): State {
     const a = this.a, top = a[0], last = a.pop()!;
@@ -101,8 +116,8 @@ class Heap {
       for (let i = 0; ;) {
         const l = 2 * i + 1, r = l + 1;
         let m = i;
-        if (l < a.length && this.key(a[l]) < this.key(a[m])) m = l;
-        if (r < a.length && this.key(a[r]) < this.key(a[m])) m = r;
+        if (l < a.length && a[l].f < a[m].f) m = l;
+        if (r < a.length && a[r].f < a[m].f) m = r;
         if (m === i) break;
         [a[m], a[i]] = [a[i], a[m]];
         i = m;
@@ -119,6 +134,10 @@ export interface Found {
   lens?: number[];
   /** Goal "gems": diamonds the route takes, of how many; complete = all of them. */
   gems?: number; gemTotal?: number; complete?: boolean;
+  /** Engine frames run (moves, settles, replays to rebuild dropped snapshots, split checks). */
+  simFrames?: number;
+  /** Settles the cap ended; split checks run, and how many found the two states of a cell parting. */
+  settleCapped?: number; splitChecks?: number; splitDiffer?: number; splitLog?: number[][];
 }
 
 /** A level's diamonds from its extracted grid: [kind ("rd" Fireboy's, "bd" Watergirl's, "gd" either), x, y]. */
@@ -139,58 +158,17 @@ const popcount = (m: bigint): number => { let c = 0; for (; m; m &= m - 1n) c++;
  * seedRoute (a known win, joint keys per frame): replayed first, and every place along it where both characters
  * stand still (at least SEED_GAP frames apart) becomes a starting state, so the search looks for detours from the
  * way home instead of solving the level again.
- */
-/** A guide step the search could not do: who, the place, and the arrangement the plan assumed the walk in. */
-interface Stall { who: 0 | 1; place: string; arrangement: string; step: number }
-
-/** Expansions without getting any closer to the guide's next step (no new best distance, no step done) before
- * that step counts as refuted: slow progress is not a stall. */
-const STALL = Number(process.env.FBWG_MS_STALL ?? 400);
-/** Refutations (re-plans) per search. */
-const REPLANS = 3;
-
-/**
- * The search with the self-correcting guide (CEGAR): the guide is navdist's optimistic map's joint plan; when the
- * engine can't do a "go" step (STALL expansions without it), that walk is refuted in the arrangement the plan
- * assumed (jointPlan's forbid set), the plan is made again without it, and the search restarts from the level's
- * first frame with the rest of the time, up to REPLANS times. Every refutation is logged: what the map got wrong.
+ *
+ * M1 deleted the refutation loop (refute, re-plan from the first frame): the optimistic map is only the heuristic,
+ * so a step it gets wrong costs search effort, never a wrong verdict. The focused search it used is kept (focus).
  */
 export function search(b: Built, seconds: number, log = (_: string): void => {}, goal: "win" | "gems" = "win",
-  seedRoute?: number[]): Found & { refuted: string[] } {
-  const start = new Snapshot().capture([b.host]);
-  const clock = getClock();
-  const forbid = new Set<string>();
-  const t0 = performance.now();
-  let used = 0;
-  // Goal "win": a re-plan starts from the stalled attempt's best branch (replayed as seeds), not from scratch.
-  let seeds = seedRoute;
-  for (let round = 0; ; round++) {
-    start.restore();
-    setClock(clock);
-    const left = seconds - (performance.now() - t0) / 1000;
-    const r = attempt(b, left, EXPANSIONS - used, log, goal, seeds, forbid, round < REPLANS);
-    used += r.expanded;
-    const out = (x: Found): Found & { refuted: string[] } => ({ ...x, expanded: used, seconds: (performance.now() - t0) / 1000, refuted: [...forbid] });
-    if (!r.stall || left <= 0 || used >= EXPANSIONS) return out(r);
-    if (goal === "win" && r.best?.length) seeds = r.best;
-    const key = `${r.stall.who}|${r.stall.place}|${r.stall.arrangement}`;
-    if (forbid.has(key)) {
-      // Refuted already and planned around, yet stuck at the same step: no new refutation to make. Search on
-      // without stall checks for the rest of the time.
-      start.restore();
-      setClock(clock);
-      const rest = attempt(b, seconds - (performance.now() - t0) / 1000, EXPANSIONS - used, log, goal, seeds, forbid, false);
-      used += rest.expanded;
-      return out(rest);
-    }
-    forbid.add(key);
-    log(`refuted: ${WHO[r.stall.who]} can't ${r.stall.place.startsWith("flip ") ? "" : "reach "}${r.stall.place} in arrangement ${r.stall.arrangement} (plan step ` +
-      `${r.stall.step}); re-planning`);
-  }
+  seedRoute?: number[]): Found {
+  return attempt(b, seconds, EXPANSIONS, log, goal, seedRoute);
 }
 
 function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) => void, goal: "win" | "gems",
-  seedRoute: number[] | undefined, forbid: Set<string>, mayStall: boolean): Found & { stall?: Stall; best?: number[] } {
+  seedRoute: number[] | undefined): Found {
   const { lv, host, table, nav } = b;
   const st = new Float32Array(STATE_FLOATS);
   const hist = new PartnerHistory();
@@ -222,10 +200,16 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
     });
     return mask;
   };
+  /** The place: the graph node, else the rounded cell. (A key to the quarter tile was tried on 2026-12-07: about
+   * 60% more expansions and 45% more engine frames over six levels, and no more wins.) */
   const place = (who: 0 | 1): [number, string] => {
     const p = bodies[who].GetPosition();
     const n = landing(graphs[who], p.x, p.y);
     return [n, n >= 0 ? `${n}` : `c${Math.round(p.x)},${Math.round(p.y)}`];
+  };
+  const onSlope = (who: 0 | 1): boolean => {
+    const p = bodies[who].GetPosition(), n = landing(graphs[who], p.x, p.y);
+    return n >= 0 && graphs[who].nodes[n].slope;
   };
   /** Lever and button bits of a state, "levers|buttons". */
   const lpOf = (s: Float32Array): string => {
@@ -256,8 +240,8 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
   // Strict first; with no strict plan, the relaxed ones (navplan.ts jointPlan relax: objects or a phantom hold
   // holding buttons), so the search is still pointed somewhere instead of searching blind.
   let relaxed = 0;
-  let plan: JointStep[] = jointPlan(lv, nav, starts, 20000, forbid) ?? [];
-  for (const r of [1, 2]) if (!plan.length && !process.env.FBWG_MS_NORELAX) { plan = jointPlan(lv, nav, starts, 20000, forbid, r) ?? []; relaxed = r; }
+  let plan: JointStep[] = jointPlan(lv, nav, starts, 20000) ?? [];
+  for (const r of [1, 2]) if (!plan.length && !process.env.FBWG_MS_NORELAX) { plan = jointPlan(lv, nav, starts, 20000, undefined, r) ?? []; relaxed = r; }
   const byName = new Map<string, Place>(places(lv, nav).ps.map((q) => [q.name, q]));
   // The lever value each flip leaves (the plan's own count of flips per lever).
   // From the levers as they start (some levels start with levers on: a flip may turn one off).
@@ -354,6 +338,8 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
   };
   const heuristic = (s: Float32Array, k = plan.length, mask = ALL): number => parts(s, k, mask)[0];
 
+  let simFrames = 0, settleCapped = 0, splitChecks = 0, splitDiffer = 0, dupes = 0;
+  const step = (kb: number): void => { frame(lv, kb); simFrames++; };
   // Snapshots: kept for at most SNAP_CAP states (the most recently made); the rest are rebuilt by replay.
   const snaps = new Map<number, { snap: Snapshot; clock: number }>();
   const states: State[] = [];
@@ -370,7 +356,7 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
     const s = snaps.get(k)!;
     s.snap.restore();
     setClock(s.clock);
-    for (let i = chain.length - 1; i >= 0; i--) for (const kb of states[chain[i]].keys) frame(lv, kb);
+    for (let i = chain.length - 1; i >= 0; i--) for (const kb of states[chain[i]].keys) step(kb);
   };
 
   // Novelty: the first state with a given combination of lever states, buttons held and loose-body places
@@ -398,7 +384,7 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
   const k0 = progress(0, s0);
   combos.add(comboOf(s0, k0));
   const p0 = parts(s0, k0, 0n);
-  const root: State = { id: 0, parent: -1, keys: new Uint8Array(0), frames: 0, cell: `${k0}|0|${cellOf(s0)}`,
+  const root: State = { id: 0, parent: -1, keys: new Uint8Array(0), move: "", frames: 0, cell: `${k0}|0|${cellOf(s0)}`,
     f: p0[0], at: [place(0)[1], place(1)[1]], k: k0, gems: 0n, h: p0[0], d: [p0[1], p0[2]], lp: lpOf(s0) };
   states.push(root);
   keep(0);
@@ -407,15 +393,14 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
   open.push(root);
   const useful = new Map<string, number[]>();  // `${who}|${place}` -> move indices with distinct outcomes
   let expanded = 0, bestH = Infinity;
-  let maxK = k0, gainAt = 0;  // the furthest plan step any state reached, and when it last got closer
-  let stepBest = Infinity;    // the best heuristic of any state at that step so far
-  let stepBestId = 0;         // ... and that state (a re-plan starts from its branch)
   const pathTo = (id: number): { route: number[]; moves: string[]; lens: number[] } => {
     const chain: State[] = [];
     for (let k = id; k > 0; k = states[k].parent) chain.unshift(states[k]);
-    return { route: chain.flatMap((s) => [...s.keys]), moves: chain.map((s) => (s as State & { move?: string }).move ?? ""),
-      lens: chain.map((s) => s.keys.length) };
+    return { route: chain.flatMap((s) => [...s.keys]), moves: chain.map((s) => s.move), lens: chain.map((s) => s.keys.length) };
   };
+  /** Both characters grounded and nearly still. */
+  const standing = (s: Float32Array): boolean =>
+    [0, 1].every((w) => s[IDX[`${WHO[w]}_grounded`]] > 0 && Math.abs(s[IDX[`${WHO[w]}_vx`]]) < 0.1);
   /** From the live state: each character's move (null: idle) at once, until both finish (a jump lands, a walk
    * runs its length), then idle until both stand still. The keys and final state, or null if anyone died. */
   const simulate = (mvs: [Move | null, Move | null], mask: bigint): { keys: number[]; s: Float32Array; mask: bigint } | null => {
@@ -431,7 +416,7 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
       }
       if (done[0] && done[1]) break;
       const before = [cl.RedCount, cl.BlueCount, cl.GreenCount];
-      frame(lv, kb);
+      step(kb);
       keys.push(kb);
       if (gemList.length) mask = takeGems(mask, before);
       const s = read();
@@ -443,13 +428,14 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
         else if (mvs[w]!.jump && air[w]) done[w] = true;
       }
     }
-    for (let t = 0; t < SETTLE; t++) {
+    for (let t = 0; ; t++) {
       const s = read();
       if (s[IDX.won]) return { keys, s, mask };
       if (s[IDX.dead_fire] || s[IDX.dead_water]) return null;
-      if ([0, 1].every((w) => s[IDX[`${WHO[w]}_grounded`]] > 0 && Math.abs(s[IDX[`${WHO[w]}_vx`]]) < 0.1)) break;
+      if (standing(s)) break;
+      if (t >= SETTLE_CAP) { settleCapped++; break; }
       const before = [cl.RedCount, cl.BlueCount, cl.GreenCount];
-      frame(lv, 0);
+      step(0);
       keys.push(0);
       if (gemList.length) mask = takeGems(mask, before);
     }
@@ -459,23 +445,64 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
   /** A new state from `cur` (unless its cell was seen); returns the result if it wins. A win is checked before the
    * seen test: a wait that opens the doors ends in a cell like the one it started from. */
   let fallback: State | null = null;  // goal "gems": the best win short of every diamond
+  /** FBWG_MS_SPLITLOG=1: every split check's numbers, for working out what a node must also tell apart. */
+  const splitLog: number[][] | null = process.env.FBWG_MS_SPLITLOG ? [] : null;
+  const stats = () => ({ simFrames, settleCapped, splitChecks, splitDiffer, ...(splitLog ? { splitLog } : {}) });
+  /** The live state, just reached from cur, is in a known cell: run one move from it and from the cell's
+   * representative and compare where they land (the M1 measure: do the states of one cell behave alike?). */
+  const splitCheck = (old: State, mask: bigint): void => {
+    const mi = splitChecks % MOVES.length, who = (splitChecks % 2) as 0 | 1;
+    splitChecks++;
+    const one = (): string => {
+      const r = simulate(who === 0 ? [MOVES[mi], null] : [null, MOVES[mi]], mask);
+      return r ? (r.s[IDX.won] ? "won" : cellOf(r.s)) : "dead";
+    };
+    const s1 = read().slice();
+    const a = one();
+    restore(old.id);
+    const s2 = read().slice();
+    const b2 = one();
+    const differ = b2 !== a;
+    // Coarse: the same places, levers, buttons and bodies, ignoring where in its tile each character stands.
+    const coarse = (c: string): string => c.split("|").map((x, i) => (i < 2 ? x.replace(/\.-?\d+$/, "") : x)).join("|");
+    const differCoarse = coarse(b2) !== coarse(a);
+    if (differ) splitDiffer++;
+    if (splitLog) {
+      // How the two states of the cell differ: the mover's and the other's x, the mover's vx, the largest moving-body
+      // offset, both settled (still), the mover's jump latch.
+      const w = WHO[who], o = WHO[1 - who];
+      let body = 0;
+      for (let e = 0; e < ENTITY_SLOTS; e++) {
+        if (!MOVING.has(Math.round(s1[IDX[`ent${e}_kind`]]))) continue;
+        body = Math.max(body, Math.abs(s1[IDX[`ent${e}_x`]] - s2[IDX[`ent${e}_x`]]), Math.abs(s1[IDX[`ent${e}_y`]] - s2[IDX[`ent${e}_y`]]));
+      }
+      splitLog.push([differ ? 1 : 0, differCoarse ? 1 : 0, mi, Math.abs(s1[IDX[`${w}_x`]] - s2[IDX[`${w}_x`]]), Math.abs(s1[IDX[`${o}_x`]] - s2[IDX[`${o}_x`]]),
+        Math.abs(s1[IDX[`${w}_vx`]] - s2[IDX[`${w}_vx`]]), body, standing(s1) && standing(s2) ? 1 : 0,
+        s1[IDX[`${w}_jump_latched`]] !== s2[IDX[`${w}_jump_latched`]] ? 1 : 0]);
+    }
+  };
   const add = (cur: State, r: { keys: number[]; s: Float32Array; mask: bigint }, move: string): Found | null => {
     const k = progress(cur.k, r.s);
-    if (k > maxK) { maxK = k; gainAt = expanded; stepBest = Infinity; }
     const cell = r.s[IDX.won] ? `won|${states.length}` : `${k}|${r.mask}|${cellOf(r.s)}`;
-    if (seen.has(cell)) return null;
+    const known = seen.get(cell);
+    if (known !== undefined) {
+      // Leaves the engine anywhere: every caller restores cur before its next move.
+      if (SPLIT_EVERY && ++dupes % SPLIT_EVERY === 0 && known !== cur.id) splitCheck(states[known], r.mask);
+      return null;
+    }
     const [h, d0, d1] = parts(r.s, k, r.mask);
-    if (k === maxK && h < stepBest - 1) { stepBest = h; gainAt = expanded; stepBestId = states.length; }
     const frames = cur.frames + r.keys.length;
-    const node: State & { move?: string } = { id: states.length, parent: cur.id, keys: Uint8Array.from(r.keys), frames,
-      cell, f: G * frames + h, at: [place(0)[1], place(1)[1]], k, gems: r.mask, move, h, d: [d0, d1], lp: lpOf(r.s) };
+    const node: State = { id: states.length, parent: cur.id, keys: Uint8Array.from(r.keys), move, frames, cell,
+      f: G * frames + h, at: [place(0)[1], place(1)[1]], k, gems: r.mask, h, d: [d0, d1], lp: lpOf(r.s) };
     const combo = comboOf(r.s, k);
     if (!combos.has(combo)) { combos.add(combo); node.f -= NOVEL; }
     states.push(node);
     seen.set(cell, node.id);
+    trackProgress(node);
     if (r.s[IDX.won]) {
       const result = (n: State): Found => ({ won: true, ...pathTo(n.id), expanded, states: states.length,
-        seconds: (performance.now() - t0) / 1000, gems: popcount(n.gems), gemTotal: gemList.length, complete: n.gems === ALL });
+        seconds: (performance.now() - t0) / 1000, gems: popcount(n.gems), gemTotal: gemList.length,
+        complete: n.gems === ALL, ...stats() });
       if (goal === "win" || r.mask === ALL) return result(node);
       if (!fallback || popcount(r.mask) > popcount(fallback.gems) || (popcount(r.mask) === popcount(fallback.gems) && frames < fallback.frames)) {
         fallback = node;
@@ -492,7 +519,7 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
     let prev = root, mask = 0n, since: number[] = [], seeded = 0;
     for (let t = 0; t < seedRoute.length; t++) {
       const before = [cl.RedCount, cl.BlueCount, cl.GreenCount];
-      frame(lv, seedRoute[t]);
+      step(seedRoute[t]);
       since.push(seedRoute[t]);
       if (gemList.length) mask = takeGems(mask, before);
       const s = read();
@@ -502,11 +529,9 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
       const k = progress(prev.k, s);
       const cell = `${k}|${mask}|${cellOf(s)}`;
       const [h, d0, d1] = parts(s, k, mask);
-      const node: State & { move?: string } = { id: states.length, parent: prev.id, keys: Uint8Array.from(since),
-        frames: prev.frames + since.length, cell, f: G * (prev.frames + since.length) + h, at: [place(0)[1], place(1)[1]], k,
-        gems: mask, move: "seed", h, d: [d0, d1], lp: lpOf(s) };
-      if (k > maxK) { maxK = k; gainAt = expanded; stepBest = Infinity; }
-      if (k === maxK && h < stepBest) { stepBest = h; stepBestId = node.id; }
+      const node: State = { id: states.length, parent: prev.id, keys: Uint8Array.from(since), move: "seed",
+        frames: prev.frames + since.length, cell, f: G * (prev.frames + since.length) + h, at: [place(0)[1], place(1)[1]],
+        k, gems: mask, h, d: [d0, d1], lp: lpOf(s) };
       since = [];
       prev = node;
       states.push(node);
@@ -515,18 +540,33 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
     }
     log(`seeded ${seeded} starts along the known route (${seedRoute.length} frames)`);
   }
-  /** Before refuting stalled step si (a "go" or "flip"): a search for that character alone toward its place, the other idle,
-   * from the open states at that step, nearest first, every move tried. A win ends the search; true once any state
-   * gets past the step (the map was right, the main search was just slow there); false: refute. */
-  const verify = (si: number): Found | boolean => {
-    const who = plan[si].who;
-    const fh = new Heap((x) => x.d[who]);
-    [...open.items()].filter((x) => x.k === si).sort((x, y) => x.d[who] - y.d[who]).slice(0, 32).forEach((x) => fh.push(x));
-    for (let n = 0; n < VERIFY && fh.size && expanded < maxExpand && (performance.now() - t0) / 1000 < seconds; n++) {
-      const cur = fh.pop();
+  // The focused search (kept from the old planner, minus its refutation: adventure 2 is won through it). When the
+  // search makes no headway on the guide's next "go" or "flip" step for STALL expansions, that step's character alone
+  // searches toward it, the other idle, from the open states at that step, nearest first, up to FOCUS expansions; what
+  // it finds goes into the graph like anything else. Once per step; then the main search carries on either way.
+  let maxK = k0, gainAt = 0, stepBest = Infinity;
+  const focused = new Set<number>();
+  const trackProgress = (n: State): void => {
+    if (n.k > maxK) { maxK = n.k; gainAt = expanded; stepBest = Infinity; }
+    if (n.k === maxK && n.h < stepBest - 1) { stepBest = n.h; gainAt = expanded; }
+  };
+  const stalled = (): boolean => {
+    const st = plan[maxK];
+    return (st?.act === "go" || st?.act === "flip") && expanded - gainAt > STALL && !focused.has(maxK);
+  };
+  const focus = (): Found | null => {
+    const si = maxK, who = plan[si].who;
+    focused.add(si);
+    const todo = open.items().filter((x) => x.k === si).sort((x, y) => x.d[who] - y.d[who]).slice(0, 32);
+    let got = false;
+    for (let n = 0; n < FOCUS && todo.length && !got && expanded < maxExpand && (performance.now() - t0) / 1000 < seconds; n++) {
+      let bi = 0;
+      for (let i = 1; i < todo.length; i++) if (todo[i].d[who] < todo[bi].d[who]) bi = i;
+      const cur = todo.splice(bi, 1)[0];
       expanded++;
       if (!snaps.has(cur.id)) { restore(cur.id); keep(cur.id); }
       for (const mv of MOVES) {
+        if (mv.slope) continue;
         restore(cur.id);
         const r = simulate(who === 0 ? [mv, null] : [null, mv], cur.gems);
         if (!r) continue;
@@ -535,45 +575,19 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
         if (won) return won;
         if (states.length > before) {
           const nn = states[states.length - 1];
-          if (nn.k > si) return true;
-          fh.push(nn);
+          if (nn.k > si) got = true;
+          todo.push(nn);
         }
       }
-      if (cur.id !== 0) snaps.delete(cur.id);
     }
-    return false;
+    log(`stall at plan step ${si} (${WHO[who]} ${plan[si].act} ${plan[si].place}): focused search ${got ? "got past it" : "did not"}`);
+    gainAt = expanded;
+    return null;
   };
-  const verified = new Set<number>();
   while (open.size && (performance.now() - t0) / 1000 < seconds && expanded < maxExpand) {
-    const step = plan[maxK];
-    if (mayStall && (step?.act === "go" || step?.act === "flip") && expanded - gainAt > STALL) {
-      if (!verified.has(maxK)) {
-        verified.add(maxK);
-        const at = maxK, v = verify(maxK);
-        if (typeof v === "object") return v;
-        log(`stall at plan step ${at} (${WHO[step.who]} ${step.act} ${step.place}): focused check ${v ? "got past it; no refutation" : "failed too"}`);
-        if (v) { gainAt = expanded; continue; }
-      }
-      // The arrangement the plan assumed for this walk (jointPlan's `walk`): its lever flips so far, and the buttons
-      // the other character stands on (its last place, if a button) or a box holds.
-      let l = lever0, held = 0;
-      const lastAt: (Place | undefined)[] = [undefined, undefined];
-      for (let i = 0; i < maxK; i++) {
-        const q = byName.get(plan[i].place)!;
-        if (plan[i].act === "flip") l ^= 1 << q.lever!;
-        else if (plan[i].act === "box") held |= 1 << q.button!;
-        else lastAt[plan[i].who] = q;
-      }
-      const other = lastAt[1 - step.who];
-      if (other?.button !== undefined) {
-        for (const q of byName.values()) if (q.button !== undefined && Math.abs(q.x - other.x) < 0.8 && Math.abs(q.y - other.y) < 1.2) held |= 1 << q.button;
-      }
-      return { won: false, route: [], moves: [], expanded, states: states.length, seconds: (performance.now() - t0) / 1000,
-        stall: { who: step.who, place: step.act === "flip" ? `flip ${step.place}` : step.place, arrangement: `${nav.arrangementOf(l, held)}|0`, step: maxK },
-        best: pathTo(stepBestId).route };
-    }
     const cur = open.pop();
     expanded++;
+    if (stalled()) { const w = focus(); if (w) return w; }
     // Every move below starts with restore(cur): rebuild cur once (if its snapshot was dropped) and snapshot it, or
     // each of its ~150 moves would replay the whole chain from a kept ancestor again.
     if (!snaps.has(cur.id)) { restore(cur.id); keep(cur.id); }
@@ -583,13 +597,14 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
     // (nearest the goal afterwards), every pair run at once, so both can move together.
     const best: [{ mi: number; h: number }[], { mi: number; h: number }[]] = [[], []];
     for (const who of [0, 1] as const) {
-      // Per character, place and lever/button state: a jump that bonks a shut gate may go through once it opens.
-      // The place is cellOf's (the node, or the whole tile off the graph): keyed by node number, every off-graph
-      // spot shared node -1, so a move that died at one was never tried at any other.
+      // Per character, place (to the quarter tile) and lever/button state: a jump that bonks a shut gate may go
+      // through once it opens. Slide-then-jumps only from a slope.
       const ukey = `${who}|${cur.at[who]}|${cur.lp}`;
       const known = useful.get(ukey);
       const outcomes = new Map<string, number>();
-      for (const mi of known ?? MOVES.map((_, i) => i)) {
+      restore(cur.id);
+      const slope = onSlope(who);
+      for (const mi of known ?? MOVES.map((_, i) => i).filter((i) => slope || !MOVES[i].slope)) {
         restore(cur.id);
         const r = simulate(who === 0 ? [MOVES[mi], null] : [null, MOVES[mi]], cur.gems);
         if (!r) continue;
@@ -614,8 +629,9 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
   }
   const fb = fallback as State | null;
   if (fb) return { won: true, ...pathTo(fb.id), expanded, states: states.length, seconds: (performance.now() - t0) / 1000,
-    gems: popcount(fb.gems), gemTotal: gemList.length, complete: false };
-  return { won: false, route: [], moves: [], expanded, states: states.length, seconds: (performance.now() - t0) / 1000 };
+    gems: popcount(fb.gems), gemTotal: gemList.length, complete: false, ...stats() };
+  return { won: false, route: [], moves: [], expanded, states: states.length, seconds: (performance.now() - t0) / 1000,
+    ...stats() };
 }
 
 /** Replays a route from a fresh build of the level: does it win, and how many diamonds does it take (the game's
@@ -648,6 +664,6 @@ if (process.argv[1]?.endsWith("macrosearch.js")) {
   const v = r.won ? replay(mode, Number(num), r.route) : { won: false, gems: 0 };
   const out = { level: `${mode}-${num}`, ...r, verified: v.won, routeFrames: r.route.length, gems: v.gems,
     gemTotal: levelGems(`${mode}-${num}`).length, engineEdges: extra };
-  console.log(JSON.stringify({ ...out, route: undefined, moves: r.moves.length }));
+  console.log(JSON.stringify({ ...out, route: undefined, lens: undefined, moves: r.moves.length }));
   if (process.argv[4]) writeFileSync(process.argv[4], JSON.stringify(out));
 }

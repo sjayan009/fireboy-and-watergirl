@@ -131,9 +131,31 @@ def evaluate(dist: str, weights: str, per: int, seed: int, procs: int) -> dict:
     return out
 
 
+def write_md(report: dict, out: Path = ROOT / "bot" / "results" / "m1c_spike.md") -> None:
+    """The held-out table per round: controller vs the one-move re-plan, Wilson bounds, ms per decision."""
+    lines = ["# M1c controller spike: held-out results", "",
+             "Gate (plan v2): on >= 200 perturbed starts of the four held-out levels, the controller reaches the target "
+             "on >= 90% of the starts the one-move re-plan solves, under 1 ms a decision. Training never sees the "
+             "held-out levels (sampling.training_levels).", "",
+             f"Imitation frames from gen: {report['gen_frames']:,}.", "",
+             "| round | fit frames | train acc | val acc | starts | re-plan solves | controller | rate (95% CI) | ms/decision | gate |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
+    for r in report["rounds"]:
+        e = r["eval"]
+        va = "" if r["val_acc"] is None else f"{r['val_acc']:.3f}"
+        lines.append(f"| {r['round']} | {r['frames']:,} | {r['train_acc']:.3f} | {va} | "
+                     f"{e['starts']} | {e['replan_solves']} | {e['controller_ok']} | {e['rate']:.1%} "
+                     f"({e['ci95'][0]:.1%}-{e['ci95'][1]:.1%}) | {e['ms_per_decision']:.3f} | {'PASS' if e['gate'] else 'fail'} |")
+    last = report["rounds"][-1]["eval"]["per_level"]
+    lines += ["", "Last round, per held-out level (controller successes / starts the re-plan solves / starts):", ""]
+    lines += [f"- {lv}: {x['controller']} / {x['replan']} / {x['starts']}" for lv, x in last.items()]
+    out.write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("cmd", choices=["all", "eval"])
+    p.add_argument("cmd", choices=["all", "eval", "report"])
     p.add_argument("--per", type=int, default=3, help="perturbed starts per canonical move (gen)")
     p.add_argument("--moves", type=int, default=200, help="canonical moves sampled per character and level (gen)")
     p.add_argument("--dagger-moves", type=int, default=100, help="moves per character and level, one start each (DAgger)")
@@ -145,6 +167,9 @@ def main(argv=None) -> int:
     p.add_argument("--weights")
     a = p.parse_args(argv)
     RUNS.mkdir(parents=True, exist_ok=True)
+    if a.cmd == "report":
+        write_md(json.loads((RUNS / "report.json").read_text()))
+        return 0
     if a.cmd == "eval":
         print(json.dumps(evaluate(a.dist, a.weights, a.eval_per, 99, a.procs), indent=1))
         return 0
@@ -166,7 +191,9 @@ def main(argv=None) -> int:
         report["rounds"].append({"round": k, **train(f, u, lv, w),
                                  "eval": evaluate(a.dist, str(w), a.eval_per, 99, a.procs)})
         print(json.dumps(report["rounds"][-1]["eval"]), flush=True)
+        (RUNS / "report.json").write_text(json.dumps(report, indent=1))  # each round, so a stop keeps the rounds done
     (RUNS / "report.json").write_text(json.dumps(report, indent=1))
+    write_md(report)
     return 0
 
 

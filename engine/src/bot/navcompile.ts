@@ -47,7 +47,7 @@ for (const d of [-1, 1] as const) {
 }
 /** On slopes only: slide 2-10 frames, then jump (adventure 14: a jump from a slide off a slope's high end clips the
  * pillar's corner and pops up onto it, 4 rows up, which no run-up from the place makes). */
-const SLOPE_MACROS: Macro[] = [];
+export const SLOPE_MACROS: Macro[] = [];
 for (const d of [-1, 1] as const) for (const pre of [2, 4, 6, 8, 10]) for (const pattern of PATTERNS) SLOPE_MACROS.push({ d, jump: true, pre, pattern, idle: true });
 
 const IDX = Object.fromEntries(STATE_NAMES.map((n, i) => [n, i]));
