@@ -81,6 +81,14 @@ export class NavDistance {
   private readonly boxCells = new Set<number>();
   /** Per loose body (LOOSE), the cells it covers in each pose of its sweep, in order. */
   private readonly chains: Set<number>[][] = [];
+  /** The pulleys' chains: in the OPTIMISTIC field only (in a live arrangement a pulley stands where its state puts it). */
+  private readonly ropeChains: Set<number>[][] = [];
+  /**
+   * Each pulley (two platforms on one rope, equal weights: game.ts CreatePulley), with its sides' poses per state:
+   * 0 as it started, 1 side a down as far as either side can travel (b up), 2 side b down. The heavier side goes
+   * down; with nothing on it, or the same weight on each side, a pulley stays where it was (navplan.ts weighs).
+   */
+  readonly pulleys: { a: Ported; b: Ported; poses: [Pose, Pose][] }[] = [];
   private readonly fans: { lever: number; on: boolean }[];
 
   private readonly cache: Map<string, Field>;
@@ -117,7 +125,26 @@ export class NavDistance {
     this.md.others = this.md.others.filter((o) => !loose.includes(o));
     this.fixed = new Set();
     for (const o of this.md.others) solid(o, livePose(o), this.fixed);
-    for (const o of loose) this.chains.push(sweep(o, kindOf.get(o)!, this.md.base[0]).map((q) => covers(o, q)));
+    const travel = new Map<Ported, [number, number]>();  // per pulley platform: how far it can rise, and fall
+    for (const o of loose) {
+      const poses = sweep(o, kindOf.get(o)!, this.md.base[0]);
+      const chain = poses.map((q) => covers(o, q));
+      if (kindOf.get(o) !== KIND.pulley) { this.chains.push(chain); continue; }
+      this.ropeChains.push(chain);
+      const y = o.GetPosition().y;
+      travel.set(o, [poses.filter((q) => q.y < y).length * 0.5, poses.filter((q) => q.y > y).length * 0.5]);
+    }
+    for (const o of travel.keys()) {
+      let j: Ported = null;
+      for (let e = o.GetJointList(); e; e = e.next) if (e.joint.m_groundAnchor1 !== undefined) j = j ?? e.joint;
+      if (!j || j.m_body1 !== o || !travel.has(j.m_body2)) continue;  // each pair once, from its first body
+      const [a, b] = [o, j.m_body2 as Ported];
+      const [pa, pb] = [livePose(a), livePose(b)];
+      const [upA, downA] = travel.get(a)!, [upB, downB] = travel.get(b)!;
+      const dA = Math.min(downA, upB), dB = Math.min(downB, upA);
+      this.pulleys.push({ a, b, poses: [[pa, pb], [{ ...pa, y: pa.y + dA }, { ...pb, y: pb.y - dA }],
+        [{ ...pa, y: pa.y - dB }, { ...pb, y: pb.y + dB }]] });
+    }
     for (const b of this.md.boxes) {
       raster(b.body, livePose(b.body), this.boxCells);
       boxPlaces(this.md.base[0], b.body, (q) => raster(b.body, q, this.boxCells));
@@ -131,12 +158,28 @@ export class NavDistance {
     let levers = 0, held = 0;
     (lv.myLevers as Ported[]).forEach((j, i) => { if (leverOn(j)) levers |= 1 << i; });
     (lv.myPushers as Ported[]).forEach((j, i) => { if (buttonDown(j)) held |= 1 << i; });
-    return this.arrangementOf(levers, held);
+    return this.arrangementOf(levers, held, this.pulleyState());
   }
 
-  /** The arrangement for lever states `levers` and held buttons `held` (bit i: lever or button i). */
-  arrangementOf(levers: number, held: number): string {
-    let trig = 0, fans = 0;
+  /** The live pulleys' states (2 bits each, pulley k at bit 2k): per pulley, the state whose pose side a is nearest. */
+  pulleyState(): number {
+    let s = 0;
+    this.pulleys.forEach((p, k) => {
+      const y = p.a.GetPosition().y;
+      let best = 0;
+      for (let st = 1; st < 3; st++) if (Math.abs(p.poses[st][0].y - y) < Math.abs(p.poses[best][0].y - y)) best = st;
+      s |= best << (2 * k);
+    });
+    return s;
+  }
+
+  /**
+   * The arrangement for lever states `levers`, held buttons `held` (bit i: lever or button i) and pulley states
+   * `pulleys` (pulleyState's packing; 0: every pulley as it started). The key's first part holds the driven
+   * platforms' bits, then each pulley's two.
+   */
+  arrangementOf(levers: number, held: number, pulleys = 0): string {
+    let trig = pulleys * 2 ** this.md.movers.length, fans = 0;
     const cfg = { levers, held, boxes: [] };
     this.md.movers.forEach((m, i) => { if (moverTriggered(m, cfg)) trig |= 1 << i; });
     this.fans.forEach((f, j) => { if (f.lever >= 0 ? ((levers >> f.lever) & 1) === 1 : f.on) fans |= 1 << j; });
@@ -155,6 +198,11 @@ export class NavDistance {
     const md = this.md;
     const cov = new Set(this.fixed);
     md.movers.forEach((m, i) => { if (!((moving >> i) & 1)) solid(m.body, this.poses[i][(trig >> i) & 1], cov); });
+    if (!opt) this.pulleys.forEach((p, k) => {
+      const [qa, qb] = p.poses[this.pulleyOf(trig, k)];
+      solid(p.a, qa, cov);
+      solid(p.b, qb, cov);
+    });
     const cells = md.base[who].slice();
     for (const i of cov) cells[i] = WALL;
     const winds = md.fans.filter((_, j) => (fanBits >> j) & 1).map((f) => f.wind);
@@ -176,7 +224,7 @@ export class NavDistance {
       // A loose body's tops in each pose, and a ride from each to the tops of the next pose in the same column.
       const rides: [number, number, number][] = [];
       // (A driven platform's way from rest to triggered, in 8 steps, so a ride sideways connects too.)
-      const chains = opt ? [...this.chains, ...this.poses.map(([a, z], i) => Array.from({ length: 9 }, (_, k) =>
+      const chains = opt ? [...this.chains, ...this.ropeChains, ...this.poses.map(([a, z], i) => Array.from({ length: 9 }, (_, k) =>
         covers(md.movers[i].body, { x: a.x + (z.x - a.x) * k / 8, y: a.y + (z.y - a.y) * k / 8, a: a.a + (z.a - a.a) * k / 8 })))] : this.chains;
       for (const chain of chains) {
         const tops = chain.map((cs) => [...cs].map((i) => top(i, cs)).filter((n) => n >= 0));
@@ -307,6 +355,22 @@ export class NavDistance {
   /** A driven platform's pose in an arrangement key, and the cells it covers there. */
   moverPose(i: number, arrangement: string): Pose {
     return this.poses[i][(Number(arrangement.split("|")[0]) >> i) & 1];
+  }
+
+  /** Pulley k's state in an arrangement key's first part (as a number). */
+  pulleyOf(trig: number, k: number): number {
+    return Math.floor(trig / 2 ** (this.md.movers.length + 2 * k)) & 3;
+  }
+
+  /** Every platform that moves with the arrangement, at its pose there: driven platforms, then pulley sides. */
+  platforms(arrangement: string): [Ported, Pose][] {
+    const trig = Number(arrangement.split("|")[0]);
+    const out: [Ported, Pose][] = this.md.movers.map((m, i) => [m.body, this.poses[i][(trig >> i) & 1]]);
+    this.pulleys.forEach((p, k) => {
+      const [qa, qb] = p.poses[this.pulleyOf(trig, k)];
+      out.push([p.a, qa], [p.b, qb]);
+    });
+    return out;
   }
 
   /** The driven platform's body (the model's own level). */

@@ -246,7 +246,7 @@ function topCells(covered: Set<number>): number[] {
 }
 
 /** A box's half sizes, from its polygon. */
-function halfSize(body: Ported): [number, number] {
+export function halfSize(body: Ported): [number, number] {
   let hw = 0.5, hh = 0.5;
   for (let s = body.GetShapeList(); s; s = s.GetNext()) {
     if (s.GetType() === 0) { hw = hh = s.GetRadius(); continue; }

@@ -35,7 +35,7 @@ import { OPTIMISTIC, landing } from "./navdist.js";
 import { type JointStep, LEVER_REACH, type Place, jointPlan, leverBits, places } from "./navplan.js";
 import { MACROS, type Macro, SLOPE_MACROS, useEngineEdges } from "./navcompile.js";
 import { useFileStore } from "./navstore.js";
-import { ENTITY_SLOTS, KIND, LEVER_SLOTS, PUSHER_SLOTS, PartnerHistory, STATE_FLOATS, STATE_NAMES, readState } from "./state.js";
+import { ENTITY_SLOTS, KIND, LEVER_SLOTS, PUSHER_SLOTS, PartnerHistory, STATE_FLOATS, STATE_NAMES, readState, touching } from "./state.js";
 
 const HORIZON = 70;
 /**
@@ -253,6 +253,10 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
     const st = plan[i], q = byName.get(st.place)!;
     // The state reads a lever -1 (off) to +1 (on).
     if (st.act === "flip") return (s[IDX[`lever${q.lever}`]] > 0 ? 1 : 0) === flipTo[i];
+    if (st.act === "box" && q.pulley !== undefined) {  // a box or ball resting on that pulley side
+      const side = nav.pulleys[q.pulley][q.side ? "b" : "a"];
+      return pushable.some((body) => touching(body, side) && body.GetPosition().y < side.GetPosition().y);
+    }
     if (st.act === "box") return s[IDX[`pusher${q.button}`]] >= 0.5;
     // At a lever: near enough to hit its handle, or already past it (the flip that follows is done: flipped mid-air).
     if (q.lever !== undefined && plan[i + 1]?.act === "flip" && plan[i + 1].place === st.place && done(i + 1, s)) return true;
@@ -290,6 +294,11 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
     if (!q.from?.length) continue;
     boxesFor.set(q.name, pushable.filter((body) => { const p = body.GetPosition(); return q.from!.some(([x, y]) => Math.abs(p.x - x) < 0.5 && Math.abs(p.y - y) < 0.5); }));
   }
+  // A box step's candidates: the box or ball the plan pushes (its start, JointStep.box), any for a free hold, else
+  // those whose pushes reach the place on the walls alone.
+  const boxesOf = (st: JointStep, q: Place): Ported[] => st.free ? pushable
+    : st.box ? pushable.filter((body) => { const p = body.GetPosition(); return Math.abs(p.x - st.box![0]) < 0.5 && Math.abs(p.y - st.box![1]) < 0.5; })
+    : boxesFor.get(q.name) ?? [];
   /** [h, Fireboy's part, Watergirl's part]. */
   const parts = (s: Float32Array, k = plan.length, mask = ALL): [number, number, number] => {
     const a = `${nav.arrangement(lv)}|0`;
@@ -326,9 +335,9 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string) 
       if (hold) d[who] = distTo(who, a, p.x, p.y, hold.x, hold.y);
       else if (!st || q?.door !== undefined) {
         d[who] = s[IDX[`finish${who + 1}`]] === 1 ? 0 : doorDist(who, a, p.x, p.y) + DOOR_OFF;
-      } else if (st.act === "box" && (st.free ? pushable : boxesFor.get(q!.name) ?? []).length) {
+      } else if (st.act === "box" && boxesOf(st, q!).length) {
         // A free hold: whichever box or ball is nearest the button, the character heading for it.
-        d[who] = Math.min(...(st.free ? pushable : boxesFor.get(q!.name)!).map((body) => {
+        d[who] = Math.min(...boxesOf(st, q!).map((body) => {
           const bp = body.GetPosition();
           return distTo(who, a, p.x, p.y, bp.x, bp.y) + BOX_W * (Math.abs(bp.x - q!.x) + Math.abs(bp.y - q!.y));
         }));
