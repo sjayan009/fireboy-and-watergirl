@@ -28,7 +28,8 @@ attribution in commits).
   back either of 29357ff's heuristic fallbacks alone (framesTo off the graph -> Infinity; old straight-line/4000
   fallbacks) also loses. Same guide as the old winning run (c509eb2: won in 84 expansions), so the cause is in
   29357ff's scoring/search, not the plan. Remaining suspects: the flip-done test (`lever > 0` vs `round == 1`),
-  the move-cache key, NOVEL 150 combined with the rest. Owner to decide: more hunk bisects or let M1 replace it.
+  the move-cache key, NOVEL 150 combined with the rest. OWNER (Dec 7): no more bisects; re-test adventure 4 after
+  M1 replaces that scoring. M0's gate item "adventure 4's cause named" becomes an M1 gate item.
 
 ## UPDATE ~20:45 Dec 6: batch 2 done
 - **16 of 32 won** (baseline 10). New: adventures 2, 5, 13 and 15, puzzles 5 and 7. Adventure 4 regressed (novelty 600 does not fix it).
