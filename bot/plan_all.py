@@ -30,7 +30,11 @@ ALL = ([f"adventure-{i}" for i in range(1, 18)] + [f"puzzle-{i}" for i in range(
        + [f"speed-{i}" for i in range(1, 7)])
 
 
-def planner(level: str, seconds: int, expansions: int, snaps: int, out: str, extra: list[str]) -> dict:
+def planner(level: str, seconds: int, expansions: int, snaps: int, out: str, extra: list[str], resume=False) -> dict:
+    if resume and os.path.exists(out):
+        r = json.load(open(out))
+        if r.get("capped") is False:  # finished within its budget last time: the same search, so keep it
+            return r
     with open(out[:-5] + ".log", "w") as f:
         subprocess.run(["node", os.path.join(NAV, "engine", "dist", "bot", "macrosearch.js"), level, str(seconds), out,
                         *extra], stdout=f, stderr=subprocess.STDOUT, cwd=NAV, env={**os.environ, "FBWG_MS_SNAPS": str(snaps),
@@ -38,17 +42,21 @@ def planner(level: str, seconds: int, expansions: int, snaps: int, out: str, ext
     r = json.load(open(out)) if os.path.exists(out) else {"won": False, "error": True}
     # Wall clock ran out before the expansion budget did (or there was no budget): a load-dependent result.
     r["capped"] = (r.get("seconds") or 0) >= 0.98 * seconds and (not expansions or (r.get("expanded") or 0) < expansions)
+    if not r.get("error"):
+        json.dump(r, open(out, "w"))  # with `capped`, which --resume reads
     return r
 
 
-def run(level: str, seconds: int, expansions: int, snaps: int, gems_seconds: int, gems_expansions: int) -> dict:
+def run(level: str, seconds: int, expansions: int, snaps: int, gems_seconds: int, gems_expansions: int,
+        resume=False) -> dict:
     js = os.path.join(OUT, f"{level}.json")
     t = time.time()
-    r = planner(level, seconds, expansions, snaps, js, [])
+    r = planner(level, seconds, expansions, snaps, js, [], resume)
     capped = ["win"] if r["capped"] else []
     if r.get("won") and r.get("verified") and gems_seconds > 0:
         # The improvement pass: diamonds, seeded with the win (macrosearch goal "gems"); the better route ships.
-        g = planner(level, gems_seconds, gems_expansions, snaps, os.path.join(OUT, f"{level}.gems.json"), ["gems", js])
+        g = planner(level, gems_seconds, gems_expansions, snaps, os.path.join(OUT, f"{level}.gems.json"), ["gems", js],
+                    resume)
         if g["capped"]:
             capped.append("gems")
         if g.get("won") and g.get("verified") and g.get("gems", 0) > r.get("gems", 0):
@@ -98,6 +106,8 @@ def main(argv=None):
     p.add_argument("--expansions", type=int, default=0, help="per-level search budget in expansions (0: seconds only)")
     p.add_argument("--gems-seconds", type=int, default=0, help="after a win, a diamonds pass seeded with it (cap)")
     p.add_argument("--gems-expansions", type=int, default=None, help="the diamonds pass's budget (default --expansions)")
+    p.add_argument("--resume", action="store_true",
+                   help="keep each result in --out that finished within its budget (capped false); rerun the rest")
     a = p.parse_args(argv)
     OUT = a.out
     if a.gems_expansions is None:
@@ -106,8 +116,8 @@ def main(argv=None):
     os.makedirs(OUT, exist_ok=True)
     head = provenance(a)  # before the batch: the build that runs, not whatever is checked out when it ends
     with ThreadPoolExecutor(a.procs) as pool:
-        rows = list(pool.map(lambda lv: run(lv, a.seconds, a.expansions, a.snaps, a.gems_seconds, a.gems_expansions),
-                             levels))
+        rows = list(pool.map(lambda lv: run(lv, a.seconds, a.expansions, a.snaps, a.gems_seconds, a.gems_expansions,
+                                            a.resume), levels))
     won = [r for r in rows if r["won"] and r["verified"]]
     capped = [f"{r['level']} ({'+'.join(r['capped'])})" for r in rows if r["capped"]]
     edges = [r["level"] for r in rows if r.get("engineEdges")]
