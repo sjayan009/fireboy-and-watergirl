@@ -1,0 +1,17 @@
+guide: fire go lever 2, fire flip lever 2, fire go platform 3 rest, water go button 0, fire go lever 0 (needs 1 held), fire flip lever 0, fire flip lever 1, fire go fire door, water go water door
+expanded 200, states 605, plan step 1/9, f 2880, best h 2762, 145s
+expanded 400, states 1030, plan step 1/9, f 2897, best h 2762, 252s
+stall at plan step 1 (fire flip lever 2): focused check failed too
+refuted: fire can't flip lever 2 in arrangement 7|0|0 (plan step 1); re-planning
+guide: fire go platform 3 rest, water go lever 2, water flip lever 2, water go button 0, fire go lever 0 (needs 1 held), fire flip lever 0, fire flip lever 1, fire go fire door, water go water door
+seeded 2 starts along the known route (137 frames)
+expanded 200, states 478, plan step 2/9, f 2569, best h 2424, 106s
+expanded 400, states 623, plan step 2/9, f 2605, best h 2424, 183s
+stall at plan step 2 (water flip lever 2): focused check failed too
+refuted: water can't flip lever 2 in arrangement 7|0|0 (plan step 2); re-planning
+guide: water go platform 3 rest, fire go button 0, water go lever 0 (needs 1 held), water flip lever 0, water flip lever 1, water go lever 2, water flip lever 2, fire go fire door, water go water door
+seeded 3 starts along the known route (207 frames)
+expanded 200, states 482, plan step 0/9, f 2887, best h 2783, 75s
+expanded 400, states 856, plan step 0/9, f 2903, best h 2783, 126s
+stall at plan step 0 (water go platform 3 rest): focused check got past it; no refutation
+{"level":"adventure-14","won":false,"moves":0,"expanded":1500,"states":959,"seconds":900.2889309000001,"refuted":["0|flip lever 2|7|0|0","1|flip lever 2|7|0|0"],"verified":false,"routeFrames":0,"gems":0,"gemTotal":10}
