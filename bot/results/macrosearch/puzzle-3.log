@@ -1,4 +1,9 @@
-guide: none (no joint plan)
-expanded 200, states 665, plan step 0/0, f 8141, best h 8120, 336s
-expanded 400, states 1008, plan step 0/0, f 8150, best h 7520, 685s
-{"level":"puzzle-3","won":false,"moves":0,"expanded":532,"states":1199,"seconds":900.5456069,"refuted":[],"verified":false,"routeFrames":0,"gems":0,"gemTotal":1}
+guide (relaxed 1): fire go lever 0, water go lever 0, fire box (free) button 0, fire go fire door, water go water door
+expanded 200, states 5873, plan step 0/5, f 1561, best h 1509, 408s
+expanded 400, states 8822, plan step 0/5, f 1597, best h 1506, 671s
+expanded 600, states 9750, plan step 0/5, f 1592, best h 1500, 837s
+expanded 800, states 10780, plan step 0/5, f 1603, best h 1500, 1079s
+expanded 1000, states 11343, plan step 0/5, f 1605, best h 1500, 1365s
+expanded 1200, states 11816, plan step 0/5, f 1607, best h 1500, 1648s
+expanded 1400, states 12298, plan step 0/5, f 1609, best h 1500, 1940s
+{"level":"puzzle-3","won":false,"moves":0,"expanded":1500,"states":12590,"seconds":2107.3564553,"refuted":[],"verified":false,"routeFrames":0,"gems":0,"gemTotal":1}

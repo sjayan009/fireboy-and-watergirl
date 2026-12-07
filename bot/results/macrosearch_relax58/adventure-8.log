@@ -1,0 +1,15 @@
+guide (relaxed 1): fire box (free) button 1, water go lever 0, water flip lever 0, fire go fire door, water go water door
+expanded 200, states 2687, plan step 1/5, f 1817, best h 1719, 434s
+expanded 400, states 3177, plan step 1/5, f 1825, best h 1719, 703s
+stall at plan step 1 (water go lever 0): focused check failed too
+refuted: water can't reach lever 0 in arrangement 4|0|0 (plan step 1); re-planning
+guide (relaxed 1): fire box (free) button 0, fire box (free) button 1, water go lever 0, water flip lever 0, fire go fire door, water go water door
+seeded 4 starts along the known route (340 frames)
+expanded 200, states 1951, plan step 2/6, f 1854, best h 1719, 191s
+expanded 400, states 2663, plan step 2/6, f 1857, best h 1719, 307s
+stall at plan step 2 (water go lever 0): focused check failed too
+refuted: water can't reach lever 0 in arrangement 6|0|0 (plan step 2); re-planning
+guide: none (no joint plan)
+seeded 8 starts along the known route (507 frames)
+expanded 200, states 1980, plan step 0/0, f 908, best h 809, 157s
+{"level":"adventure-8","won":false,"moves":0,"expanded":1500,"states":2056,"seconds":2296.2009962999996,"refuted":["1|lever 0|4|0|0","1|lever 0|6|0|0"],"verified":false,"routeFrames":0,"gems":0,"gemTotal":8}

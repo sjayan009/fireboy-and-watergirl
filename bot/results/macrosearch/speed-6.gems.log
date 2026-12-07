@@ -1,5 +1,3 @@
 guide: fire go lever 0, fire flip lever 0, fire go lever 1, fire flip lever 1, fire go fire door, water go water door
-seeded 35 starts along the known route (2208 frames)
-fallback win: 11/12 diamonds, 2208 frames
-expanded 200, states 793, plan step 6/6, f 981, best h 260, 179s
-{"level":"speed-6","won":true,"moves":36,"expanded":391,"states":1122,"seconds":300.27302000000003,"gems":11,"gemTotal":12,"complete":false,"refuted":[],"verified":true,"routeFrames":2208}
+seeded 30 starts along the known route (2076 frames)
+{"level":"speed-6","won":true,"moves":31,"expanded":1,"states":32,"seconds":2.0225618,"gems":12,"gemTotal":12,"complete":true,"refuted":[],"verified":true,"routeFrames":2076}

@@ -1,6 +1,17 @@
-guide: fire go fire door, water go water door
-expanded 200, states 994, plan step 0/2, f 8737, best h 8720, 395s
-expanded 400, states 1564, plan step 0/2, f 8740, best h 8720, 672s
-refuted: fire can't reach fire door in arrangement 0|0|0 (plan step 0); re-planning
-guide: water go button 0, fire go fire door, water go water door
-{"level":"adventure-14","won":false,"moves":0,"expanded":117,"states":358,"seconds":905.1412204999999,"refuted":["0|fire door|0|0|0"],"verified":false,"routeFrames":0,"gems":0,"gemTotal":10}
+guide: fire go lever 2, fire flip lever 2, fire go platform 3 rest, water go button 0, fire go lever 0 (needs 1 held), fire flip lever 0, fire flip lever 1, fire go fire door, water go water door
+expanded 200, states 605, plan step 1/9, f 2880, best h 2762, 113s
+expanded 400, states 1030, plan step 1/9, f 2897, best h 2762, 201s
+stall at plan step 1 (fire flip lever 2): focused check failed too
+refuted: fire can't flip lever 2 in arrangement 7|0|0 (plan step 1); re-planning
+guide: fire go platform 3 rest, water go lever 2, water flip lever 2, water go button 0, fire go lever 0 (needs 1 held), fire flip lever 0, fire flip lever 1, fire go fire door, water go water door
+seeded 2 starts along the known route (137 frames)
+expanded 200, states 472, plan step 2/9, f 2569, best h 2424, 94s
+expanded 400, states 615, plan step 2/9, f 2605, best h 2424, 166s
+stall at plan step 2 (water flip lever 2): focused check failed too
+refuted: water can't flip lever 2 in arrangement 7|0|0 (plan step 2); re-planning
+guide: water go platform 3 rest, fire go button 0, water go lever 0 (needs 1 held), water flip lever 0, water flip lever 1, water go lever 2, water flip lever 2, fire go fire door, water go water door
+seeded 3 starts along the known route (207 frames)
+expanded 200, states 482, plan step 0/9, f 2887, best h 2783, 84s
+expanded 400, states 856, plan step 0/9, f 2903, best h 2783, 153s
+stall at plan step 0 (water go platform 3 rest): focused check got past it; no refutation
+{"level":"adventure-14","won":false,"moves":0,"expanded":1500,"states":959,"seconds":809.4195812,"refuted":["0|flip lever 2|7|0|0","1|flip lever 2|7|0|0"],"verified":false,"routeFrames":0,"gems":0,"gemTotal":10}

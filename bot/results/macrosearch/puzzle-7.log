@@ -1,8 +1,3 @@
-guide: fire go fire door, water go water door
-expanded 200, states 295, plan step 0/2, f 8753, best h 8120, 262s
-expanded 400, states 955, plan step 0/2, f 963, best h 478, 472s
-expanded 600, states 1490, plan step 0/2, f 968, best h 478, 625s
-refuted: fire can't reach fire door in arrangement 0|0|0 (plan step 0); re-planning
-guide: water go lever 2, water flip lever 2, fire go fire door, water go water door
-expanded 200, states 319, plan step 1/4, f 5112, best h 4360, 217s
-{"level":"puzzle-7","won":false,"moves":0,"expanded":222,"states":349,"seconds":902.7430662999999,"refuted":["0|fire door|0|0|0"],"verified":false,"routeFrames":0,"gems":0,"gemTotal":1}
+guide: water go lever 0, water flip lever 0, water flip lever 1, fire go fire door, water go water door
+expanded 200, states 763, plan step 3/5, f 1010, best h 793, 120s
+{"level":"puzzle-7","won":true,"moves":23,"expanded":245,"states":1010,"seconds":152.20526089999998,"gems":0,"gemTotal":1,"complete":true,"refuted":[],"verified":true,"routeFrames":770}

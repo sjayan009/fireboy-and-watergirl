@@ -1,4 +1,10 @@
-guide: fire go lever 0, fire flip lever 1, water go lever 2, fire flip lever 0, water flip lever 2, water go lever 3, fire flip lever 0, water flip lever 3, water go button 0, fire flip lever 1, fire go platform 5 rest, water go button 4, fire go button 1, water go button 5, fire go platform 8 rest, water go lever 4, water flip lever 4, fire go fire door, water flip lever 4, water go water door
-expanded 200, states 2087, plan step 9/20, f 3567, best h 2700, 484s
-expanded 400, states 3202, plan step 9/20, f 3570, best h 2700, 860s
-{"level":"adventure-13","won":false,"moves":0,"expanded":419,"states":3287,"seconds":902.8484529,"refuted":[],"verified":false,"routeFrames":0,"gems":0,"gemTotal":16}
+guide: fire go lever 0, fire flip lever 1, water go lever 2, fire flip lever 0, water flip lever 2, water go lever 3, fire flip lever 0, water flip lever 3, water go button 0, fire flip lever 1, fire go platform 5 rest (needs 101 held), water go button 4, fire go button 1 (needs 10000 held), water go button 5 (needs 1010 held), fire go platform 8 rest (needs 100000 held), water go lever 4, water flip lever 4, fire go fire door, water flip lever 4, water go water door
+expanded 200, states 3111, plan step 11/20, f 3163, best h 2825, 284s
+expanded 400, states 5421, plan step 10/20, f 3335, best h 2825, 571s
+stall at plan step 11 (water go button 4): focused check got past it; no refutation
+expanded 600, states 8193, plan step 13/20, f 2673, best h 2282, 914s
+expanded 800, states 11409, plan step 14/20, f 2332, best h 1800, 1209s
+expanded 1000, states 12409, plan step 14/20, f 2337, best h 1800, 1419s
+expanded 1200, states 13365, plan step 14/20, f 2341, best h 1800, 1676s
+stall at plan step 15 (water go lever 4): focused check got past it; no refutation
+{"level":"adventure-13","won":true,"moves":84,"expanded":1249,"states":13901,"seconds":1798.3603143,"gems":8,"gemTotal":16,"complete":true,"refuted":[],"verified":true,"routeFrames":2824}

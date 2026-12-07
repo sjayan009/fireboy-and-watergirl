@@ -1,8 +1,13 @@
-guide: water go button 0, fire go lever 0, fire flip lever 0, fire go fire door, water go water door
-expanded 200, states 349, plan step 0/5, f 2017, best h 1886, 238s
-expanded 400, states 451, plan step 0/5, f 2074, best h 1886, 372s
+guide: water go button 0, fire go lever 0 (needs 1 held), fire flip lever 0, fire go fire door (needs 1 held), water go water door
+expanded 200, states 332, plan step 0/5, f 2239, best h 2117, 83s
+expanded 400, states 449, plan step 0/5, f 2288, best h 2117, 135s
+stall at plan step 0 (water go button 0): focused check failed too
 refuted: water can't reach button 0 in arrangement 0|0|0 (plan step 0); re-planning
-guide: none (no joint plan)
-expanded 200, states 419, plan step 0/0, f 4277, best h 4060, 237s
-expanded 400, states 630, plan step 0/0, f 4311, best h 4060, 407s
-{"level":"puzzle-2","won":false,"moves":0,"expanded":523,"states":768,"seconds":900.1625392,"refuted":["1|button 0|0|0|0"],"verified":false,"routeFrames":0,"gems":0,"gemTotal":1}
+guide (relaxed 2): fire box (free) button 0, fire go lever 0, fire flip lever 0, fire go fire door, water go water door
+seeded 5 starts along the known route (180 frames)
+expanded 200, states 417, plan step 0/5, f 2538, best h 2277, 97s
+expanded 400, states 655, plan step 0/5, f 2555, best h 2277, 157s
+expanded 600, states 1183, plan step 1/5, f 1777, best h 1641, 242s
+expanded 800, states 1633, plan step 1/5, f 2000, best h 1641, 309s
+stall at plan step 1 (fire go lever 0): focused check failed too
+{"level":"puzzle-2","won":false,"moves":0,"expanded":1500,"states":1881,"seconds":653.19527,"stall":{"who":0,"place":"lever 0","arrangement":"4|0|0","step":1},"best":[21,17,17,17,17,17,17,17,17,17,17,17,49,17,17,17,9,9,9,9,9,9,9,8,8,8,8,8,8,0,0,0,0,0,0,40,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,0,0,0,0,0,2,2,2,6,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,13,9,9,41,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,2,2,2,48,16,16,16,8,8,8,8,8,8,8,8,8,8,8,8,8,0,0,0,0,0,0,6,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,45,9,9,9,9,9,9,9,9,8,8,8,8,8,8,8,8,0,0,0,0,0,0,0,0,0,0,0,0,17,17,17,17,17,17,49,17,17,17,17,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,40,8,8,8,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,16,16,16,16,16,16,48,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,0,0,0,0,0,0,0,0,0,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,0,0,40,8,8,8,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,0,0,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,0,0,0,0,0,0,0,0,0,0,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,0,0,0,0,0,0,2,2,2,2,2,2,6,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0],"refuted":["1|button 0|0|0|0"],"verified":false,"routeFrames":0,"gems":0,"gemTotal":1}

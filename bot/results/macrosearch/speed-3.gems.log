@@ -4,4 +4,11 @@ fallback win: 4/20 diamonds, 251 frames
 fallback win: 5/20 diamonds, 285 frames
 fallback win: 6/20 diamonds, 307 frames
 fallback win: 7/20 diamonds, 401 frames
-{"level":"speed-3","won":true,"moves":11,"expanded":149,"states":1749,"seconds":300.9431505,"gems":7,"gemTotal":20,"complete":false,"refuted":[],"verified":true,"routeFrames":401}
+expanded 200, states 2480, plan step 2/2, f 941, best h 820, 162s
+expanded 400, states 6502, plan step 2/2, f 948, best h 820, 305s
+expanded 600, states 10281, plan step 2/2, f 959, best h 820, 453s
+expanded 800, states 13407, plan step 2/2, f 936, best h 820, 617s
+fallback win: 8/20 diamonds, 460 frames
+fallback win: 8/20 diamonds, 459 frames
+expanded 1000, states 17925, plan step 2/2, f 912, best h 766, 790s
+{"level":"speed-3","won":true,"moves":12,"expanded":1159,"states":20698,"seconds":900.6836450000001,"gems":8,"gemTotal":20,"complete":false,"refuted":[],"verified":true,"routeFrames":459}

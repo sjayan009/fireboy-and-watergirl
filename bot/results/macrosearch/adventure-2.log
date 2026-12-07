@@ -1,6 +1,5 @@
-guide: fire go button 0, water go button 1, fire go fire door, water go water door
-expanded 200, states 2255, plan step 3/4, f 775, best h -82, 366s
-expanded 400, states 3197, plan step 3/4, f 802, best h -82, 787s
-refuted: water can't reach water door in arrangement 0|0|0 (plan step 3); re-planning
-guide: water go button 0, fire go button 1, water go water door, fire go fire door
-{"level":"adventure-2","won":false,"moves":0,"expanded":1,"states":9,"seconds":907.0551994,"refuted":["1|water door|0|0|0"],"verified":false,"routeFrames":0,"gems":0,"gemTotal":16}
+guide: fire go button 0, water go button 1 (needs 1 held), fire go fire door (needs 10 held), water go water door
+expanded 200, states 2201, plan step 1/4, f 1043, best h 903, 204s
+expanded 400, states 2794, plan step 1/4, f 1048, best h 903, 353s
+stall at plan step 2 (fire go fire door): focused check got past it; no refutation
+{"level":"adventure-2","won":true,"moves":45,"expanded":567,"states":7324,"seconds":535.1002667,"gems":15,"gemTotal":16,"complete":true,"refuted":[],"verified":true,"routeFrames":1415}

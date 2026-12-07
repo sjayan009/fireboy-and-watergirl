@@ -1,0 +1,6 @@
+guide (relaxed 1): fire box (free) button 1, fire go lever 1, fire flip lever 1, water go lever 0, water flip lever 0, fire go fire door, water go water door
+seeded 33 starts along the known route (1415 frames)
+fallback win: 7/10 diamonds, 1415 frames
+expanded 200, states 1236, plan step 7/7, f 914, best h 434, 420s
+expanded 400, states 1780, plan step 7/7, f 957, best h 434, 712s
+{"level":"adventure-5","won":true,"moves":34,"expanded":526,"states":2042,"seconds":900.6287659,"gems":7,"gemTotal":10,"complete":false,"refuted":[],"verified":true,"routeFrames":1415}
