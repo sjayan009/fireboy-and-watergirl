@@ -1,0 +1,10 @@
+guide: fire go lever 0, fire flip lever 1, water go lever 2, fire flip lever 0, water flip lever 2, water go lever 3, fire flip lever 0, water flip lever 3, water go button 0, fire flip lever 1, fire go platform 5 rest (needs 101 held), water go button 4, fire go button 1 (needs 10000 held), water go button 5 (needs 1010 held), fire go platform 8 rest (needs 100000 held), water go lever 4, water flip lever 4, fire go fire door, water flip lever 4, water go water door
+expanded 200, states 3453, plan step 11/20, f 3263, best h 2825, 372s
+expanded 400, states 6687, plan step 11/20, f 3143, best h 2825, 714s
+stall at plan step 11 (water go button 4): focused search got past it
+expanded 600, states 7969, plan step 12/20, f 3104, best h 2786, 1494s
+expanded 800, states 8252, plan step 12/20, f 3110, best h 2786, 1924s
+stall at plan step 12 (fire go button 1): focused search did not
+expanded 1200, states 10691, plan step 12/20, f 2861, best h 2519, 3114s
+expanded 1400, states 12984, plan step 12/20, f 2868, best h 2519, 3472s
+{"level":"adventure-13","won":false,"moves":0,"expanded":1500,"states":13957,"seconds":3625.4774574,"simFrames":4046318,"settleCapped":4667,"splitChecks":0,"splitDiffer":0,"verified":false,"routeFrames":0,"gems":0,"gemTotal":16,"engineEdges":0}

@@ -1,0 +1,8 @@
+guide: water go button 0, fire go button 1 (needs 1 held), water go platform 2 rest, fire go button 1, water flip lever 0, water go button 0, fire go fire door (needs 1 held), water go water door
+expanded 200, states 336, plan step 0/8, f 2911, best h 2757, 173s
+expanded 400, states 598, plan step 0/8, f 2919, best h 2757, 312s
+stall at plan step 0 (water go button 0): focused search got past it
+expanded 600, states 1459, plan step 1/8, f 2296, best h 2103, 456s
+expanded 800, states 1913, plan step 1/8, f 2307, best h 2100, 600s
+stall at plan step 2 (water go platform 2 rest): focused search did not
+{"level":"puzzle-6","won":true,"moves":68,"expanded":1075,"states":3065,"seconds":933.7434997,"gems":0,"gemTotal":1,"complete":true,"simFrames":2746700,"settleCapped":36636,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":2135,"engineEdges":0}

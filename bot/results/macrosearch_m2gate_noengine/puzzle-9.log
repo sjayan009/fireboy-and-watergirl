@@ -1,0 +1,9 @@
+guide: none (no joint plan)
+expanded 200, states 560, plan step 0/0, f 1319, best h 1218, 115s
+expanded 400, states 911, plan step 0/0, f 1334, best h 1218, 234s
+expanded 600, states 1276, plan step 0/0, f 1123, best h 1175, 339s
+expanded 800, states 6053, plan step 0/0, f 1127, best h 845, 609s
+expanded 1000, states 7648, plan step 0/0, f 1071, best h 841, 713s
+expanded 1200, states 9897, plan step 0/0, f 1086, best h 840, 923s
+expanded 1400, states 11927, plan step 0/0, f 1095, best h 840, 1337s
+{"level":"puzzle-9","won":false,"moves":0,"expanded":1500,"states":12962,"seconds":1560.9873096000001,"simFrames":3531366,"settleCapped":8577,"splitChecks":0,"splitDiffer":0,"verified":false,"routeFrames":0,"gems":0,"gemTotal":1,"engineEdges":0}

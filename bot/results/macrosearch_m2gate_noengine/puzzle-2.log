@@ -1,0 +1,10 @@
+guide: water go button 0, fire go lever 0 (needs 1 held), fire flip lever 0, fire go fire door (needs 1 held), water go water door
+expanded 200, states 322, plan step 0/5, f 2239, best h 2114, 160s
+expanded 400, states 457, plan step 0/5, f 2282, best h 2114, 292s
+stall at plan step 0 (water go button 0): focused search did not
+no states left after 494 expansions: again with places to the quarter tile
+guide: water go button 0, fire go lever 0 (needs 1 held), fire flip lever 0, fire go fire door (needs 1 held), water go water door
+expanded 200, states 2670, plan step 2/5, f 1084, best h 900, 217s
+expanded 400, states 5494, plan step 2/5, f 1092, best h 900, 615s
+stall at plan step 3 (fire go fire door): focused search got past it
+{"level":"puzzle-2","won":true,"moves":54,"expanded":1121,"states":8675,"seconds":1390.5360736,"gems":0,"gemTotal":1,"complete":true,"simFrames":3174840,"settleCapped":32633,"splitChecks":0,"splitDiffer":0,"finer":true,"verified":true,"routeFrames":1518,"engineEdges":0}

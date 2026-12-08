@@ -16,3 +16,14 @@ arrangement are the cause: build the reuse-where-geometry-is-unchanged fix (HAND
 
 
 ## 20:27 rejected: reusing engine moves across arrangements (adventure 7 plan unchanged, adventure 12 left with no plan); saved as bot/results/engine_moves_reuse_rejected.patch. Off-plan lever cost + fan wind: no gain on adventures 11, 12; saved as bot/results/offplan_levers_fan_wind_untested.patch. m2j started: 32 levels with engine moves off.
+
+## 22:15 m2j restarted with 3 planners at a time (memory was at 1.3 GB free with 4); finished levels kept (--resume)
+
+## 02:02 m2j: all 32 levels, dist-m5 with engine moves OFF (gate re-run)
+18 of 32 levels won and replay-verified.
+ adventure-4   adventure-7   adventure-3   puzzle-2   adventure-1   adventure-2   adventure-5   adventure-6   adventure-11   puzzle-1   puzzle-6   puzzle-7   speed-1   speed-2   speed-3   speed-4   speed-5   speed-6  
+
+If this is >= 19: M2 gate met with engine moves off by default (keep the engine-move code, off). See HANDOFF.
+## 03:23 M1c: 3 round(s) in report.json; latest held-out score
+"rate": 0.9049773755656109, "ci95": [0.859107492003828, 0.9370085292306767], "ms_per_decision": 0.6429417940871867
+

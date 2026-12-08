@@ -1,0 +1,10 @@
+map: 157 engine-tested moves added (navcompile)
+guide: fire go lever 2, fire flip lever 2, fire go platform 3 rest, water go button 0, fire go lever 0 (needs 1 held), fire flip lever 0, fire flip lever 1, fire go fire door, water go water door
+expanded 200, states 629, plan step 1/9, f 2884, best h 2768, 271s
+expanded 400, states 1069, plan step 1/9, f 2903, best h 2768, 481s
+stall at plan step 1 (fire flip lever 2): focused search did not
+expanded 800, states 1973, plan step 1/9, f 2915, best h 2768, 1356s
+expanded 1000, states 2265, plan step 1/9, f 2923, best h 2768, 1732s
+expanded 1200, states 2528, plan step 1/9, f 2931, best h 2768, 2100s
+expanded 1400, states 2817, plan step 1/9, f 2917, best h 2768, 2459s
+{"level":"adventure-14","won":false,"moves":0,"expanded":1500,"states":2939,"seconds":2587.7438960000004,"simFrames":3746464,"settleCapped":59516,"splitChecks":0,"splitDiffer":0,"verified":false,"routeFrames":0,"gems":0,"gemTotal":10,"engineEdges":157}

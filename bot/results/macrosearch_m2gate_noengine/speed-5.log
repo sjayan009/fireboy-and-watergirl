@@ -1,0 +1,9 @@
+guide: fire go seesaw 0 b (0), fire go fire door, water go water door
+expanded 200, states 1672, plan step 0/3, f 1410, best h 1160, 824s
+expanded 400, states 2545, plan step 0/3, f 1425, best h 1160, 1181s
+stall at plan step 0 (fire go seesaw 0 b (0)): focused search got past it
+expanded 600, states 3634, plan step 0/3, f 1460, best h 1160, 1445s
+expanded 800, states 4607, plan step 0/3, f 1463, best h 1160, 1748s
+stall at plan step 1 (fire go fire door): focused search did not
+expanded 1200, states 6365, plan step 3/3, f 171, best h 0, 2780s
+{"level":"speed-5","won":true,"moves":31,"expanded":1200,"states":6366,"seconds":2780.3031253999998,"gems":15,"gemTotal":16,"complete":true,"simFrames":3595125,"settleCapped":53606,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":1304,"engineEdges":0}

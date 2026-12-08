@@ -1,0 +1,4 @@
+guide (relaxed 1): fire box (free) button 1, fire go lever 1, fire flip lever 1, water go lever 0, water flip lever 0, fire go fire door, water go water door
+expanded 200, states 3900, plan step 0/7, f 2826, best h 2761, 260s
+expanded 400, states 5612, plan step 0/7, f 2851, best h 2761, 413s
+{"level":"adventure-5","won":true,"moves":36,"expanded":464,"states":6824,"seconds":521.1462742,"gems":7,"gemTotal":10,"complete":true,"simFrames":965905,"settleCapped":3274,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":1421,"engineEdges":0}
