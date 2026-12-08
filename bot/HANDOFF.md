@@ -7,7 +7,32 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
-## UPDATE ~15:45 Dec 7: M0 + M1 closed, M2 under way; NEWEST, read this first
+## UPDATE ~19:35 Dec 7 (Claude usage near its weekly cap: everything below runs and records itself); NEWEST
+- READ FIRST: bot/results/overnight_2026-12-07.md (written by a detached script as results land) and plan v3
+  (bot/results/plan_v3_2026-12-07.md: done items ticked, owner decisions, order of work).
+- M2 32-level run: 18/32 (bot/results/macrosearch_m2gate; baseline 14): new adventures 3, 4, 9, 15, puzzle 2; lost
+  vs baseline adventure 7, puzzle 5. Gate 19 missed by those two.
+- M1c: round 1 held-out 93.7% (207/221, Wilson 89.6-96.2%), 0.42 ms/decision: over the 90% bar. Rounds 2-3 run
+  overnight (detached); final table bot/results/m1c_spike.md is written by m1c.py itself.
+- Running detached (no session needed): M1c; m2h = adventure 7, puzzle 5 on dist-m5 with engine moves off
+  (FBWG_EDGES_DIR=bot/results/navcompile); m2i = adventures 11, 12 on dist-m6; the overnight watcher.
+- UNCOMMITTED in the tree (built into dist-m6, being tested by m2i): macrosearch.ts off-plan lever cost (expected[k]
+  lever bits; a lever off the plan costs STEP_W + the way back to it) and navdist.ts envelope() skipping steps and
+  jumps against a sideways fan. Commit only if m2i shows no loss; else revert those two hunks.
+- DECISION RULES for the next session:
+  1. If m2h wins adventure 7 and/or puzzle 5 (engine moves off): the cause is engine moves covering only the start
+     arrangement (other arrangements keep the optimistic map, so plans flip levers early). Fix (core), in
+     navdist.field(): for an arrangement other than eng.arr, reuse each compiled engine move n->m whose swept box
+     (columns min(c1,c2)-1..max+1, rows min(r1,r2)-3..max+1) has the same cells in both arrangements' grids; use the
+     model's moves only for places whose box changed. Then rerun the 32 levels (aim >= 20).
+  2. If m2h still loses them: the cause is the quarter-tile move cache (aae5216); compare frames per expansion and try
+     the cache keyed by coarse place for characters with no pending step.
+  3. Then platform travel time (adventures 13, 17), per plan v3.
+  4. M1c next: chain the controller through whole winning plans (full-level test), ensemble of 3-5 seeds first.
+- Builds: dist = M1 (27744a0 src); dist-m5 = aae5216 planner; dist-m6 = dist-m5 + the two uncommitted changes.
+  Never run the app build or npm test while a batch reads engine/dist.
+
+## UPDATE ~15:45 Dec 7: M0 + M1 closed, M2 under way
 - Plan: plan v2 (bot/results/plan_v2_2026-12-07.md). Owner decisions today: memory rl-bot-decisions-2026-12-07.md
   (M1c all 3 rounds; M2 = objects, then impossible moves, then timing/holds, sequential here; weights + adventure 4
   to M4; one PR to main after M2's 32-level run). Status page: https://claude.ai/artifact/Ppibcn9on8cHdnXjBAPhmM
