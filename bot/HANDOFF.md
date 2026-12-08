@@ -7,7 +7,24 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
-## UPDATE ~19:35 Dec 7 (Claude usage near its weekly cap: everything below runs and records itself); NEWEST
+## UPDATE ~09:20 Dec 8 (usage cap imminent); NEWEST
+- Overnight: M2 32-level re-run with engine moves OFF = 18/32 (macrosearch_m2gate_noengine): adds adventures 7, 11;
+  loses 9, 15 vs engine ON (also 18). Together 20/32. Wins vs budget (from the logs): at 750/1000/1500 expansions
+  baseline 13/14/14, M2-on 16/16/18, M2-off 14/14/18; both guides at half budget each 18, full each 20. The baseline
+  is flat from 1000 on, M2 still rising; five wins need >1000 expansions (heavy-tailed search).
+- DECISION PENDING (owner): build ONE search alternating between the two guides (engine-on and engine-off heuristics,
+  each with its own joint plan and progress k), shared state pool and cell dedupe, expansions taken in turn from each
+  queue (Röger & Helmert, ICAPS 2010: alternation beats either estimate alone and sum/max at equal budget). Test on
+  adventures 7, 9, 11, 12, 15 and the budget-edge wins (adventure 2, speed 5, puzzles 2, 6), then the 32 levels.
+- M1c: round 2 = 90.5% vs round 1 93.7%. bot/results/m1c_variance_2026-12-08.md: same round-2 data, seeds 1 and 2 ->
+  199/221 and 207/221, so the drop is training-seed variance, not decline. Labels in DAgger data are 99.6% consistent;
+  DAgger data is ~25% jump actions vs 3% in gen. Next: ensemble of 3-5 seeds and more eval starts (~1000) for the
+  gate verdict; keep the best round by validation, not the last. (The report's falling train_acc is a sampling
+  artefact: it samples more DAgger frames each round.)
+- Running detached: M1c round 3 (final table -> bot/results/m1c_spike.md, copied into overnight_2026-12-07.md by the
+  watcher); the variance script (512-wide/24 epochs and DAgger x4 rows still to come in its .md).
+
+## UPDATE ~19:35 Dec 7 (Claude usage near its weekly cap: everything below runs and records itself)
 - READ FIRST: bot/results/overnight_2026-12-07.md (written by a detached script as results land) and plan v3
   (bot/results/plan_v3_2026-12-07.md: done items ticked, owner decisions, order of work).
 - M2 32-level run: 18/32 (bot/results/macrosearch_m2gate; baseline 14): new adventures 3, 4, 9, 15, puzzle 2; lost
