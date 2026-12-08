@@ -7,7 +7,17 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
-## UPDATE ~09:20 Dec 8 (usage cap imminent); NEWEST
+## PAUSED 2026-12-08 for one week (owner's call), after M1c round 3
+- Nothing runs after M1c round 3: its final table (bot/results/m1c_spike.md) is committed locally by
+  bot/results/after_round3_2026-12-08.sh; the overnight watcher copies it into overnight_2026-12-07.md.
+- Logon task "FBWG bot training resume" would have restarted pilot_fix1, pilot_fix2 (this worktree) and seg_pilot1,
+  wp_pilot2 (ai-rl-bot-nav): each now has a `stopped` file. Every bot/runs folder with run.json is stopped or done.
+- M1c variance (bot/results/m1c_variance_2026-12-08.md): seeds 199/207, 512-wide 205, DAgger x4 201 of 221: all within
+  seed spread. Next: ensemble of 3-5 seeds scored on ~1000 starts for the gate verdict.
+- On return, decide: (1) build the two-guide alternating search (below); (2) M1c ensemble + full-level chained test;
+  (3) push the final local commit. Read overnight_2026-12-07.md and plan v3 first.
+
+## UPDATE ~09:20 Dec 8 (usage cap imminent)
 - Overnight: M2 32-level re-run with engine moves OFF = 18/32 (macrosearch_m2gate_noengine): adds adventures 7, 11;
   loses 9, 15 vs engine ON (also 18). Together 20/32. Wins vs budget (from the logs): at 750/1000/1500 expansions
   baseline 13/14/14, M2-on 16/16/18, M2-off 14/14/18; both guides at half budget each 18, full each 20. The baseline
