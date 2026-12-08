@@ -1,0 +1,4 @@
+map: 2125 engine-tested moves added (navcompile)
+guide: fire go fire door, water go water door
+expanded 200, states 889, plan step 1/2, f 671, best h 397, 144s
+{"level":"adventure-6","won":true,"moves":29,"expanded":333,"states":1269,"seconds":215.03647370000002,"gems":11,"gemTotal":14,"complete":true,"simFrames":938870,"settleCapped":7407,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":1137,"engineEdges":2125}

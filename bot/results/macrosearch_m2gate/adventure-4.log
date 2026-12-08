@@ -1,0 +1,3 @@
+map: 1270 engine-tested moves added (navcompile)
+guide: fire go lever 0, fire flip lever 0, water go lever 1, water flip lever 1, fire go lever 2, fire flip lever 2, fire go fire door, water go water door
+{"level":"adventure-4","won":true,"moves":24,"expanded":61,"states":1357,"seconds":98.5938592,"gems":8,"gemTotal":14,"complete":true,"simFrames":236694,"settleCapped":1357,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":678,"engineEdges":1270}

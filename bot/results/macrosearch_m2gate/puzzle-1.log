@@ -1,0 +1,3 @@
+map: 1951 engine-tested moves added (navcompile)
+guide: fire go fire door, water go water door
+{"level":"puzzle-1","won":true,"moves":12,"expanded":45,"states":2864,"seconds":320.9284361,"gems":0,"gemTotal":1,"complete":true,"simFrames":432356,"settleCapped":3372,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":608,"engineEdges":1951}

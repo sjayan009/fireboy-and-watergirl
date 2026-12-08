@@ -1,0 +1,3 @@
+map: 2176 engine-tested moves added (navcompile)
+guide: fire go fire door, water go water door
+{"level":"speed-4","won":true,"moves":11,"expanded":12,"states":237,"seconds":21.570143100000003,"gems":24,"gemTotal":26,"complete":true,"simFrames":115372,"settleCapped":1901,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":681,"engineEdges":2176}

@@ -1,0 +1,3 @@
+map: 1414 engine-tested moves added (navcompile)
+guide: fire go pulley 0 a (0), water box pulley 0 b (1), fire go platform 1 rest, water go button 0, fire go lever 0 (needs 1 held), fire flip lever 0, fire go fire door, water go water door
+{"level":"adventure-3","won":true,"moves":17,"expanded":30,"states":992,"seconds":128.141716,"gems":9,"gemTotal":12,"complete":true,"simFrames":237636,"settleCapped":995,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":557,"engineEdges":1414}

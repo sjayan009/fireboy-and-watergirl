@@ -1,0 +1,10 @@
+map: 2611 engine-tested moves added (navcompile)
+guide: none (no joint plan)
+expanded 200, states 1833, plan step 0/0, f 1199, best h 1212, 142s
+expanded 400, states 7657, plan step 0/0, f 1150, best h 841, 431s
+expanded 600, states 10272, plan step 0/0, f 1102, best h 841, 561s
+expanded 800, states 12271, plan step 0/0, f 1113, best h 841, 659s
+expanded 1000, states 14159, plan step 0/0, f 1120, best h 841, 765s
+expanded 1200, states 15630, plan step 0/0, f 1126, best h 841, 864s
+expanded 1400, states 16998, plan step 0/0, f 1131, best h 841, 948s
+{"level":"puzzle-9","won":false,"moves":0,"expanded":1500,"states":17656,"seconds":990.3300417,"simFrames":3791678,"settleCapped":7680,"splitChecks":0,"splitDiffer":0,"verified":false,"routeFrames":0,"gems":0,"gemTotal":1,"engineEdges":2611}

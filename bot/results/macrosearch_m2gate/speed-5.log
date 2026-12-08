@@ -1,0 +1,11 @@
+map: 2204 engine-tested moves added (navcompile)
+guide: fire go seesaw 0 b (0), fire go fire door, water go water door
+expanded 200, states 372, plan step 0/3, f 1951, best h 1826, 45s
+expanded 400, states 629, plan step 0/3, f 1990, best h 1826, 84s
+stall at plan step 0 (fire go seesaw 0 b (0)): focused search got past it
+expanded 600, states 2381, plan step 1/3, f 1225, best h 858, 243s
+expanded 800, states 3037, plan step 2/3, f 918, best h 437, 359s
+expanded 1000, states 3725, plan step 2/3, f 964, best h 437, 465s
+stall at plan step 2 (water go water door): focused search did not
+expanded 1400, states 5108, plan step 2/3, f 952, best h 437, 779s
+{"level":"speed-5","won":true,"moves":49,"expanded":1432,"states":5616,"seconds":800.3265053000001,"gems":15,"gemTotal":16,"complete":true,"simFrames":4100624,"settleCapped":39726,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":1937,"engineEdges":2204}

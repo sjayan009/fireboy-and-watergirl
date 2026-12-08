@@ -1,0 +1,6 @@
+map: 2119 engine-tested moves added (navcompile)
+guide (relaxed 1): fire box (free) button 1, fire go lever 1, fire flip lever 1, water go lever 0, water flip lever 0, fire go fire door, water go water door
+expanded 200, states 3604, plan step 0/7, f 2851, best h 2761, 204s
+expanded 400, states 7906, plan step 0/7, f 2856, best h 2754, 390s
+expanded 600, states 12888, plan step 7/7, f 207, best h 0, 743s
+{"level":"adventure-5","won":true,"moves":37,"expanded":600,"states":12889,"seconds":743.0267375,"gems":7,"gemTotal":10,"complete":true,"simFrames":1606924,"settleCapped":5949,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":1445,"engineEdges":2119}

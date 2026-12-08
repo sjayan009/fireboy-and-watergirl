@@ -1,0 +1,6 @@
+map: 1912 engine-tested moves added (navcompile)
+guide: fire go lever 1, fire flip lever 1, fire go pulley 0 b (0), water box pulley 0 a (2), water go lever 2, water flip lever 2, fire go fire door, water go water door
+expanded 200, states 3356, plan step 2/8, f 1863, best h 1813, 424s
+expanded 400, states 12912, plan step 6/8, f 1677, best h 1473, 994s
+expanded 600, states 17112, plan step 6/8, f 1673, best h 1414, 1264s
+{"level":"adventure-15","won":true,"moves":45,"expanded":645,"states":17511,"seconds":1316.7139522000002,"gems":8,"gemTotal":10,"complete":true,"simFrames":3298588,"settleCapped":25048,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":1327,"engineEdges":1912}

@@ -1,0 +1,10 @@
+map: 2210 engine-tested moves added (navcompile)
+guide: fire go button 0, water go button 1 (needs 1 held), fire go fire door (needs 10 held), water go water door
+expanded 200, states 2354, plan step 1/4, f 1035, best h 903, 253s
+expanded 400, states 2992, plan step 1/4, f 1043, best h 903, 419s
+stall at plan step 2 (fire go fire door): focused search got past it
+expanded 600, states 9619, plan step 3/4, f 865, best h 604, 782s
+expanded 800, states 12310, plan step 3/4, f 867, best h 580, 978s
+expanded 1000, states 15084, plan step 3/4, f 869, best h 580, 1198s
+stall at plan step 3 (water go water door): focused search got past it
+{"level":"adventure-2","won":true,"moves":45,"expanded":1222,"states":18654,"seconds":1453.5830294999998,"gems":15,"gemTotal":16,"complete":true,"simFrames":5031185,"settleCapped":6241,"splitChecks":0,"splitDiffer":0,"verified":true,"routeFrames":1604,"engineEdges":2210}

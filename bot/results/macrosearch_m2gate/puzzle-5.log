@@ -1,0 +1,10 @@
+map: 2204 engine-tested moves added (navcompile)
+guide: fire go lever 1, fire flip lever 1, fire box button 6, fire go fire door, water go water door
+expanded 200, states 1426, plan step 1/5, f 1729, best h 1627, 230s
+expanded 400, states 2245, plan step 1/5, f 1734, best h 1627, 422s
+expanded 600, states 2970, plan step 1/5, f 1736, best h 1627, 597s
+expanded 800, states 3588, plan step 1/5, f 1738, best h 1627, 766s
+expanded 1000, states 4056, plan step 1/5, f 1732, best h 1627, 927s
+expanded 1200, states 4613, plan step 1/5, f 1742, best h 1627, 1066s
+expanded 1400, states 5342, plan step 1/5, f 1743, best h 1627, 1219s
+{"level":"puzzle-5","won":false,"moves":0,"expanded":1500,"states":5640,"seconds":1296.6846351,"simFrames":2674257,"settleCapped":6669,"splitChecks":0,"splitDiffer":0,"verified":false,"routeFrames":0,"gems":0,"gemTotal":1,"engineEdges":2204}

@@ -1,0 +1,10 @@
+map: 2621 engine-tested moves added (navcompile)
+guide (relaxed 1): fire box (free) button 0, fire go seesaw 1 a (0), fire go fire door, water go water door
+expanded 200, states 786, plan step 0/4, f 1984, best h 1927, 113s
+expanded 400, states 1322, plan step 0/4, f 1996, best h 1927, 195s
+expanded 600, states 1807, plan step 0/4, f 2004, best h 1927, 282s
+expanded 800, states 2175, plan step 0/4, f 2010, best h 1927, 355s
+expanded 1000, states 2423, plan step 0/4, f 2012, best h 1927, 430s
+expanded 1200, states 2690, plan step 0/4, f 1990, best h 1927, 499s
+expanded 1400, states 2953, plan step 0/4, f 2027, best h 1927, 630s
+{"level":"adventure-10","won":false,"moves":0,"expanded":1500,"states":3220,"seconds":710.5101430000001,"simFrames":2178640,"settleCapped":7299,"splitChecks":0,"splitDiffer":0,"verified":false,"routeFrames":0,"gems":0,"gemTotal":14,"engineEdges":2621}

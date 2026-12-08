@@ -1,0 +1,10 @@
+map: 2208 engine-tested moves added (navcompile)
+guide: none (no joint plan)
+expanded 200, states 1107, plan step 0/0, f 1076, best h 1013, 143s
+expanded 400, states 1630, plan step 0/0, f 1082, best h 1013, 381s
+expanded 600, states 2401, plan step 0/0, f 1085, best h 1013, 634s
+expanded 800, states 3500, plan step 0/0, f 1087, best h 1013, 882s
+expanded 1000, states 4689, plan step 0/0, f 1080, best h 1013, 1112s
+expanded 1200, states 5664, plan step 0/0, f 1082, best h 1013, 1315s
+expanded 1400, states 6254, plan step 0/0, f 1086, best h 1013, 1534s
+{"level":"adventure-16","won":false,"moves":0,"expanded":1500,"states":6520,"seconds":1645.2501999,"simFrames":3104472,"settleCapped":14415,"splitChecks":0,"splitDiffer":0,"verified":false,"routeFrames":0,"gems":0,"gemTotal":14,"engineEdges":2208}
