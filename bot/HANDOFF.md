@@ -19,6 +19,15 @@ attribution in commits).
 - UNCOMMITTED in the tree (built into dist-m6, being tested by m2i): macrosearch.ts off-plan lever cost (expected[k]
   lever bits; a lever off the plan costs STEP_W + the way back to it) and navdist.ts envelope() skipping steps and
   jumps against a sideways fan. Commit only if m2i shows no loss; else revert those two hunks.
+- RESULTS 20:25 (see overnight file): adventure 7 WON with engine moves off (56 expansions) -> engine moves caused that
+  regression; puzzle 5 still lost (M1's search order, separate). dist-m6 fixes gave nothing on adventures 11, 12 ->
+  reverted, saved as bot/results/offplan_levers_fan_wind_untested.patch. Reusing engine moves across arrangements
+  REJECTED (adventure 7's plan unchanged; adventure 12 left with no plan: the compile misses real moves) -> saved as
+  bot/results/engine_moves_reuse_rejected.patch. Tree is clean except data.
+- RUNNING (m2j): all 32 levels on dist-m5 with engine moves OFF (FBWG_EDGES_DIR=bot/results/navcompile) ->
+  bot/results/macrosearch_m2gate_noengine; its line is appended to the overnight file. If >= 19/32: M2 gate met;
+  make engine moves opt-in (navcompile EDGES_DIR default back to bot/results/navcompile, engine dir via env) and commit.
+- (Superseded rules 1-2 below were written before these results.)
 - DECISION RULES for the next session:
   1. If m2h wins adventure 7 and/or puzzle 5 (engine moves off): the cause is engine moves covering only the start
      arrangement (other arrangements keep the optimistic map, so plans flip levers early). Fix (core), in

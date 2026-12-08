@@ -1,0 +1,56 @@
+diff --git a/engine/src/bot/navdist.ts b/engine/src/bot/navdist.ts
+index a6440d6..890cef6 100644
+--- a/engine/src/bot/navdist.ts
++++ b/engine/src/bot/navdist.ts
+@@ -294,17 +294,45 @@ export class NavDistance {
+         dist = stored.dist;
+       } else {
+         const back: number[][] = g.nodes.map(() => []);
+-        const eng = this.engine[who]?.arr === arrangement ? this.engine[who] : null;
+-        const tested = (n: number): boolean => !!eng?.placed.has(g.nodes[n].r * COLS + g.nodes[n].c);
++        // Engine moves were compiled in one arrangement (eng.arr). They hold in another for every place whose moves
++        // cross only cells that are the same in both: there they replace the model's; places near a platform, pulley
++        // or gate that moved keep the model's. Engine moves in the start arrangement alone made every other one look
++        // easier by comparison, and plans flipped levers early (adventure 7 lost; won with engine moves off).
++        const eng = opt ? null : this.engine[who];
++        const tested = new Set<number>();  // nodes whose moves are the engine's here
++        if (eng) {
++          const base = eng.arr === arrangement ? null : this.field(who, eng.arr).g.g;
++          const same = (r0: number, r1: number, c0: number, c1: number): boolean => {
++            if (!base) return true;
++            for (let r = Math.max(0, r0); r <= Math.min(ROWS - 1, r1); r++) {
++              for (let c = Math.max(0, c0); c <= Math.min(COLS - 1, c1); c++) if (cells[r * COLS + c] !== base[r * COLS + c]) return false;
++            }
++            return true;
++          };
++          const byFrom = new Map<number, [number, number, number, number, number][]>();
++          for (const e of eng.edges) {
++            const k = e[0] * COLS + e[1];
++            if (!byFrom.has(k)) byFrom.set(k, []);
++            byFrom.get(k)!.push(e);
++          }
++          for (let n = 0; n < g.nodes.length; n++) {
++            const { r, c } = g.nodes[n], k = r * COLS + c;
++            if (!eng.placed.has(k) || !same(r - 3, r + 1, c - 6, c + 6)) continue;
++            if ((byFrom.get(k) ?? []).every(([r1, c1, r2, c2]) =>
++              same(Math.min(r1, r2) - 3, Math.max(r1, r2) + 1, Math.min(c1, c2) - 1, Math.max(c1, c2) + 1))) tested.add(n);
++          }
++        }
+         for (let n = 0; n < g.nodes.length; n++) {
+-          if (tested(n)) continue;  // the engine's moves below
++          if (tested.has(n)) continue;  // the engine's moves below
+           for (const [to, cost] of moves(g, n, winds)) { back[to].push(n, cost); next[n].push([to, cost]); }
+         }
+         for (const [a, b2, cost] of rides) { back[b2].push(a, cost); next[a].push([b2, cost]); }
+-        for (const [r1, c1, r2, c2, cost] of eng ? eng.edges : this.extra[who]) {
++        const addEdge = ([r1, c1, r2, c2, cost]: [number, number, number, number, number], engine: boolean): void => {
+           const a = g.nodeAt[r1 * COLS + c1], z = g.nodeAt[r2 * COLS + c2];
+-          if (a >= 0 && z >= 0 && a !== z && (!eng || tested(a))) { back[z].push(a, cost); next[a].push([z, cost]); }
+-        }
++          if (a >= 0 && z >= 0 && a !== z && tested.has(a) === engine) { back[z].push(a, cost); next[a].push([z, cost]); }
++        };
++        if (eng) for (const e of eng.edges) addEdge(e, true);
++        for (const e of this.extra[who]) addEdge(e, false);  // the moves the model lacks, where its moves are used
+         const door = md.keys[md.doors[who]];
+         if (door.kind !== K.Door) throw new Error("navdist: the model's door key is not a door");
+         const sources = door.cells.map((c) => ({ n: g.nodeAt[c], d: 0 })).filter((s) => s.n >= 0);

@@ -1,0 +1,59 @@
+diff --git a/engine/src/bot/macrosearch.ts b/engine/src/bot/macrosearch.ts
+index 7d24a6f..3461c57 100644
+--- a/engine/src/bot/macrosearch.ts
++++ b/engine/src/bot/macrosearch.ts
+@@ -265,6 +265,16 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string)
+   const lever0 = leverBits(lv);
+   const flipTo: number[] = [];
+   { const l: Record<number, number> = {}; plan.forEach((st, i) => { const q = byName.get(st.place)!; if (st.act === "flip") { l[q.lever!] = 1 - (l[q.lever!] ?? (lever0 >> q.lever!) & 1); flipTo[i] = l[q.lever!]; } }); }
++  // The lever bits the plan stands on after its first k steps (expected[k]): the rest of the plan was found in that
++  // world. A state whose levers differ (walked through one by accident: adventure 11 turns its fan off at frame 154
++  // and every later state keeps it off, sealing Watergirl's way) is off the plan until that lever is put back.
++  const expected: number[] = [lever0];
++  plan.forEach((st, i) => {
++    const q = byName.get(st.place);
++    const prev = expected[expected.length - 1];
++    expected.push(st.act === "flip" ? (prev & ~(1 << q!.lever!)) | (flipTo[i] << q!.lever!) : prev);
++  });
++  const leverCount = (lv.myLevers as Ported[]).length;
+   log(`guide${plan.length && relaxed ? ` (relaxed ${relaxed})` : ""}: ${plan.length ? plan.map((x) => `${WHO[x.who]} ${x.act}${x.free ? " (free)" : ""} ${x.place}${x.needs ? ` (needs ${x.needs.toString(2)} held)` : ""}`).join(", ") : "none (no joint plan)"}`);
+   const done = (i: number, s: Float32Array): boolean => {
+     const st = plan[i], q = byName.get(st.place);  // a push to where a box stops has no place
+@@ -377,7 +387,19 @@ function attempt(b: Built, seconds: number, maxExpand: number, log: (m: string)
+         d[who] = distTo(who, a, p.x, p.y, q.x + lean * LEVER_SIDE, q.y);
+       } else d[who] = q ? distTo(who, a, p.x, p.y, q.x, q.y) : 0;
+     }
+-    return [(plan.length - k) * STEP_W + gemPart + d[0] + d[1], d[0], d[1]];
++    // Levers off the plan (see expected): each counts as one more step, plus the nearer character's way to it,
++    // from the side its handle leans to.
++    let off = 0;
++    for (let i = 0; i < leverCount; i++) {
++      if (((s[IDX[`lever${i}`]] > 0 ? 1 : 0) === ((expected[k] >> i) & 1)) || !plan.length) continue;
++      const q = byName.get(`lever ${i}`)!;
++      const lean = Math.sign(Math.sin((lv.myLevers as Ported[])[i].GetUserData().GetAngle())) || 1;
++      off += STEP_W + Math.min(...([0, 1] as const).map((who) => {
++        const p = bodies[who].GetPosition();
++        return distTo(who, a, p.x, p.y, q.x + lean * LEVER_SIDE, q.y);
++      }));
++    }
++    return [(plan.length - k) * STEP_W + off + gemPart + d[0] + d[1], d[0], d[1]];
+   };
+   const heuristic = (s: Float32Array, k = plan.length, mask = ALL): number => parts(s, k, mask)[0];
+ 
+diff --git a/engine/src/bot/navdist.ts b/engine/src/bot/navdist.ts
+index a6440d6..7f79249 100644
+--- a/engine/src/bot/navdist.ts
++++ b/engine/src/bot/navdist.ts
+@@ -697,7 +697,12 @@ function envelope(g: NavGraph, n: number, winds: readonly Wind[], add: (to: numb
+     }
+     return -1;
+   };
++  // Inside a sideways fan, nothing goes against it by these rules: walking into one creeps about 0.016 tiles a frame
++  // in the engine (adventure 11), where a step here costs 4 frames. The flight moves (moves(), with the wind) decide.
++  const inFan = (w: Wind): boolean => !(c + 0.45 < w.x0 || c - 0.45 > w.x1 || y + 0.8 < w.y0 - 0.5 || y - 0.8 > w.y1 + 0.5);
++  const against = (d: number): boolean => winds.some((w) => (w.dir === 2 || w.dir === 4) && inFan(w) && (w.dir === 2 ? d < 0 : d > 0));
+   for (const d of [-1, 1]) {
++    if (against(d)) continue;
+     for (const dr of [-1, 0, 1]) add(node(r + dr, c + d), 4);
+     for (let k = 1; k <= 6; k++) {
+       const cc = c + d * k;
