@@ -7,6 +7,16 @@ until the RL bot passes the 32-level gate; self-play stage 0 then FCP stage 1; h
 no human data; ORT WASM in a worker; commit per verified phase, local only, ask before push/PR; no Claude
 attribution in commits).
 
+## PLAN v4.1 ADOPTED 2026-12-12 (owner-approved); READ THIS FIRST WHEN THE PAUSE ENDS (~Dec 15)
+- bot/results/plan_v4.1_2026-12-12.md replaces plan v3 for what comes next. It follows the Dec 12 SYNC audit
+  (sync-audit/SYNC_COMPLETE_AUDIT.md in the main checkout; review artifact https://claude.ai/artifact/9t2roRdcSVNuAc1Ghw3X9e).
+- Goal: a playable Solo + AI teammate (beta on qualified levels; zero qualified today) built together with the SYNC
+  research platform (recoverable cooperation, intent, adaptation, diamonds as objectives).
+- Start with Phase A: evaluator fix (bot/evaluate.py gate skips missing levels; check.py -> asserting test), lever
+  reading (macrosearch.ts 234/414 round vs 272 sign), run identity + results index, live-planning feasibility spike,
+  GPU benchmark (bot/.venv-train already has CUDA PyTorch), human-data pipeline start, first small PR to main.
+- Vertical slice: adventures 1, 2, 3, 11, speed 5. Held-out maps stay out of fitting.
+
 ## PAUSED 2026-12-08 for one week (owner's call), after M1c round 3
 - Nothing runs after M1c round 3: its final table (bot/results/m1c_spike.md) is committed locally by
   bot/results/after_round3_2026-12-08.sh; the overnight watcher copies it into overnight_2026-12-07.md.
