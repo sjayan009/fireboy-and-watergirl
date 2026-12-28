@@ -1,0 +1,1 @@
+{"level": "adventure-3", "won": false, "route": [], "moves": [], "expanded": 1500, "states": 19052, "seconds": 1818.0432085, "simFrames": 3329928, "settleCapped": 3455, "splitChecks": 0, "splitDiffer": 0, "pushes": 18, "pushStates": 4, "verified": false, "routeFrames": 0, "gems": 0, "gemTotal": 12, "engineEdges": 0, "build": "c1eb1ee8c6", "capped": false}
