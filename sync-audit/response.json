@@ -1,0 +1,978 @@
+[
+  {
+    "level": "adventure-1",
+    "q": 0.25,
+    "k": 445,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-1",
+    "q": 0.25,
+    "k": 445,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-1",
+    "q": 0.5,
+    "k": 786,
+    "side": "fire",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "adventure-1",
+    "q": 0.5,
+    "k": 786,
+    "side": "water",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "adventure-1",
+    "q": 0.75,
+    "k": 1206,
+    "side": "fire",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "adventure-1",
+    "q": 0.75,
+    "k": 1206,
+    "side": "water",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "adventure-15",
+    "q": 0.25,
+    "k": 421,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-15",
+    "q": 0.25,
+    "k": 421,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-15",
+    "q": 0.5,
+    "k": 693,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-15",
+    "q": 0.5,
+    "k": 693,
+    "side": "water",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "adventure-15",
+    "q": 0.75,
+    "k": 1012,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-15",
+    "q": 0.75,
+    "k": 1012,
+    "side": "water",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "adventure-2",
+    "q": 0.25,
+    "k": 443,
+    "side": "fire",
+    "wins": [
+      12
+    ]
+  },
+  {
+    "level": "adventure-2",
+    "q": 0.25,
+    "k": 443,
+    "side": "water",
+    "wins": [
+      12
+    ]
+  },
+  {
+    "level": "adventure-2",
+    "q": 0.5,
+    "k": 800,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-2",
+    "q": 0.5,
+    "k": 800,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-2",
+    "q": 0.75,
+    "k": 1160,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "adventure-2",
+    "q": 0.75,
+    "k": 1160,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-3",
+    "q": 0.25,
+    "k": 131,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-3",
+    "q": 0.25,
+    "k": 131,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-3",
+    "q": 0.5,
+    "k": 256,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-3",
+    "q": 0.5,
+    "k": 256,
+    "side": "water",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "adventure-3",
+    "q": 0.75,
+    "k": 406,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-3",
+    "q": 0.75,
+    "k": 406,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-4",
+    "q": 0.25,
+    "k": 178,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-4",
+    "q": 0.25,
+    "k": 178,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-4",
+    "q": 0.5,
+    "k": 302,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-4",
+    "q": 0.5,
+    "k": 302,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-4",
+    "q": 0.75,
+    "k": 478,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "adventure-4",
+    "q": 0.75,
+    "k": 478,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-5",
+    "q": 0.25,
+    "k": 267,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-5",
+    "q": 0.25,
+    "k": 267,
+    "side": "water",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "adventure-5",
+    "q": 0.5,
+    "k": 737,
+    "side": "fire",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "adventure-5",
+    "q": 0.5,
+    "k": 737,
+    "side": "water",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "adventure-5",
+    "q": 0.75,
+    "k": 1129,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "adventure-5",
+    "q": 0.75,
+    "k": 1129,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-6",
+    "q": 0.25,
+    "k": 274,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-6",
+    "q": 0.25,
+    "k": 274,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-6",
+    "q": 0.5,
+    "k": 609,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-6",
+    "q": 0.5,
+    "k": 609,
+    "side": "water",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "adventure-6",
+    "q": 0.75,
+    "k": 835,
+    "side": "fire",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "adventure-6",
+    "q": 0.75,
+    "k": 835,
+    "side": "water",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "adventure-9",
+    "q": 0.25,
+    "k": 534,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-9",
+    "q": 0.25,
+    "k": 534,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-9",
+    "q": 0.5,
+    "k": 912,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "adventure-9",
+    "q": 0.5,
+    "k": 912,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-9",
+    "q": 0.75,
+    "k": 1205,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "adventure-9",
+    "q": 0.75,
+    "k": 1205,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "puzzle-1",
+    "q": 0.25,
+    "k": 159,
+    "side": "fire",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "puzzle-1",
+    "q": 0.25,
+    "k": 159,
+    "side": "water",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "puzzle-1",
+    "q": 0.5,
+    "k": 303,
+    "side": "fire",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "puzzle-1",
+    "q": 0.5,
+    "k": 303,
+    "side": "water",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "puzzle-1",
+    "q": 0.75,
+    "k": 480,
+    "side": "fire",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "puzzle-1",
+    "q": 0.75,
+    "k": 480,
+    "side": "water",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "puzzle-2",
+    "q": 0.25,
+    "k": 311,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "puzzle-2",
+    "q": 0.25,
+    "k": 311,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "puzzle-2",
+    "q": 0.5,
+    "k": 717,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "puzzle-2",
+    "q": 0.5,
+    "k": 717,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "puzzle-2",
+    "q": 0.75,
+    "k": 1079,
+    "side": "fire",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "puzzle-2",
+    "q": 0.75,
+    "k": 1079,
+    "side": "water",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "puzzle-6",
+    "q": 0.25,
+    "k": 489,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "puzzle-6",
+    "q": 0.25,
+    "k": 489,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "puzzle-6",
+    "q": 0.5,
+    "k": 982,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "puzzle-6",
+    "q": 0.5,
+    "k": 982,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "puzzle-6",
+    "q": 0.75,
+    "k": 1411,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "puzzle-6",
+    "q": 0.75,
+    "k": 1411,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "puzzle-7",
+    "q": 0.25,
+    "k": 199,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "puzzle-7",
+    "q": 0.25,
+    "k": 199,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "puzzle-7",
+    "q": 0.5,
+    "k": 512,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "puzzle-7",
+    "q": 0.5,
+    "k": 512,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "puzzle-7",
+    "q": 0.75,
+    "k": 684,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "puzzle-7",
+    "q": 0.75,
+    "k": 684,
+    "side": "water",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "speed-1",
+    "q": 0.25,
+    "k": 189,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "speed-1",
+    "q": 0.25,
+    "k": 189,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "speed-1",
+    "q": 0.5,
+    "k": 253,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "speed-1",
+    "q": 0.5,
+    "k": 253,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "speed-1",
+    "q": 0.75,
+    "k": 402,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "speed-1",
+    "q": 0.75,
+    "k": 402,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "speed-2",
+    "q": 0.25,
+    "k": 66,
+    "side": "fire",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "speed-2",
+    "q": 0.25,
+    "k": 66,
+    "side": "water",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "speed-2",
+    "q": 0.5,
+    "k": 226,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "speed-2",
+    "q": 0.5,
+    "k": 226,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "speed-2",
+    "q": 0.75,
+    "k": 324,
+    "side": "fire",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "speed-2",
+    "q": 0.75,
+    "k": 324,
+    "side": "water",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "speed-3",
+    "q": 0.25,
+    "k": 82,
+    "side": "fire",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "speed-3",
+    "q": 0.25,
+    "k": 82,
+    "side": "water",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "speed-3",
+    "q": 0.5,
+    "k": 157,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "speed-3",
+    "q": 0.5,
+    "k": 157,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "speed-3",
+    "q": 0.75,
+    "k": 204,
+    "side": "fire",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "speed-3",
+    "q": 0.75,
+    "k": 204,
+    "side": "water",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "speed-4",
+    "q": 0.25,
+    "k": 152,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "speed-4",
+    "q": 0.25,
+    "k": 152,
+    "side": "water",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "speed-4",
+    "q": 0.5,
+    "k": 358,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "speed-4",
+    "q": 0.5,
+    "k": 358,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "speed-4",
+    "q": 0.75,
+    "k": 552,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "speed-4",
+    "q": 0.75,
+    "k": 552,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "speed-5",
+    "q": 0.25,
+    "k": 401,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "speed-5",
+    "q": 0.25,
+    "k": 401,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "speed-5",
+    "q": 0.5,
+    "k": 1004,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "speed-5",
+    "q": 0.5,
+    "k": 1004,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "speed-5",
+    "q": 0.75,
+    "k": 1517,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "speed-5",
+    "q": 0.75,
+    "k": 1517,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "speed-6",
+    "q": 0.25,
+    "k": 427,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "speed-6",
+    "q": 0.25,
+    "k": 427,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "speed-6",
+    "q": 0.5,
+    "k": 1088,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "speed-6",
+    "q": 0.5,
+    "k": 1088,
+    "side": "water",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "speed-6",
+    "q": 0.75,
+    "k": 1706,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "speed-6",
+    "q": 0.75,
+    "k": 1706,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-11",
+    "q": 0.25,
+    "k": 526,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-11",
+    "q": 0.25,
+    "k": 526,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-11",
+    "q": 0.5,
+    "k": 795,
+    "side": "fire",
+    "wins": []
+  },
+  {
+    "level": "adventure-11",
+    "q": 0.5,
+    "k": 795,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-11",
+    "q": 0.75,
+    "k": 1173,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "adventure-11",
+    "q": 0.75,
+    "k": 1173,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-7",
+    "q": 0.25,
+    "k": 300,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "adventure-7",
+    "q": 0.25,
+    "k": 300,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-7",
+    "q": 0.5,
+    "k": 539,
+    "side": "fire",
+    "wins": [
+      0
+    ]
+  },
+  {
+    "level": "adventure-7",
+    "q": 0.5,
+    "k": 539,
+    "side": "water",
+    "wins": []
+  },
+  {
+    "level": "adventure-7",
+    "q": 0.75,
+    "k": 795,
+    "side": "fire",
+    "wins": [
+      0,
+      12
+    ]
+  },
+  {
+    "level": "adventure-7",
+    "q": 0.75,
+    "k": 795,
+    "side": "water",
+    "wins": [
+      0,
+      12
+    ]
+  }
+]

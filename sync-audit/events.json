@@ -1,0 +1,237 @@
+{
+  "puzzle-5": [
+    {
+      "frame": 1,
+      "on": "",
+      "won": 0
+    },
+    {
+      "frame": 133,
+      "on": "pusher0,pusher1",
+      "won": 0
+    },
+    {
+      "frame": 142,
+      "on": "",
+      "won": 0
+    },
+    {
+      "frame": 180,
+      "on": "lever1",
+      "won": 0
+    },
+    {
+      "frame": 409,
+      "on": "lever1,pusher5",
+      "won": 0
+    },
+    {
+      "frame": 435,
+      "on": "lever1,pusher0,pusher1,pusher5",
+      "won": 0
+    },
+    {
+      "frame": 443,
+      "on": "lever1,pusher5",
+      "won": 0
+    },
+    {
+      "frame": 444,
+      "on": "pusher5",
+      "won": 0
+    },
+    {
+      "frame": 539,
+      "on": "lever1,pusher5",
+      "won": 0
+    },
+    {
+      "frame": 563,
+      "on": "lever1,pusher0,pusher1,pusher5",
+      "won": 0
+    },
+    {
+      "frame": 564,
+      "on": "lever1,pusher5",
+      "won": 0
+    },
+    {
+      "frame": 565,
+      "on": "lever1,pusher0,pusher1,pusher5",
+      "won": 0
+    },
+    {
+      "frame": 570,
+      "on": "lever1,pusher5",
+      "won": 0
+    },
+    {
+      "frame": 701,
+      "on": "lever1,pusher0,pusher1,pusher5",
+      "won": 0
+    },
+    {
+      "frame": 708,
+      "on": "lever1,pusher5",
+      "won": 0
+    },
+    {
+      "frame": 710,
+      "on": "pusher5",
+      "won": 0
+    },
+    {
+      "frame": 781,
+      "on": "lever1,pusher5",
+      "won": 0
+    },
+    {
+      "frame": 803,
+      "on": "lever1,pusher0,pusher1,pusher5",
+      "won": 0
+    },
+    {
+      "frame": 1019,
+      "on": "lever1,pusher0,pusher1,pusher5,pusher6",
+      "won": 0
+    },
+    {
+      "frame": 1030,
+      "on": "lever1,pusher5,pusher6",
+      "won": 0
+    },
+    {
+      "frame": 1275,
+      "on": "lever1,pusher5,pusher6",
+      "won": 1
+    }
+  ],
+  "adventure-11": [
+    {
+      "frame": 1,
+      "on": "lever0",
+      "won": 0
+    },
+    {
+      "frame": 248,
+      "on": "",
+      "won": 0
+    },
+    {
+      "frame": 807,
+      "on": "pusher0",
+      "won": 0
+    },
+    {
+      "frame": 1012,
+      "on": "",
+      "won": 0
+    },
+    {
+      "frame": 1019,
+      "on": "pusher0",
+      "won": 0
+    },
+    {
+      "frame": 1021,
+      "on": "",
+      "won": 0
+    },
+    {
+      "frame": 1031,
+      "on": "pusher0",
+      "won": 0
+    },
+    {
+      "frame": 1088,
+      "on": "lever1,pusher0",
+      "won": 0
+    },
+    {
+      "frame": 1351,
+      "on": "lever1",
+      "won": 0
+    },
+    {
+      "frame": 1475,
+      "on": "lever1",
+      "won": 1
+    }
+  ],
+  "adventure-7": [
+    {
+      "frame": 1,
+      "on": "",
+      "won": 0
+    },
+    {
+      "frame": 154,
+      "on": "lever1",
+      "won": 0
+    },
+    {
+      "frame": 572,
+      "on": "lever0,lever1",
+      "won": 0
+    },
+    {
+      "frame": 1026,
+      "on": "lever0,lever1",
+      "won": 1
+    }
+  ],
+  "adventure-12": [
+    {
+      "frame": 1,
+      "on": "lever0,lever2",
+      "won": 0
+    },
+    {
+      "frame": 315,
+      "on": "lever2",
+      "won": 0
+    },
+    {
+      "frame": 546,
+      "on": "lever1,lever2",
+      "won": 0
+    },
+    {
+      "frame": 686,
+      "on": "lever1,lever2,lever3",
+      "won": 0
+    },
+    {
+      "frame": 715,
+      "on": "lever1,lever3",
+      "won": 0
+    },
+    {
+      "frame": 1099,
+      "on": "lever1,lever3",
+      "won": 1
+    }
+  ],
+  "adventure-14": [
+    {
+      "frame": 1,
+      "on": "lever0,lever1,lever2",
+      "won": 0
+    },
+    {
+      "frame": 244,
+      "on": "lever1,lever2",
+      "won": 0
+    },
+    {
+      "frame": 245,
+      "on": "lever2",
+      "won": 0
+    },
+    {
+      "frame": 411,
+      "on": "lever2",
+      "won": 1
+    }
+  ]
+}

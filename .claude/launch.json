@@ -42,6 +42,54 @@
         "--strictPort"
       ],
       "port": 5181
+    },
+    {
+      "name": "play-menu",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "./.claude/worktrees/play-menu/app",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5190",
+        "--strictPort"
+      ],
+      "port": 5190
+    },
+    {
+      "name": "play-cards",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "./.claude/worktrees/play-cards/app",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5191",
+        "--strictPort"
+      ],
+      "port": 5191
+    },
+    {
+      "name": "app-localstack",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "./.claude/local-dev-stack.mjs"
+      ],
+      "port": 5197,
+      "url": "http://127.0.0.1:5197"
+    },
+    {
+      "name": "app-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "./.claude/local-dev.mjs"
+      ],
+      "port": 5199,
+      "url": "http://127.0.0.1:5199"
     }
   ]
 }

@@ -1,0 +1,2418 @@
+{
+  "data": {
+    "adventure-1": {
+      "m2gate": {
+        "won": true,
+        "expanded": 102,
+        "simFrames": 475012,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 2992,
+        "hash": "aab02139197950a9c8d6c9aafe324839d636d9e817c11ad812ce540a767e4151"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 102,
+        "simFrames": 475030,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "aab02139197950a9c8d6c9aafe324839d636d9e817c11ad812ce540a767e4151"
+      },
+      "baseline": {
+        "won": true,
+        "expanded": 73,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "5cf7348470b06fdefeb42e880224ee4d028ab76a9a750ec22f1b1ff5231e05e2"
+      },
+      "m1": {
+        "won": true,
+        "expanded": 94,
+        "simFrames": 415143,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "79b68b9dba0007e3783108e160d31d6c0cb009082d254ce9f6f5bc529236c84e"
+      }
+    },
+    "adventure-10": {
+      "m2gate": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 2178640,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 2621
+      },
+      "m2gate_noengine": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 2190367,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 0
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 1904721,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "adventure-11": {
+      "m2gate": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 6076847,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 1658
+      },
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 1490,
+        "simFrames": 3920830,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "047799d1a643b7dc432b3d48a020c695676c81204a0d31ba85b61848242ea83f"
+      },
+      "selected": "m2gate_noengine",
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3840532,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "adventure-12": {
+      "m2gate": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 2704676,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 1728
+      },
+      "m2gate_noengine": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 2376729,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 0
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 1809442,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "adventure-13": {
+      "m2gate": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3106951,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 3420
+      },
+      "m2gate_noengine": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 4046318,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 0
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3940681,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "adventure-14": {
+      "m2gate": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3895878,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 2211
+      },
+      "m2gate_noengine": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3746464,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 157
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 157
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 2397227,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 157
+      }
+    },
+    "adventure-15": {
+      "m2gate": {
+        "won": true,
+        "expanded": 645,
+        "simFrames": 3298588,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 1912,
+        "hash": "11daae5c84b9b88ee6932eba9c29ccfd36924a9dcecbd1d88155c046f4c4910a"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 8021986,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 0
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3526845,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "adventure-16": {
+      "m2gate": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3104472,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 2208
+      },
+      "m2gate_noengine": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3104472,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 0
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 2972819,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "adventure-17": {
+      "m2gate": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3472975,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 1564
+      },
+      "m2gate_noengine": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3472975,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 0
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 2554976,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "adventure-2": {
+      "m2gate": {
+        "won": true,
+        "expanded": 1222,
+        "simFrames": 5031185,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 2210,
+        "hash": "a9e9540db0a9ca756b8e50dc92628d9bd558cd6a991e8f385b87ae14cfc9d8b0"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 452,
+        "simFrames": 1393245,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "570d4d9e8b67b4b8776c5376971cca7568bfc4b7a1e4ba4fb9acdca6fb772aef"
+      },
+      "baseline": {
+        "won": true,
+        "expanded": 457,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "1d9c7172906d673f02d40a180c51b942540d1b33552a9c6de4c7715b2b223516"
+      },
+      "m1": {
+        "won": true,
+        "expanded": 459,
+        "simFrames": 1348987,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "1d9c7172906d673f02d40a180c51b942540d1b33552a9c6de4c7715b2b223516"
+      }
+    },
+    "adventure-3": {
+      "m2gate": {
+        "won": true,
+        "expanded": 30,
+        "simFrames": 237636,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 1414,
+        "hash": "454cdadbafc13504db285bb4f5d1304ef867c03d17a8697eda02be7e68572510"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 457,
+        "simFrames": 1006067,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "f8988904d1920bc6d9b2fffbe81573e265890b74168483db3b1f08843aab9394"
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3424193,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "adventure-4": {
+      "m2gate": {
+        "won": true,
+        "expanded": 61,
+        "simFrames": 236694,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 1270,
+        "hash": "1b341577e72424d4dab0e8d4c03f81ade1974cd962dbbcc8f3cc1994504ee525"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 63,
+        "simFrames": 271532,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "ff476534a87449625f22cdd771619e2dffff18005a5b1be2ec363d55cc295b22"
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3921289,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "adventure-5": {
+      "m2gate": {
+        "won": true,
+        "expanded": 600,
+        "simFrames": 1606924,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 2119,
+        "hash": "d800585bb3b76120a7da4954a8879fc49676b38a52432ae343e4ee603752842e"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 464,
+        "simFrames": 965905,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "b293f43d49a16563e3e9cb6cfa09aee63a80b88e0b24b63dcfd6f032903912e9"
+      },
+      "baseline": {
+        "won": true,
+        "expanded": 268,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "4d0c28512d8c5865e4388703f40c86194a0d8373670296a51e11809fc6abce02"
+      },
+      "m1": {
+        "won": true,
+        "expanded": 265,
+        "simFrames": 597938,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "4d0c28512d8c5865e4388703f40c86194a0d8373670296a51e11809fc6abce02"
+      }
+    },
+    "adventure-6": {
+      "m2gate": {
+        "won": true,
+        "expanded": 333,
+        "simFrames": 938870,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 2125,
+        "hash": "978afb3b6da58e6884caa07ffae684c819015f28144986a3c55b24fe22f4cd0f"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 661,
+        "simFrames": 2321501,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "2fd69f4ecb27362ebcf55f908a1cc64922dd7c07e185578de34ed2badadfd781"
+      },
+      "baseline": {
+        "won": true,
+        "expanded": 979,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "2e31c7119a464b046c95f5c502ce3320a254cdddd72d359411f9fefc37025dbb"
+      },
+      "m1": {
+        "won": true,
+        "expanded": 679,
+        "simFrames": 1860372,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "3fb2bf10d4952641cce0efa7369cb9722ff3bddf982809bee818f0edf478ad52"
+      }
+    },
+    "adventure-7": {
+      "m2gate": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 2509610,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 1376
+      },
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 56,
+        "simFrames": 251911,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "be96052dd2b7ef115fddb7f7c1660df5a822fffc04684c0812f47ec80683faf9"
+      },
+      "selected": "m2gate_noengine",
+      "baseline": {
+        "won": true,
+        "expanded": 45,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "77e78235fe45897b3c8a1b3e112efe1efbb3b644ba04bfc5c4c864ba934a6b26"
+      },
+      "m1": {
+        "won": true,
+        "expanded": 56,
+        "simFrames": 215681,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "c9d6c27653ff60cbf1bf25cf45f9a477a61e15774062356906e89e96624ddaf7"
+      }
+    },
+    "adventure-8": {
+      "m2gate": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 6125707,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 1710
+      },
+      "m2gate_noengine": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 6149839,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 0
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3723029,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "adventure-9": {
+      "m2gate": {
+        "won": true,
+        "expanded": 550,
+        "simFrames": 1786627,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 2261,
+        "hash": "e992f2038a18ca1b0f97705ee306861aa4bcc16c6fd81e88d3b95751d15c364b"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 2852740,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 0
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 2359127,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "puzzle-1": {
+      "m2gate": {
+        "won": true,
+        "expanded": 45,
+        "simFrames": 432356,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 1951,
+        "hash": "937367d074cf7c032ecb6a148c201918133fe0e0d37dba497ad831a9057c72b5"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 31,
+        "simFrames": 154968,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "dcb62120e78850417325a5a13cac9398993c7fdfdc809548b6e0ff784f69a50a"
+      },
+      "baseline": {
+        "won": true,
+        "expanded": 31,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "dcb62120e78850417325a5a13cac9398993c7fdfdc809548b6e0ff784f69a50a"
+      },
+      "m1": {
+        "won": true,
+        "expanded": 31,
+        "simFrames": 138383,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "dcb62120e78850417325a5a13cac9398993c7fdfdc809548b6e0ff784f69a50a"
+      }
+    },
+    "puzzle-2": {
+      "m2gate": {
+        "won": true,
+        "expanded": 544,
+        "simFrames": 1432241,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 1917,
+        "hash": "5768c147a8caf15a1921a5d969bcaaed0993c336f8b6e2dab20e15d484ae057e"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 1121,
+        "simFrames": 3174840,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "ee4b92cce7ddd78d411acbcf60e6a4e0f0247ec50659a3c1026e0cd805ae1e81"
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 493,
+        "simFrames": 695443,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "puzzle-3": {
+      "m2gate": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3499370,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 2730
+      },
+      "m2gate_noengine": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3548923,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 0
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3288711,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "puzzle-4": {
+      "m2gate": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 4157958,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 2624
+      },
+      "m2gate_noengine": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 4157958,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 0
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1455,
+        "capped": true,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3046628,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "puzzle-5": {
+      "m2gate": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 2674257,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 2204
+      },
+      "m2gate_noengine": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 2408526,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 0
+      },
+      "baseline": {
+        "won": true,
+        "expanded": 579,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "64004d13a1276e5286fb19076cb8f33e0934a87d60a068bb02fcbdbf873050eb"
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 4173251,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "puzzle-6": {
+      "m2gate": {
+        "won": true,
+        "expanded": 415,
+        "simFrames": 1065302,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 1836,
+        "hash": "5e11657ad208af9c76d0466b332627abd13130c161ede3c451b696ee584c687a"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 1075,
+        "simFrames": 2746700,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "571b73e4046262c90c9b12ccf12f21551732b1e1aaf68e1733693f5c98eba9b7"
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": true,
+        "expanded": 993,
+        "simFrames": 1536475,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "429892812d42a2965c36c4b79ce36ddca62422f575691666e94aaab46f176194"
+      }
+    },
+    "puzzle-7": {
+      "m2gate": {
+        "won": true,
+        "expanded": 32,
+        "simFrames": 191091,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 2252,
+        "hash": "8cb627e1e1acf4e14509b0d06ce2b6acbad04958fa3a7d16dac95757ab50138e"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 27,
+        "simFrames": 159058,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "83a70c017784b83752e2da104e9c02f6a5c696d077fb7cb7418a0ed0edef86cd"
+      },
+      "baseline": {
+        "won": true,
+        "expanded": 246,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "ca8ce32688cc783943e1557c9c9aeb4d6914151b3372f06db5c8f668f6fdab64"
+      },
+      "m1": {
+        "won": true,
+        "expanded": 253,
+        "simFrames": 404452,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "ca8ce32688cc783943e1557c9c9aeb4d6914151b3372f06db5c8f668f6fdab64"
+      }
+    },
+    "puzzle-8": {
+      "m2gate": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3806203,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 1501
+      },
+      "m2gate_noengine": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3806203,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 0
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 872,
+        "simFrames": 2181397,
+        "capped": true,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3743111,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "puzzle-9": {
+      "m2gate": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3791678,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 2611
+      },
+      "m2gate_noengine": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 3531366,
+        "capped": false,
+        "verified": false,
+        "build": "2f2d9ba732",
+        "engineEdges": 0
+      },
+      "baseline": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 2558333,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      },
+      "m1": {
+        "won": false,
+        "expanded": 1500,
+        "simFrames": 2558333,
+        "capped": false,
+        "verified": false,
+        "engineEdges": 0
+      }
+    },
+    "speed-1": {
+      "m2gate": {
+        "won": true,
+        "expanded": 12,
+        "simFrames": 89443,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 2030,
+        "hash": "c6547f04d1b6ed88a1b47e28690205528be1b4284a1a7da4cf8a19bd42115003"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 18,
+        "simFrames": 93837,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "894a33e859f14c24445622641a42664565fd88c3800bbce208bbdae83a0c9d51"
+      },
+      "baseline": {
+        "won": true,
+        "expanded": 18,
+        "simFrames": 93837,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "894a33e859f14c24445622641a42664565fd88c3800bbce208bbdae83a0c9d51"
+      },
+      "m1": {
+        "won": true,
+        "expanded": 18,
+        "simFrames": 93837,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "894a33e859f14c24445622641a42664565fd88c3800bbce208bbdae83a0c9d51"
+      }
+    },
+    "speed-2": {
+      "m2gate": {
+        "won": true,
+        "expanded": 11,
+        "simFrames": 120737,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 2632,
+        "hash": "da9cfb2e3f922b9a4f010ea0818340a882b1a500a567b8410c20157702822897"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 47,
+        "simFrames": 276910,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "cb5f339a4e5e545a767000db12fa5bcf2b8218dd7a9e816913eb1f3ceea019be"
+      },
+      "baseline": {
+        "won": true,
+        "expanded": 47,
+        "simFrames": 265362,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "cb5f339a4e5e545a767000db12fa5bcf2b8218dd7a9e816913eb1f3ceea019be"
+      },
+      "m1": {
+        "won": true,
+        "expanded": 47,
+        "simFrames": 265362,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "cb5f339a4e5e545a767000db12fa5bcf2b8218dd7a9e816913eb1f3ceea019be"
+      }
+    },
+    "speed-3": {
+      "m2gate": {
+        "won": true,
+        "expanded": 4,
+        "simFrames": 26678,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 2574,
+        "hash": "49902a3251a8ec3b27b44e24c38c5566a080ec5816831e306b106d4d133915f1"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 4,
+        "simFrames": 26678,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "49902a3251a8ec3b27b44e24c38c5566a080ec5816831e306b106d4d133915f1"
+      },
+      "baseline": {
+        "won": true,
+        "expanded": 4,
+        "simFrames": 26678,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "49902a3251a8ec3b27b44e24c38c5566a080ec5816831e306b106d4d133915f1"
+      },
+      "m1": {
+        "won": true,
+        "expanded": 4,
+        "simFrames": 26678,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "49902a3251a8ec3b27b44e24c38c5566a080ec5816831e306b106d4d133915f1"
+      }
+    },
+    "speed-4": {
+      "m2gate": {
+        "won": true,
+        "expanded": 12,
+        "simFrames": 115372,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 2176,
+        "hash": "7f33370e32355119e2f816c2b2ab8a4609c28e3dc6b2ae29f8ad5be858a1358d"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 13,
+        "simFrames": 115481,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "a6696bc1e7371a34bbe269e878174fe5794494eb181d1132716ff0579b194d1f"
+      },
+      "baseline": {
+        "won": true,
+        "expanded": 13,
+        "simFrames": 115481,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "a6696bc1e7371a34bbe269e878174fe5794494eb181d1132716ff0579b194d1f"
+      },
+      "m1": {
+        "won": true,
+        "expanded": 13,
+        "simFrames": 115481,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "a6696bc1e7371a34bbe269e878174fe5794494eb181d1132716ff0579b194d1f"
+      }
+    },
+    "speed-5": {
+      "m2gate": {
+        "won": true,
+        "expanded": 1432,
+        "simFrames": 4100624,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 2204,
+        "hash": "31b2333b5f5dc7bd75639414a383b26ed9e60b3d98f7911fe0d9b58a4ab7dbd7"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 1200,
+        "simFrames": 3595125,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "4b9bb2132a9c13afa45ac42f375f2b511a302dbf432d7fdba7d4a807a6300d74"
+      },
+      "baseline": {
+        "won": true,
+        "expanded": 214,
+        "simFrames": 1060922,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "d83b469a9228c520309ee7e14b1f1499cb8498b422063ae6f6a1c8e4abbd5cd0"
+      },
+      "m1": {
+        "won": true,
+        "expanded": 214,
+        "simFrames": 1060922,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "d83b469a9228c520309ee7e14b1f1499cb8498b422063ae6f6a1c8e4abbd5cd0"
+      }
+    },
+    "speed-6": {
+      "m2gate": {
+        "won": true,
+        "expanded": 78,
+        "simFrames": 402682,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 2776,
+        "hash": "37a5c7f086c197d8afcca5906c59579b51190c9fc16a19f038265ae66e97a696"
+      },
+      "selected": "m2gate",
+      "m2gate_noengine": {
+        "won": true,
+        "expanded": 78,
+        "simFrames": 402682,
+        "capped": false,
+        "verified": true,
+        "build": "2f2d9ba732",
+        "engineEdges": 0,
+        "hash": "37a5c7f086c197d8afcca5906c59579b51190c9fc16a19f038265ae66e97a696"
+      },
+      "baseline": {
+        "won": true,
+        "expanded": 54,
+        "simFrames": 305155,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "d825603f2462d803b4fc2dba5958f8a45fbbbaebe71f1eabfd0f18acd28abe65"
+      },
+      "m1": {
+        "won": true,
+        "expanded": 54,
+        "simFrames": 305155,
+        "capped": false,
+        "verified": true,
+        "engineEdges": 0,
+        "hash": "d825603f2462d803b4fc2dba5958f8a45fbbbaebe71f1eabfd0f18acd28abe65"
+      }
+    }
+  },
+  "probes": [
+    {
+      "level": "adventure-1",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 445,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-1",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 457,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-1",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 786,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "adventure-1",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 797,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-1",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 1206,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "adventure-1",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 1218,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "adventure-15",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 421,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-15",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 428,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-15",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 693,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "adventure-15",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 719,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "adventure-15",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 1012,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "adventure-15",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 1024,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "adventure-2",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 443,
+      "fire": false,
+      "water": false,
+      "both": true
+    },
+    {
+      "level": "adventure-2",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 449,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-2",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 800,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-2",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 820,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-2",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 1160,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-2",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 1182,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-3",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 131,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-3",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 148,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-3",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 256,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "adventure-3",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 269,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "adventure-3",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 406,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-3",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 418,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-4",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 178,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-4",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 194,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-4",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 302,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-4",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 313,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-4",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 478,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-4",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 489,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-5",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 267,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "adventure-5",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 285,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "adventure-5",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 737,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "adventure-5",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 747,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "adventure-5",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 1129,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-5",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 1150,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-6",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 274,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-6",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 314,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-6",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 609,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "adventure-6",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 628,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "adventure-6",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 835,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "adventure-6",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 857,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-9",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 534,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-9",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 544,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-9",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 912,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-9",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 921,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-9",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 1205,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-9",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 1225,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "puzzle-1",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 159,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "puzzle-1",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 199,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "puzzle-1",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 303,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "puzzle-1",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 330,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "puzzle-1",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 480,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "puzzle-1",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 518,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "puzzle-2",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 311,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "puzzle-2",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 328,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "puzzle-2",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 717,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "puzzle-2",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 729,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "puzzle-2",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 1079,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "puzzle-2",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 1092,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "puzzle-6",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 489,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "puzzle-6",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 502,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "puzzle-6",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 982,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "puzzle-6",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 1018,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "puzzle-6",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 1411,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "puzzle-6",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 1424,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "puzzle-7",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 199,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "puzzle-7",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 212,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "puzzle-7",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 512,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "puzzle-7",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 536,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "puzzle-7",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 684,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "puzzle-7",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 701,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "speed-1",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 189,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-1",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 198,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-1",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 253,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-1",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 274,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-1",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 402,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-1",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 413,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-2",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 66,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "speed-2",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 85,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-2",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 226,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-2",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 244,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-2",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 324,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "speed-2",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 365,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-3",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 82,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "speed-3",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 119,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-3",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 157,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-3",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 180,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "speed-3",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 204,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "speed-3",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 227,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "speed-4",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 152,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "speed-4",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 193,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "speed-4",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 358,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-4",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 397,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-4",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 552,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-4",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 593,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-5",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 401,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-5",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 442,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-5",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 1004,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-5",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 1045,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-5",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 1517,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-5",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 1533,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-6",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 427,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-6",
+      "guide": "m2gate",
+      "q": 0.25,
+      "type": "inside",
+      "k": 452,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-6",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 1088,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "speed-6",
+      "guide": "m2gate",
+      "q": 0.5,
+      "type": "inside",
+      "k": 1106,
+      "fire": false,
+      "water": true,
+      "both": false
+    },
+    {
+      "level": "speed-6",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 1706,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "speed-6",
+      "guide": "m2gate",
+      "q": 0.75,
+      "type": "inside",
+      "k": 1714,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-11",
+      "guide": "m2gate_noengine",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 526,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-11",
+      "guide": "m2gate_noengine",
+      "q": 0.25,
+      "type": "inside",
+      "k": 531,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-11",
+      "guide": "m2gate_noengine",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 795,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-11",
+      "guide": "m2gate_noengine",
+      "q": 0.5,
+      "type": "inside",
+      "k": 803,
+      "fire": false,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-11",
+      "guide": "m2gate_noengine",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 1173,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-11",
+      "guide": "m2gate_noengine",
+      "q": 0.75,
+      "type": "inside",
+      "k": 1184,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-7",
+      "guide": "m2gate_noengine",
+      "q": 0.25,
+      "type": "boundary",
+      "k": 300,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-7",
+      "guide": "m2gate_noengine",
+      "q": 0.25,
+      "type": "inside",
+      "k": 312,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "adventure-7",
+      "guide": "m2gate_noengine",
+      "q": 0.5,
+      "type": "boundary",
+      "k": 539,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-7",
+      "guide": "m2gate_noengine",
+      "q": 0.5,
+      "type": "inside",
+      "k": 551,
+      "fire": true,
+      "water": false,
+      "both": false
+    },
+    {
+      "level": "adventure-7",
+      "guide": "m2gate_noengine",
+      "q": 0.75,
+      "type": "boundary",
+      "k": 795,
+      "fire": true,
+      "water": true,
+      "both": true
+    },
+    {
+      "level": "adventure-7",
+      "guide": "m2gate_noengine",
+      "q": 0.75,
+      "type": "inside",
+      "k": 804,
+      "fire": false,
+      "water": true,
+      "both": false
+    }
+  ]
+}

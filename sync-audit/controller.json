@@ -1,0 +1,9026 @@
+{
+  "adventure-7": {
+    "rows": [
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 27,
+        "m": 30,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 70,
+        "m": 73,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 66,
+        "m": 67,
+        "frames": 23,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 17,
+        "m": 22,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 75,
+        "m": 74,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 11,
+        "m": 5,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 90,
+        "m": 89,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 63,
+        "m": 71,
+        "frames": 31,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 80,
+        "m": 92,
+        "frames": 35,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 29,
+        "m": 30,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 22,
+        "m": 11,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 62,
+        "m": 65,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 24,
+        "m": 27,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 74,
+        "m": 51,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 29,
+        "m": 31,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 16,
+        "m": 17,
+        "frames": 6,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 2,
+        "m": 5,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 87,
+        "m": 89,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 17,
+        "m": 32,
+        "frames": 10,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 91,
+        "m": 104,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 4,
+        "m": 1,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 29,
+        "m": 27,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 4,
+        "m": 59,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 83,
+        "m": 84,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 41,
+        "m": 42,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 32,
+        "m": 31,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 16,
+        "m": 10,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 70,
+        "m": 68,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 22,
+        "m": 26,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 20,
+        "m": 21,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 20,
+        "m": 18,
+        "frames": 22,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 98,
+        "m": 99,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 65,
+        "m": 66,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 17,
+        "m": 33,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 63,
+        "m": 60,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 52,
+        "m": 51,
+        "frames": 10,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 31,
+        "m": 18,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 40,
+        "m": 43,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 19,
+        "m": 14,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 16,
+        "m": 33,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 22,
+        "m": 23,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 29,
+        "m": 13,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 5,
+        "m": 6,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 79,
+        "m": 88,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 70,
+        "m": 82,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 95,
+        "m": 82,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 19,
+        "m": 29,
+        "frames": 27,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 14,
+        "m": 26,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 7,
+        "m": 2,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 82,
+        "m": 84,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 30,
+        "m": 32,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 88,
+        "m": 90,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 25,
+        "m": 24,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 49,
+        "m": 44,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 23,
+        "m": 28,
+        "frames": 31,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 31,
+        "m": 12,
+        "frames": 24,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 36,
+        "m": 42,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 66,
+        "m": 67,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 16,
+        "m": 30,
+        "frames": 35,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 90,
+        "m": 88,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 23,
+        "m": 12,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 23,
+        "m": 8,
+        "frames": 35,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 86,
+        "m": 76,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 98,
+        "m": 88,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 70,
+        "m": 81,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 10,
+        "m": 7,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 76,
+        "m": 78,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 60,
+        "m": 59,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 71,
+        "m": 85,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 10,
+        "m": 6,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 14,
+        "m": 30,
+        "frames": 30,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 50,
+        "m": 52,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 17,
+        "m": 20,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 68,
+        "m": 63,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 15,
+        "m": 13,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 16,
+        "m": 33,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 30,
+        "m": 22,
+        "frames": 38,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 17,
+        "m": 16,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 77,
+        "m": 79,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 74,
+        "m": 77,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 24,
+        "m": 27,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 33,
+        "m": 40,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 85,
+        "m": 71,
+        "frames": 19,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 71,
+        "m": 65,
+        "frames": 31,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 84,
+        "m": 72,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 55,
+        "m": 66,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 36,
+        "m": 42,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 24,
+        "m": 7,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 34,
+        "m": 35,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 68,
+        "m": 65,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 7,
+        "m": 6,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 73,
+        "m": 67,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 7,
+        "m": 4,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 5,
+        "m": 17,
+        "frames": 29,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 42,
+        "m": 41,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 72,
+        "m": 71,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 11,
+        "m": 22,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 104,
+        "m": 103,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 77,
+        "m": 76,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 6,
+        "m": 5,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 22,
+        "m": 31,
+        "frames": 35,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 78,
+        "m": 51,
+        "frames": 17,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 13,
+        "m": 15,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 75,
+        "m": 71,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 75,
+        "m": 87,
+        "frames": 24,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 33,
+        "m": 36,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 13,
+        "m": 12,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 26,
+        "m": 27,
+        "frames": 3,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 42,
+        "m": 44,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 32,
+        "m": 25,
+        "frames": 33,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 59,
+        "m": 56,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 92,
+        "m": 105,
+        "frames": 39,
+        "replan": false,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 18,
+        "m": 29,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 4,
+        "m": 2,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 75,
+        "m": 91,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 40,
+        "m": 43,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 18,
+        "m": 30,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 33,
+        "m": 38,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 18,
+        "m": 20,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 67,
+        "m": 70,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 32,
+        "m": 19,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 56,
+        "m": 92,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 57,
+        "m": 83,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 91,
+        "m": 92,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 61,
+        "m": 92,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 26,
+        "m": 24,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 6,
+        "m": 7,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 18,
+        "m": 36,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 79,
+        "m": 78,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 5,
+        "m": 18,
+        "frames": 25,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 63,
+        "m": 59,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 84,
+        "m": 105,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 47,
+        "m": 55,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 63,
+        "m": 55,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 93,
+        "m": 85,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 92,
+        "m": 91,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 30,
+        "m": 34,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 7,
+        "m": 22,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 45,
+        "m": 44,
+        "frames": 6,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 51,
+        "m": 77,
+        "frames": 32,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 73,
+        "m": 94,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 22,
+        "m": 5,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 30,
+        "m": 17,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 53,
+        "m": 76,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 29,
+        "m": 22,
+        "frames": 26,
+        "replan": false,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 85,
+        "m": 100,
+        "frames": 29,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 43,
+        "m": 46,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 44,
+        "m": 53,
+        "frames": 21,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 20,
+        "m": 14,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 69,
+        "m": 67,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 14,
+        "m": 20,
+        "frames": 3,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 30,
+        "m": 27,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 85,
+        "m": 84,
+        "frames": 28,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 15,
+        "m": 13,
+        "frames": 21,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 67,
+        "m": 78,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 9,
+        "m": 15,
+        "frames": 3,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 29,
+        "m": 28,
+        "frames": 17,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 52,
+        "m": 74,
+        "frames": 31,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 75,
+        "m": 86,
+        "frames": 23,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 8,
+        "m": 22,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 43,
+        "m": 36,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 86,
+        "m": 97,
+        "frames": 23,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 52,
+        "m": 47,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 74,
+        "m": 70,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 23,
+        "m": 27,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 104,
+        "m": 105,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 37,
+        "m": 38,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 93,
+        "m": 90,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 18,
+        "m": 17,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 30,
+        "m": 25,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 66,
+        "m": 65,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 48,
+        "m": 44,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 36,
+        "m": 42,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 90,
+        "m": 93,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 73,
+        "m": 85,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 7,
+        "m": 10,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 30,
+        "m": 33,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 1,
+        "m": 62,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 62,
+        "m": 64,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 42,
+        "m": 41,
+        "frames": 6,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 65,
+        "m": 54,
+        "frames": 24,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 30,
+        "m": 28,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 57,
+        "m": 92,
+        "frames": 35,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 19,
+        "m": 20,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 44,
+        "m": 41,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 32,
+        "m": 28,
+        "frames": 38,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 47,
+        "m": 54,
+        "frames": 30,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 52,
+        "m": 75,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 86,
+        "m": 76,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 41,
+        "m": 36,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 44,
+        "m": 46,
+        "frames": 12,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 15,
+        "m": 9,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 59,
+        "m": 56,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 56,
+        "m": 94,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 54,
+        "m": 52,
+        "frames": 21,
+        "replan": false,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 74,
+        "m": 76,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 29,
+        "m": 27,
+        "frames": 17,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 90,
+        "m": 88,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 93,
+        "m": 92,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 76,
+        "m": 75,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 19,
+        "m": 20,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 63,
+        "m": 62,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 12,
+        "m": 10,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 72,
+        "m": 66,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 12,
+        "m": 13,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 9,
+        "m": 27,
+        "frames": 30,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 23,
+        "m": 28,
+        "frames": 31,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 40,
+        "m": 41,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 23,
+        "m": 27,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 26,
+        "m": 29,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 7,
+        "m": 5,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 104,
+        "m": 94,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 84,
+        "m": 72,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 29,
+        "m": 30,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 10,
+        "m": 16,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 89,
+        "m": 90,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 14,
+        "m": 33,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 40,
+        "m": 38,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 42,
+        "m": 41,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 63,
+        "m": 65,
+        "frames": 3,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 57,
+        "m": 61,
+        "frames": 4,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 10,
+        "m": 22,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 79,
+        "m": 77,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 64,
+        "m": 104,
+        "frames": 32,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 12,
+        "m": 11,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 72,
+        "m": 69,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 25,
+        "m": 26,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 73,
+        "m": 72,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 26,
+        "m": 24,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 13,
+        "m": 30,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 20,
+        "m": 14,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 103,
+        "m": 95,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 91,
+        "m": 74,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 38,
+        "m": 40,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 29,
+        "m": 32,
+        "frames": 13,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 76,
+        "m": 78,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 51,
+        "m": 52,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 95,
+        "m": 103,
+        "frames": 31,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 53,
+        "m": 55,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 63,
+        "m": 66,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 26,
+        "m": 13,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 76,
+        "m": 71,
+        "frames": 32,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 60,
+        "m": 63,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 30,
+        "m": 29,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 83,
+        "m": 93,
+        "frames": 31,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 26,
+        "m": 27,
+        "frames": 3,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 20,
+        "m": 18,
+        "frames": 22,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 67,
+        "m": 68,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 0,
+        "n": 26,
+        "m": 13,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-7",
+        "who": 1,
+        "n": 95,
+        "m": 105,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      }
+    ],
+    "msPerDecision": 0.26968092603985894,
+    "seconds": 126.8048178
+  },
+  "puzzle-2": {
+    "rows": [
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 31,
+        "m": 25,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 80,
+        "m": 98,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 95,
+        "m": 93,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 15,
+        "m": 28,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 104,
+        "m": 103,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 9,
+        "m": 11,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 121,
+        "m": 98,
+        "frames": 39,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 65,
+        "m": 66,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 110,
+        "m": 94,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 24,
+        "m": 28,
+        "frames": 34,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 21,
+        "m": 22,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 64,
+        "m": 46,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 25,
+        "m": 54,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 93,
+        "m": 111,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 39,
+        "m": 40,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 14,
+        "m": 29,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 4,
+        "m": 7,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 107,
+        "m": 116,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 16,
+        "m": 23,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 112,
+        "m": 101,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 6,
+        "m": 18,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 24,
+        "m": 12,
+        "frames": 16,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 105,
+        "m": 104,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 61,
+        "m": 60,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 27,
+        "m": 22,
+        "frames": 12,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 15,
+        "m": 29,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 84,
+        "m": 86,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 22,
+        "m": 21,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 16,
+        "m": 37,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 20,
+        "m": 5,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 121,
+        "m": 119,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 93,
+        "m": 111,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 14,
+        "m": 29,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 92,
+        "m": 91,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 49,
+        "m": 41,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 47,
+        "m": 48,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 37,
+        "m": 22,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 19,
+        "m": 10,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 13,
+        "m": 27,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 22,
+        "m": 7,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 24,
+        "m": 13,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 6,
+        "m": 19,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 101,
+        "m": 103,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 97,
+        "m": 96,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 119,
+        "m": 120,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 19,
+        "m": 31,
+        "frames": 31,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 12,
+        "m": 13,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 7,
+        "m": 23,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 104,
+        "m": 102,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 119,
+        "m": 110,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 40,
+        "m": 52,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 108,
+        "m": 107,
+        "frames": 20,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 27,
+        "m": 23,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 44,
+        "m": 45,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 24,
+        "m": 12,
+        "frames": 16,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 28,
+        "m": 21,
+        "frames": 18,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 56,
+        "m": 46,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 119,
+        "m": 118,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 73,
+        "m": 85,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 16,
+        "m": 23,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 110,
+        "m": 121,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 23,
+        "m": 36,
+        "frames": 35,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 19,
+        "m": 5,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 121,
+        "m": 111,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 121,
+        "m": 96,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 97,
+        "m": 113,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 8,
+        "m": 10,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 103,
+        "m": 112,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 62,
+        "m": 64,
+        "frames": 26,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 99,
+        "m": 91,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 8,
+        "m": 31,
+        "frames": 38,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 13,
+        "m": 26,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 43,
+        "m": 61,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 16,
+        "m": 19,
+        "frames": 41,
+        "replan": false,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 77,
+        "m": 74,
+        "frames": 24,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 14,
+        "m": 44,
+        "frames": 37,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 13,
+        "m": 27,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 42,
+        "m": 60,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 14,
+        "m": 28,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 104,
+        "m": 103,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 94,
+        "m": 92,
+        "frames": 24,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 26,
+        "m": 24,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 29,
+        "m": 15,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 120,
+        "m": 103,
+        "frames": 34,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 87,
+        "m": 94,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 120,
+        "m": 118,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 56,
+        "m": 46,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 56,
+        "m": 79,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 19,
+        "m": 10,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 52,
+        "m": 40,
+        "frames": 23,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 78,
+        "m": 81,
+        "frames": 16,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 6,
+        "m": 11,
+        "frames": 39,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 92,
+        "m": 121,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 7,
+        "m": 29,
+        "frames": 27,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 4,
+        "m": 19,
+        "frames": 25,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 62,
+        "m": 89,
+        "frames": 24,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 89,
+        "m": 123,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 10,
+        "m": 9,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 126,
+        "m": 123,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 103,
+        "m": 104,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 5,
+        "m": 20,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 23,
+        "m": 28,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 101,
+        "m": 114,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 12,
+        "m": 46,
+        "frames": 32,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 94,
+        "m": 98,
+        "frames": 22,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 102,
+        "m": 104,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 28,
+        "m": 37,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 12,
+        "m": 44,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 20,
+        "m": 55,
+        "frames": 36,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 63,
+        "m": 69,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 27,
+        "m": 23,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 85,
+        "m": 78,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 116,
+        "m": 106,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 18,
+        "m": 9,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 3,
+        "m": 6,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 102,
+        "m": 103,
+        "frames": 3,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 37,
+        "m": 36,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 17,
+        "m": 11,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 28,
+        "m": 38,
+        "frames": 38,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 18,
+        "m": 19,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 75,
+        "m": 72,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 50,
+        "m": 39,
+        "frames": 24,
+        "replan": false,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 57,
+        "m": 77,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 79,
+        "m": 89,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 91,
+        "m": 90,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 21,
+        "m": 13,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 6,
+        "m": 20,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 16,
+        "m": 23,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 108,
+        "m": 106,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 4,
+        "m": 8,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 93,
+        "m": 121,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 103,
+        "m": 104,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 69,
+        "m": 68,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 64,
+        "m": 79,
+        "frames": 32,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 126,
+        "m": 127,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 113,
+        "m": 125,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 42,
+        "m": 51,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 6,
+        "m": 16,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 66,
+        "m": 64,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 49,
+        "m": 58,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 102,
+        "m": 114,
+        "frames": 19,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 17,
+        "m": 30,
+        "frames": 46,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 41,
+        "m": 49,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 53,
+        "m": 55,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 38,
+        "m": 36,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 104,
+        "m": 102,
+        "frames": 17,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 65,
+        "m": 64,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 40,
+        "m": 52,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 20,
+        "m": 6,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 76,
+        "m": 96,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 13,
+        "m": 45,
+        "frames": 37,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 26,
+        "m": 32,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 118,
+        "m": 120,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 13,
+        "m": 46,
+        "frames": 34,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 96,
+        "m": 121,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 7,
+        "m": 27,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 38,
+        "m": 30,
+        "frames": 13,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 50,
+        "m": 61,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 104,
+        "m": 101,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 6,
+        "m": 11,
+        "frames": 39,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 64,
+        "m": 74,
+        "frames": 32,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 105,
+        "m": 123,
+        "frames": 37,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 74,
+        "m": 66,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 92,
+        "m": 94,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 24,
+        "m": 44,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 128,
+        "m": 130,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 57,
+        "m": 66,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 117,
+        "m": 110,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 17,
+        "m": 30,
+        "frames": 46,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 26,
+        "m": 45,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 95,
+        "m": 120,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 42,
+        "m": 58,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 111,
+        "m": 124,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 101,
+        "m": 111,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 6,
+        "m": 7,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 41,
+        "m": 58,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 1,
+        "m": 2,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 90,
+        "m": 89,
+        "frames": 7,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 38,
+        "m": 22,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 94,
+        "m": 91,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 25,
+        "m": 11,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 81,
+        "m": 88,
+        "frames": 3,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 16,
+        "m": 7,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 64,
+        "m": 82,
+        "frames": 39,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 28,
+        "m": 21,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 66,
+        "m": 79,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 50,
+        "m": 41,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 121,
+        "m": 111,
+        "frames": 16,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 37,
+        "m": 39,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 65,
+        "m": 89,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 13,
+        "m": 45,
+        "frames": 37,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 83,
+        "m": 84,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 80,
+        "m": 70,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 93,
+        "m": 91,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 38,
+        "m": 22,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 111,
+        "m": 121,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 126,
+        "m": 125,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 95,
+        "m": 93,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 19,
+        "m": 20,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 64,
+        "m": 62,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 10,
+        "m": 55,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 87,
+        "m": 88,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 11,
+        "m": 19,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 7,
+        "m": 4,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 24,
+        "m": 46,
+        "frames": 32,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 37,
+        "m": 39,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 24,
+        "m": 44,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 21,
+        "m": 29,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 6,
+        "m": 11,
+        "frames": 39,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 127,
+        "m": 129,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 118,
+        "m": 106,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 24,
+        "m": 28,
+        "frames": 34,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 9,
+        "m": 8,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 109,
+        "m": 116,
+        "frames": 19,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 13,
+        "m": 28,
+        "frames": 32,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 37,
+        "m": 38,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 62,
+        "m": 57,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 64,
+        "m": 82,
+        "frames": 39,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 84,
+        "m": 86,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 8,
+        "m": 19,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 108,
+        "m": 105,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 66,
+        "m": 56,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 10,
+        "m": 9,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 87,
+        "m": 86,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 27,
+        "m": 28,
+        "frames": 5,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 89,
+        "m": 95,
+        "frames": 35,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 29,
+        "m": 22,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 11,
+        "m": 19,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 20,
+        "m": 19,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 127,
+        "m": 128,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 123,
+        "m": 122,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 34,
+        "m": 33,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 38,
+        "m": 40,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 96,
+        "m": 125,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 72,
+        "m": 75,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 120,
+        "m": 123,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 76,
+        "m": 85,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 64,
+        "m": 57,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 29,
+        "m": 21,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 95,
+        "m": 102,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 89,
+        "m": 123,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 26,
+        "m": 44,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 116,
+        "m": 121,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 21,
+        "m": 45,
+        "frames": 40,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 20,
+        "m": 18,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 72,
+        "m": 73,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 29,
+        "m": 21,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 120,
+        "m": 117,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 0,
+        "n": 125,
+        "m": 127,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "puzzle-2",
+        "who": 1,
+        "n": 52,
+        "m": 61,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      }
+    ],
+    "msPerDecision": 0.28583640081782025,
+    "seconds": 162.8813638
+  },
+  "speed-3": {
+    "rows": [
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 33,
+        "m": 17,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 66,
+        "m": 64,
+        "frames": 10,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 75,
+        "m": 68,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 18,
+        "m": 33,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 86,
+        "m": 103,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 11,
+        "m": 22,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 109,
+        "m": 94,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 57,
+        "m": 59,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 94,
+        "m": 108,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 27,
+        "m": 4,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 24,
+        "m": 6,
+        "frames": 42,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 56,
+        "m": 48,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 28,
+        "m": 11,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 74,
+        "m": 70,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 36,
+        "m": 48,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 16,
+        "m": 32,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 3,
+        "m": 10,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 91,
+        "m": 86,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 19,
+        "m": 17,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 98,
+        "m": 97,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 6,
+        "m": 32,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 27,
+        "m": 26,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 6,
+        "m": 19,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 86,
+        "m": 75,
+        "frames": 22,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 53,
+        "m": 51,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 29,
+        "m": 23,
+        "frames": 22,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 17,
+        "m": 24,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 65,
+        "m": 82,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 24,
+        "m": 25,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 19,
+        "m": 39,
+        "frames": 55,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 23,
+        "m": 17,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 108,
+        "m": 106,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 75,
+        "m": 74,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 17,
+        "m": 39,
+        "frames": 35,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 73,
+        "m": 85,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 44,
+        "m": 63,
+        "frames": 31,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 41,
+        "m": 57,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 35,
+        "m": 54,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 22,
+        "m": 13,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 16,
+        "m": 24,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 25,
+        "m": 31,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 28,
+        "m": 20,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 7,
+        "m": 1,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 82,
+        "m": 114,
+        "frames": 34,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 78,
+        "m": 106,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 105,
+        "m": 104,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 15,
+        "m": 41,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 9,
+        "m": 25,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 86,
+        "m": 103,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 102,
+        "m": 92,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 38,
+        "m": 61,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 92,
+        "m": 102,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 30,
+        "m": 39,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 41,
+        "m": 60,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 27,
+        "m": 4,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 29,
+        "m": 11,
+        "frames": 45,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 49,
+        "m": 45,
+        "frames": 42,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 102,
+        "m": 104,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 60,
+        "m": 56,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 19,
+        "m": 32,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 94,
+        "m": 107,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 26,
+        "m": 11,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 22,
+        "m": 13,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 106,
+        "m": 94,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 108,
+        "m": 111,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 78,
+        "m": 94,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 11,
+        "m": 27,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 87,
+        "m": 77,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 54,
+        "m": 52,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 80,
+        "m": 89,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 11,
+        "m": 10,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 15,
+        "m": 18,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 41,
+        "m": 40,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 19,
+        "m": 39,
+        "frames": 55,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 61,
+        "m": 40,
+        "frames": 34,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 17,
+        "m": 23,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 16,
+        "m": 30,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 40,
+        "m": 30,
+        "frames": 15,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 17,
+        "m": 15,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 88,
+        "m": 82,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 74,
+        "m": 75,
+        "frames": 5,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 28,
+        "m": 39,
+        "frames": 31,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 31,
+        "m": 18,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 104,
+        "m": 92,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 67,
+        "m": 82,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 103,
+        "m": 91,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 49,
+        "m": 47,
+        "frames": 25,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 51,
+        "m": 60,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 22,
+        "m": 21,
+        "frames": 39,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 48,
+        "m": 47,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 62,
+        "m": 81,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 8,
+        "m": 27,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 72,
+        "m": 90,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 8,
+        "m": 13,
+        "frames": 34,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 4,
+        "m": 20,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 54,
+        "m": 60,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 69,
+        "m": 68,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 13,
+        "m": 12,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 112,
+        "m": 106,
+        "frames": 39,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 87,
+        "m": 106,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 5,
+        "m": 7,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 25,
+        "m": 7,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 81,
+        "m": 71,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 14,
+        "m": 15,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 75,
+        "m": 76,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 86,
+        "m": 76,
+        "frames": 22,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 30,
+        "m": 17,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 14,
+        "m": 28,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 24,
+        "m": 17,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 55,
+        "m": 47,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 30,
+        "m": 39,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 68,
+        "m": 91,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 100,
+        "m": 101,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 21,
+        "m": 3,
+        "frames": 42,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 2,
+        "m": 3,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 85,
+        "m": 97,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 34,
+        "m": 60,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 30,
+        "m": 18,
+        "frames": 45,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 21,
+        "m": 0,
+        "frames": 52,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 61,
+        "m": 50,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 44,
+        "m": 67,
+        "frames": 37,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 51,
+        "m": 41,
+        "frames": 41,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 66,
+        "m": 62,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 97,
+        "m": 83,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 70,
+        "m": 79,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 24,
+        "m": 18,
+        "frames": 10,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 7,
+        "m": 25,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 19,
+        "m": 32,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 90,
+        "m": 72,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 4,
+        "m": 2,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 72,
+        "m": 82,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 87,
+        "m": 106,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 58,
+        "m": 54,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 56,
+        "m": 39,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 112,
+        "m": 96,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 99,
+        "m": 98,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 39,
+        "m": 29,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 6,
+        "m": 32,
+        "frames": 29,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 56,
+        "m": 38,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 43,
+        "m": 57,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 83,
+        "m": 81,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 20,
+        "m": 28,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 39,
+        "m": 38,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 48,
+        "m": 36,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 35,
+        "m": 67,
+        "frames": 39,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 88,
+        "m": 96,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 55,
+        "m": 37,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 37,
+        "m": 47,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 23,
+        "m": 39,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 63,
+        "m": 67,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 15,
+        "m": 29,
+        "frames": 36,
+        "replan": false,
+        "controller": false
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 28,
+        "m": 22,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 103,
+        "m": 92,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 15,
+        "m": 33,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 76,
+        "m": 69,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 9,
+        "m": 7,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 35,
+        "m": 90,
+        "frames": 39,
+        "replan": false,
+        "controller": false
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 45,
+        "m": 34,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 86,
+        "m": 76,
+        "frames": 22,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 8,
+        "m": 20,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 55,
+        "m": 36,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 90,
+        "m": 82,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 60,
+        "m": 37,
+        "frames": 32,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 73,
+        "m": 84,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 27,
+        "m": 21,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 112,
+        "m": 90,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 50,
+        "m": 41,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 100,
+        "m": 102,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 20,
+        "m": 12,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 28,
+        "m": 21,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 75,
+        "m": 92,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 39,
+        "m": 40,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 49,
+        "m": 47,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 96,
+        "m": 113,
+        "frames": 10,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 7,
+        "m": 5,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 38,
+        "m": 29,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 72,
+        "m": 88,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 36,
+        "m": 66,
+        "frames": 37,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 75,
+        "m": 105,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 28,
+        "m": 10,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 66,
+        "m": 97,
+        "frames": 39,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 19,
+        "m": 41,
+        "frames": 54,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 56,
+        "m": 59,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 30,
+        "m": 23,
+        "frames": 10,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 58,
+        "m": 44,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 45,
+        "m": 62,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 106,
+        "m": 110,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 35,
+        "m": 61,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 56,
+        "m": 49,
+        "frames": 10,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 67,
+        "m": 114,
+        "frames": 39,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 49,
+        "m": 38,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 62,
+        "m": 71,
+        "frames": 34,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 74,
+        "m": 104,
+        "frames": 30,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 36,
+        "m": 66,
+        "frames": 37,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 94,
+        "m": 108,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 112,
+        "m": 113,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 76,
+        "m": 69,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 22,
+        "m": 28,
+        "frames": 41,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 55,
+        "m": 38,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 13,
+        "m": 41,
+        "frames": 34,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 70,
+        "m": 69,
+        "frames": 5,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 14,
+        "m": 11,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 9,
+        "m": 16,
+        "frames": 34,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 27,
+        "m": 13,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 34,
+        "m": 36,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 27,
+        "m": 20,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 23,
+        "m": 31,
+        "frames": 41,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 8,
+        "m": 10,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 112,
+        "m": 108,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 103,
+        "m": 101,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 27,
+        "m": 21,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 11,
+        "m": 14,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 93,
+        "m": 94,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 16,
+        "m": 15,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 34,
+        "m": 64,
+        "frames": 31,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 54,
+        "m": 51,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 56,
+        "m": 55,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 65,
+        "m": 82,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 10,
+        "m": 20,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 90,
+        "m": 72,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 57,
+        "m": 41,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 13,
+        "m": 21,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 69,
+        "m": 70,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 30,
+        "m": 22,
+        "frames": 22,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 71,
+        "m": 66,
+        "frames": 23,
+        "replan": false,
+        "controller": false
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 31,
+        "m": 33,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 13,
+        "m": 22,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 23,
+        "m": 39,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 112,
+        "m": 109,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 110,
+        "m": 113,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 32,
+        "m": 5,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 36,
+        "m": 46,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 77,
+        "m": 78,
+        "frames": 5,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 60,
+        "m": 43,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 104,
+        "m": 101,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 61,
+        "m": 38,
+        "frames": 41,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 56,
+        "m": 60,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 31,
+        "m": 23,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 77,
+        "m": 94,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 69,
+        "m": 68,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 28,
+        "m": 26,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 100,
+        "m": 104,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 24,
+        "m": 17,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 23,
+        "m": 29,
+        "frames": 21,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 61,
+        "m": 48,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 31,
+        "m": 23,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 103,
+        "m": 100,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 112,
+        "m": 108,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 0,
+        "n": 46,
+        "m": 66,
+        "frames": 40,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "speed-3",
+        "who": 1,
+        "n": 26,
+        "m": 12,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      }
+    ],
+    "msPerDecision": 0.2656574517512459,
+    "seconds": 94.4806415
+  },
+  "adventure-14": {
+    "rows": [
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 66,
+        "m": 91,
+        "frames": 58,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 106,
+        "m": 115,
+        "frames": 30,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 119,
+        "m": 146,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 34,
+        "m": 11,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 129,
+        "m": 154,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 19,
+        "m": 49,
+        "frames": 34,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 152,
+        "m": 130,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 95,
+        "m": 100,
+        "frames": 39,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 141,
+        "m": 143,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 57,
+        "m": 59,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 50,
+        "m": 54,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 60,
+        "m": 88,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 118,
+        "m": 120,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 70,
+        "m": 75,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 33,
+        "m": 32,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 4,
+        "m": 59,
+        "frames": 34,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 135,
+        "m": 122,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 144,
+        "m": 143,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 10,
+        "m": 8,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 54,
+        "m": 55,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 9,
+        "m": 34,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 130,
+        "m": 153,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 87,
+        "m": 84,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 62,
+        "m": 79,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 35,
+        "m": 34,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 105,
+        "m": 106,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 50,
+        "m": 96,
+        "frames": 29,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 39,
+        "m": 53,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 48,
+        "m": 67,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 152,
+        "m": 129,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 33,
+        "m": 31,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 114,
+        "m": 101,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 76,
+        "m": 67,
+        "frames": 23,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 75,
+        "m": 80,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 69,
+        "m": 134,
+        "frames": 32,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 44,
+        "m": 41,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 32,
+        "m": 34,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 51,
+        "m": 46,
+        "frames": 34,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 59,
+        "m": 57,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 11,
+        "m": 9,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 127,
+        "m": 120,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 123,
+        "m": 135,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 149,
+        "m": 154,
+        "frames": 32,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 45,
+        "m": 44,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 29,
+        "m": 65,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 14,
+        "m": 50,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 129,
+        "m": 154,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 149,
+        "m": 151,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 72,
+        "m": 93,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 135,
+        "m": 123,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 63,
+        "m": 62,
+        "frames": 9,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 74,
+        "m": 70,
+        "frames": 10,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 58,
+        "m": 38,
+        "frames": 13,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 62,
+        "m": 64,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 83,
+        "m": 84,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 149,
+        "m": 148,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 98,
+        "m": 89,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 37,
+        "m": 16,
+        "frames": 29,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 141,
+        "m": 142,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 53,
+        "m": 30,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 46,
+        "m": 62,
+        "frames": 17,
+        "replan": false,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 151,
+        "m": 126,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 151,
+        "m": 152,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 121,
+        "m": 128,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 18,
+        "m": 2,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 131,
+        "m": 130,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 88,
+        "m": 84,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 124,
+        "m": 126,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 18,
+        "m": 19,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 29,
+        "m": 30,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 74,
+        "m": 134,
+        "frames": 49,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 39,
+        "m": 53,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 101,
+        "m": 98,
+        "frames": 10,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 33,
+        "m": 32,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 32,
+        "m": 11,
+        "frames": 17,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 73,
+        "m": 74,
+        "frames": 15,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 33,
+        "m": 35,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 131,
+        "m": 153,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 118,
+        "m": 119,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 60,
+        "m": 49,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 63,
+        "m": 47,
+        "frames": 30,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 150,
+        "m": 126,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 108,
+        "m": 97,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 149,
+        "m": 152,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 83,
+        "m": 85,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 86,
+        "m": 98,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 47,
+        "m": 40,
+        "frames": 10,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 80,
+        "m": 88,
+        "frames": 4,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 101,
+        "m": 113,
+        "frames": 23,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 13,
+        "m": 12,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 115,
+        "m": 114,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 14,
+        "m": 49,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 5,
+        "m": 58,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 92,
+        "m": 81,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 110,
+        "m": 103,
+        "frames": 31,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 21,
+        "m": 64,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 154,
+        "m": 152,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 131,
+        "m": 151,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 9,
+        "m": 8,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 53,
+        "m": 65,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 126,
+        "m": 118,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 26,
+        "m": 25,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 118,
+        "m": 147,
+        "frames": 35,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 130,
+        "m": 151,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 63,
+        "m": 66,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 24,
+        "m": 6,
+        "frames": 24,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 49,
+        "m": 54,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 93,
+        "m": 81,
+        "frames": 21,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 63,
+        "m": 80,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 109,
+        "m": 89,
+        "frames": 38,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 147,
+        "m": 127,
+        "frames": 15,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 42,
+        "m": 46,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 3,
+        "m": 4,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 129,
+        "m": 130,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 69,
+        "m": 134,
+        "frames": 32,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 40,
+        "m": 31,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 63,
+        "m": 68,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 43,
+        "m": 42,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 100,
+        "m": 97,
+        "frames": 10,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 78,
+        "m": 135,
+        "frames": 48,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 85,
+        "m": 83,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 106,
+        "m": 108,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 143,
+        "m": 141,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 112,
+        "m": 101,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 49,
+        "m": 52,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 11,
+        "m": 32,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 38,
+        "m": 16,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 133,
+        "m": 124,
+        "frames": 18,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 5,
+        "m": 38,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 114,
+        "m": 103,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 131,
+        "m": 149,
+        "frames": 26,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 97,
+        "m": 90,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 91,
+        "m": 79,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 155,
+        "m": 152,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 144,
+        "m": 140,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 73,
+        "m": 72,
+        "frames": 35,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 10,
+        "m": 8,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 95,
+        "m": 100,
+        "frames": 39,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 75,
+        "m": 78,
+        "frames": 25,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 127,
+        "m": 143,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 40,
+        "m": 31,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 73,
+        "m": 80,
+        "frames": 45,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 79,
+        "m": 78,
+        "frames": 38,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 69,
+        "m": 72,
+        "frames": 36,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 132,
+        "m": 125,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 94,
+        "m": 93,
+        "frames": 27,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 71,
+        "m": 72,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 46,
+        "m": 44,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 102,
+        "m": 108,
+        "frames": 3,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 29,
+        "m": 40,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 60,
+        "m": 91,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 149,
+        "m": 154,
+        "frames": 33,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 31,
+        "m": 30,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 119,
+        "m": 148,
+        "frames": 35,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 14,
+        "m": 17,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 70,
+        "m": 77,
+        "frames": 12,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 77,
+        "m": 70,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 130,
+        "m": 150,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 12,
+        "m": 13,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 94,
+        "m": 90,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 133,
+        "m": 152,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 100,
+        "m": 104,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 117,
+        "m": 116,
+        "frames": 6,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 57,
+        "m": 56,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 154,
+        "m": 130,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 89,
+        "m": 94,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 147,
+        "m": 131,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 41,
+        "m": 17,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 59,
+        "m": 22,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 118,
+        "m": 116,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 72,
+        "m": 63,
+        "frames": 29,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 86,
+        "m": 84,
+        "frames": 18,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 142,
+        "m": 144,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 11,
+        "m": 10,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 72,
+        "m": 79,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 1,
+        "m": 0,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 115,
+        "m": 114,
+        "frames": 9,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 70,
+        "m": 73,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 119,
+        "m": 126,
+        "frames": 28,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 60,
+        "m": 52,
+        "frames": 10,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 107,
+        "m": 106,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 38,
+        "m": 58,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 63,
+        "m": 92,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 98,
+        "m": 104,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 77,
+        "m": 70,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 151,
+        "m": 149,
+        "frames": 27,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 69,
+        "m": 74,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 95,
+        "m": 110,
+        "frames": 41,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 30,
+        "m": 29,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 109,
+        "m": 90,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 84,
+        "m": 85,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 103,
+        "m": 95,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 118,
+        "m": 144,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 70,
+        "m": 73,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 141,
+        "m": 143,
+        "frames": 15,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 154,
+        "m": 149,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 120,
+        "m": 147,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 45,
+        "m": 46,
+        "frames": 4,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 91,
+        "m": 80,
+        "frames": 19,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 22,
+        "m": 59,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 112,
+        "m": 111,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 24,
+        "m": 23,
+        "frames": 4,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 15,
+        "m": 23,
+        "frames": 8,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 58,
+        "m": 57,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 68,
+        "m": 66,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 57,
+        "m": 56,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 49,
+        "m": 53,
+        "frames": 16,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 14,
+        "m": 18,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 153,
+        "m": 128,
+        "frames": 31,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 149,
+        "m": 150,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 57,
+        "m": 59,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 19,
+        "m": 2,
+        "frames": 11,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 140,
+        "m": 142,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 31,
+        "m": 32,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 67,
+        "m": 61,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 92,
+        "m": 76,
+        "frames": 31,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 105,
+        "m": 117,
+        "frames": 28,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 17,
+        "m": 43,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 133,
+        "m": 154,
+        "frames": 10,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 96,
+        "m": 108,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 23,
+        "m": 15,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 111,
+        "m": 100,
+        "frames": 24,
+        "replan": false,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 63,
+        "m": 62,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 113,
+        "m": 98,
+        "frames": 29,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 64,
+        "m": 47,
+        "frames": 14,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 23,
+        "m": 6,
+        "frames": 17,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 48,
+        "m": 68,
+        "frames": 17,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 154,
+        "m": 130,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 152,
+        "m": 155,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 66,
+        "m": 68,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 70,
+        "m": 69,
+        "frames": 26,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 120,
+        "m": 121,
+        "frames": 22,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 149,
+        "m": 132,
+        "frames": 21,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 101,
+        "m": 104,
+        "frames": 13,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 91,
+        "m": 93,
+        "frames": 9,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 64,
+        "m": 53,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 122,
+        "m": 117,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 111,
+        "m": 114,
+        "frames": 11,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 59,
+        "m": 57,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 148,
+        "m": 121,
+        "frames": 14,
+        "replan": true,
+        "controller": false
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 49,
+        "m": 54,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 46,
+        "m": 42,
+        "frames": 24,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 99,
+        "m": 104,
+        "frames": 18,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 64,
+        "m": 65,
+        "frames": 7,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 149,
+        "m": 125,
+        "frames": 20,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 154,
+        "m": 149,
+        "frames": 33,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 79,
+        "m": 71,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 54,
+        "m": 92,
+        "frames": 14,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 0,
+        "n": 3,
+        "m": 13,
+        "frames": 3,
+        "replan": true,
+        "controller": true
+      },
+      {
+        "level": "adventure-14",
+        "who": 1,
+        "n": 75,
+        "m": 71,
+        "frames": 9,
+        "replan": true,
+        "controller": false
+      }
+    ],
+    "msPerDecision": 0.26678081693759387,
+    "seconds": 173.3601308
+  }
+}
